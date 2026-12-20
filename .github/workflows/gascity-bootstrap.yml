@@ -1,42 +1,32 @@
 name: Gas City bootstrap experiment
 on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/gascity-bootstrap.yml']
   workflow_dispatch:
-    inputs:
-      gascity_ref:
-        description: Reviewed upstream full commit SHA
-        required: true
-        type: string
-      opencode_version:
-        description: Reviewed exact npm version
-        required: true
-        type: string
 permissions:
   contents: read
 jobs:
   bootstrap:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
     env:
       GC_BEADS: file
-      GC_REF: ${{ inputs.gascity_ref }}
-      OC_VERSION: ${{ inputs.opencode_version }}
     steps:
-      - name: Validate pins
-        run: |
-          [[ "$GC_REF" =~ ^[0-9a-f]{40}$ ]]
-          [[ "$OC_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
       - name: Install prerequisites
         run: sudo apt-get update && sudo apt-get install -y tmux jq lsof libicu-dev
-      - name: Build reviewed Gas City
+      - name: Install pinned Gas City release
         run: |
-          git clone https://github.com/gastownhall/gascity.git "$RUNNER_TEMP/gascity"
-          cd "$RUNNER_TEMP/gascity"
-          git checkout --detach "$GC_REF"
-          make build
-          test -x bin/gc
-          echo "$PWD/bin" >> "$GITHUB_PATH"
-      - name: Install OpenCode
-        run: npm install -g "opencode-ai@$OC_VERSION"
+          cd "$RUNNER_TEMP"
+          curl --fail --location --retry 2 -o gc.tar.gz https://github.com/gastownhall/gascity/releases/download/v1.5.3/gascity_1.5.3_linux_amd64.tar.gz
+          echo '4399a4e926cf75338978a0cc0ac29f90448549cc3f61d8947f14672b6b73e4bb  gc.tar.gz' | sha256sum -c -
+          mkdir gc-bin
+          tar -xzf gc.tar.gz -C gc-bin
+          GC_PATH="$(find "$RUNNER_TEMP/gc-bin" -type f -name gc -print -quit)"
+          test -n "$GC_PATH"
+          echo "$(dirname "$GC_PATH")" >> "$GITHUB_PATH"
+      - name: Install pinned OpenCode
+        run: npm install -g opencode-ai@2.6.6
       - name: CLI smoke
         run: |
           gc version
@@ -48,4 +38,4 @@ jobs:
         run: |
           gc init "$RUNNER_TEMP/pocketgrid-city" --template gascity --default-provider opencode --no-start
           test -f "$RUNNER_TEMP/pocketgrid-city/city.toml"
-          echo 'City initialized; no inference or agent execution attempted.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'City initialized; no inference attempted.' >> "$GITHUB_STEP_SUMMARY"
