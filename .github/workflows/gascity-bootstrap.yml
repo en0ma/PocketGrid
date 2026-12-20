@@ -42,23 +42,24 @@ jobs:
           gc init --help
           gc start --help
           gc sling --help
-      - name: Initialize without agents
+      - name: Initialize custom city without agents
         run: |
-          gc init "$RUNNER_TEMP/pocketgrid-city" --template gascity --default-provider claude --no-start
-          test -f "$RUNNER_TEMP/pocketgrid-city/city.toml"
-          python3 - <<'PY'
-          import pathlib, os, tomllib
-          p = pathlib.Path(os.environ["RUNNER_TEMP"])/"pocketgrid-city/city.toml"
-          s = p.read_text()
-          lines = s.splitlines()
-          start = lines.index("[workspace]")
-          end = next((i for i in range(start+1,len(lines)) if lines[i].startswith("[")),len(lines))
-          lines[start+1:end] = [line for line in lines[start+1:end] if line.split("=",1)[0].strip() != "provider"]
-          lines.insert(start+1,'provider = "pocketgrid-opencode"')
-          lines.extend(['','[providers.pocketgrid-opencode]','base = ""','command = "opencode"','args = ["acp"]','prompt_mode = "none"','supports_acp = true'])
-          s = "\n".join(lines)+"\n"
-          assert tomllib.loads(s)["workspace"]["provider"] == "pocketgrid-opencode"
-          p.write_text(s)
-          PY
+          cat > "$RUNNER_TEMP/pocketgrid.toml" <<'TOML'
+          [workspace]
+          provider = "pocketgrid-opencode"
+          max_active_sessions = 10
+          [beads]
+          provider = "file"
+          [session]
+          provider = "acp"
+          [providers.pocketgrid-opencode]
+          base = ""
+          command = "opencode"
+          args = ["acp"]
+          prompt_mode = "none"
+          supports_acp = true
+          TOML
+          gc init "$RUNNER_TEMP/pocketgrid-city" --file "$RUNNER_TEMP/pocketgrid.toml" --no-start
+          python3 -c 'import tomllib,sys; d=tomllib.load(open(sys.argv[1],"rb")); assert d["workspace"]["provider"]=="pocketgrid-opencode"; assert d["session"]["provider"]=="acp"' "$RUNNER_TEMP/pocketgrid-city/city.toml"
           opencode acp --help
-          echo 'City initialized and custom provider configured; no inference attempted.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Custom city initialized; no inference attempted.' >> "$GITHUB_STEP_SUMMARY"
