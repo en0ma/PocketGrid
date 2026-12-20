@@ -102,6 +102,27 @@ gc hook --help
 # Seed one coordinator objective; the coordinator owns subsequent delegation.
 if test -z "${RESUME_RUN_ID:-}"; then
  { printf "%s\n" "Execute PocketGrid product mission"; cat "$root/factory/gascity/coordinator-prompt.md"; printf "\n"; cat "$root/factory/mission.md"; } | gc sling coordinator --stdin
+else
+  # Restore is not delivery: wake the coordinator with the existing mission.
+  # A native sling provides a durable wake-up task without replacing product assignments.
+  printf '%s\n' "Resume checkpoint $RESUME_RUN_ID. Inspect existing Beads assignments and preserved worktrees. Resume unfinished product tasks, do not duplicate them. Verify worker delivery and independently review candidates." | gc sling coordinator --stdin
+  # Existing assigned workers may already have sessions; explicitly request continuation.
+  bd list --status in_progress --json > "$evidence/resume-assignments.json"
+  while read -r role; do
+    case "$role" in research-[12]|engineer-[1-4]|verifier-[12]|infrastructure) ;; *) continue ;; esac
+    accepted=false
+    for attempt in 1 2 3; do
+      if curl --fail-with-body --silent --show-error --max-time 15 -X POST \
+        -H 'X-GC-Request: pocketgrid-resume' -H 'Content-Type: application/json' \
+        -d '{"message":"Resume your existing assigned product task using gc hook --claim --json. Inspect the preserved worktree, implement and test. Do not duplicate the assignment."}' \
+        "http://127.0.0.1:8372/v0/city/pocketgrid-city/session/$role/submit" > "$evidence/resume-$role.json"; then
+        accepted=true
+        break
+      fi
+      sleep 5
+    done
+    echo "Resume delivery $role accepted=$accepted"
+  done < <(jq -r '[.[] | .assignee // empty] | unique[]' "$evidence/resume-assignments.json")
 fi
 # Collect native state immediately and every minute; preserve a timeline.
 deadline=$((SECONDS + 6000))
