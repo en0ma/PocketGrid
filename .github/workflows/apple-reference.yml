@@ -58,6 +58,9 @@ jobs:
       - name: Compare independent hit testing with native UIKit
         if: success() || failure()
         run: python3 conformance/compare_hit_testing.py "$RUNNER_TEMP/reference/view-behavior.json"
+      - name: Compare independent layout with native UIKit
+        if: success() || failure()
+        run: python3 conformance/compare_layout.py "$RUNNER_TEMP/reference/layout.json"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
