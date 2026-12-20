@@ -80,7 +80,16 @@ max_active_sessions = 1
 TOML
 done
 # Native work discovery and routing, not direct session prompts.
-trap 'gc stop >/dev/null 2>&1 || true' EXIT
+shutdown() {
+  trap - EXIT INT TERM
+  timeout 30 gc stop >/dev/null 2>&1 || true
+  if test -n "${publish_token:-}"; then
+    SWARM_PUBLISH_TOKEN="$publish_token" timeout 60 bash "$root/factory/publish_checkpoint.sh" "$city" "$root" || echo "Shutdown checkpoint failed"
+  fi
+}
+trap shutdown EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 # Do not intentionally pass the publishing token to Gas City agents.
 publish_token="${SWARM_PUBLISH_TOKEN:-}"
 unset SWARM_PUBLISH_TOKEN

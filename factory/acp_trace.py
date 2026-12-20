@@ -15,6 +15,22 @@ METHODS = {"initialize", "session/new", "session/load", "session/prompt",
 UPDATES = {"agent_message_chunk", "agent_thought_chunk", "tool_call", "tool_call_update",
            "plan", "user_message_chunk", "available_commands_update", "current_mode_update",
            "config_option_update"}
+def classify_error(error):
+    # Never persist raw provider messages, tool arguments or credentials.
+    message = str(error.get("message", "")) + " " + str(error.get("data", ""))
+    patterns = {
+        "rate_limit": r"rate.limit|too many requests|\b429\b",
+        "authentication": r"unauthorized|invalid.api.key|\b401\b",
+        "budget": r"insufficient.credit|payment.required|\b402\b",
+        "context_limit": r"context.length|context.window|too many tokens",
+        "timeout": r"timed.out|timeout",
+        "provider": r"provider.error|upstream|\b502\b|\b503\b",
+        "tool_protocol": r"tool.call|invalid.arguments|invalid.json",
+        "cancelled": r"cancelled|canceled|aborted",
+    }
+    return next((name for name, pattern in patterns.items()
+                 if re.search(pattern, message, re.I)), "unknown")
+
 def metadata(line, direction):
     row = {"time": datetime.now(timezone.utc).isoformat(), "direction": direction, "bytes": len(line)}
     try:
@@ -41,6 +57,7 @@ def metadata(line, direction):
         error = obj.get("error")
         if isinstance(error, dict) and isinstance(error.get("code"), int):
             row["error_code"] = error["code"]
+            row["error_category"] = classify_error(error)
         result = obj.get("result")
         if isinstance(result, dict) and result.get("stopReason") in ("end_turn", "max_tokens", "max_turn_requests", "refusal", "cancelled"):
             row["stop_reason"] = result["stopReason"]
