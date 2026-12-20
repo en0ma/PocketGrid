@@ -19,14 +19,14 @@ PY
 model="$(PYTHONPATH="$root/factory" python3 - <<'PY'
 import json,urllib.request
 from decimal import Decimal
-from model_router import choose
+from model_router import choose_curated
 with urllib.request.urlopen("https://openrouter.ai/api/v1/models",timeout=30) as r: catalog=json.load(r)["data"]
 eligible=[]
 for m in catalog:
     try:
         if not m["id"].endswith(":free") and all(Decimal(m["pricing"][k])>0 for k in ("prompt","completion")): eligible.append(m)
     except (KeyError,TypeError,ArithmeticError): pass
-print(choose(eligible,{},0.05)[0])
+print(choose_curated(eligible,0.05)[0])
 PY
 )"
 printf '%s\n' "$model" > "$evidence/model.txt"

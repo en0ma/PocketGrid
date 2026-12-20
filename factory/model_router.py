@@ -18,3 +18,14 @@ def choose(catalog, scores, budget, input_tokens=12000, output_tokens=4000, excl
     if not candidates: raise ValueError("no eligible model")
     _,name,cost=min(candidates)
     return name,cost
+
+# Explicit provisional capability policy, not measured benchmark scores.
+# Fail closed rather than silently select an unqualified cheap model.
+PREFERRED = ("qwen/qwen3-coder", "deepseek/deepseek-v3.2", "minimax/minimax-m2.5", "z-ai/glm-4.7")
+def choose_curated(catalog, budget):
+    for name in PREFERRED:
+        try:
+            return choose([m for m in catalog if m.get("id")==name], {}, budget)
+        except ValueError:
+            continue
+    raise ValueError("No approved coding model fits the estimated request budget")
