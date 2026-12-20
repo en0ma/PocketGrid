@@ -28,3 +28,6 @@ class LiveSmokeTests(unittest.TestCase):
     def test_invalid_syntax(self):
         with self.assertRaises(ValueError):
             verify("not valid Python!")
+
+    def test_typed_documented_candidate(self):
+        self.assertEqual(verify('def clamp(value: int, lower: int, upper: int) -> int:\n "Bound a value."\n return min(max(value, lower), upper)'),1386)
