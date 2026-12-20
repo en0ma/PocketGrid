@@ -21,9 +21,7 @@ db="$city/.gc/beads.json"
 test -f "$db"
 state="$(mktemp -d)"
 trap 'rm -rf "$state"' EXIT
-git -C "$root" fetch origin refs/heads/factory/state
-git clone --quiet --no-checkout --shared "$root" "$state"
-git -C "$state" checkout --quiet --detach "$(git -C "$root" rev-parse FETCH_HEAD)"
+git clone --quiet --single-branch --branch factory/state "$(git -C "$root" remote get-url origin)" "$state"
 mkdir -p "$state/runs/$GITHUB_RUN_ID"
 python3 - "$db" "$state/runs/$GITHUB_RUN_ID/beads.json" <<'PY'
 import json,sys
