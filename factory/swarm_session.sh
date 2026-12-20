@@ -57,6 +57,8 @@ roles=(coordinator research-1 research-2 engineer-1 engineer-2 engineer-3 engine
 for role in "${roles[@]:0:max}"; do
   mkdir -p "agents/$role"
   git -C "$root" worktree add --detach "$city/work-$role" HEAD
+  cp "$root/factory/gascity/worker-prompt.md" "agents/$role/prompt.template.md"
+  if test "$role" = coordinator; then cp "$root/factory/gascity/coordinator-prompt.md" "agents/$role/prompt.template.md"; fi
   cat > "agents/$role/agent.toml" <<TOML
 scope = "city"
 provider = "pocketgrid-opencode"
@@ -65,29 +67,22 @@ min_active_sessions = 1
 max_active_sessions = 1
 TOML
 done
+# Native work discovery and routing, not direct session prompts.
 trap 'gc stop >/dev/null 2>&1 || true' EXIT
 gc start
-sleep 20
 gc status
-submit() {
-  local role="$1" message="$2"
-  jq -nc --arg message "$message" '{message:$message}' | curl --fail --silent --show-error --max-time 60 -X POST -H 'X-GC-Request: pocketgrid-swarm' -H 'Content-Type: application/json' -d @- "http://127.0.0.1:8372/v0/city/pocketgrid-city/session/$role/submit" >/dev/null
-}
-for role in "${roles[@]:0:max}"; do
-  submit "$role" "You are PocketGrid swarm role $role. Read AGENTS.md, ROADMAP.md and factory/backlog.json. Inspect the current implementation and use normal OpenCode tools. For this initial coordinated session, produce a role-specific engineering assessment and one actionable task proposal in SWARM_REPORT.md. Coordinate through Gas City Beads where supported; inspect gc help before using commands. Do not change existing tests, workflows, credentials or remote refs. Do not publish. Finish by writing SWARM_DONE in your own workspace." &
-done
-wait
-# Observe completion and checkpoint counts without publishing raw agent output.
+gc sling --help
+gc bd create --help
+gc hook --help
+# Seed one coordinator objective; the coordinator owns subsequent delegation.
+gc sling coordinator "Establish the PocketGrid engineering backlog from ROADMAP.md and factory/backlog.json. Create native beads, route independent tasks to the configured agents using gc sling, track dependencies, request independent reviews, and continue discovering ready work until the session drains."
 for i in $(seq 1 10); do
   sleep 600
-  count=0
-  for role in "${roles[@]:0:max}"; do
-    if test -f "$city/work-$role/SWARM_DONE"; then count=$((count+1)); fi
-  done
-  jq -nc --argjson completed "$count" --argjson total "$max" --argjson interval "$i" '{completed:$completed,total:$total,interval:$interval}' > "$evidence/progress.json"
-  if test "$count" -eq "$max"; then break; fi
+  gc status
+  gc bd list --json > "$RUNNER_TEMP/beads-status.json"
+  # Only publish aggregate counts; raw beads may contain sensitive text.
+  jq 'if type == "array" then {total:length, statuses:(group_by(.status)|map({status:.[0].status,count:length}))} else {snapshot_available:true} end' "$RUNNER_TEMP/beads-status.json" > "$evidence/progress.json"
 done
 gc stop
 trap - EXIT
 unset OPENROUTER_API_KEY OPENCODE_CONFIG_CONTENT
-test "$count" -eq "$max"
