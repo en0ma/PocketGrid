@@ -32,6 +32,8 @@ def decide(directory, state):
     if not roles:
         return "continue", []
     if state["restarts"] >= 3 or any(state["attempts"].get(role, 0) >= 2 for role in roles):
+        state["stop_reason"] = "retry_exhausted"
+        state["affected_roles"] = roles
         return "stop", []
     state["restarts"] += 1
     for role in roles:

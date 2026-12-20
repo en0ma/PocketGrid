@@ -14,6 +14,8 @@ class RecoveryPolicyTest(unittest.TestCase):
                     f.write(json.dumps({"direction":"from_agent","error_category":"provider"})+"\n")
                 self.assertEqual(decide(d,state)[0], "restart" if i<2 else "stop")
                 self.assertEqual(decide(d,state)[0], "continue")
+            self.assertEqual(state["stop_reason"], "retry_exhausted")
+            self.assertEqual(state["affected_roles"], ["engineer-1"])
     def test_fatal_precedence(self):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d)/"work-engineer-1-123.jsonl"
