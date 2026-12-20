@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-20T17:45:41.217091+00:00",
+  "timestamp": "2026-12-20T17:46:42.683782+00:00",
   "beads": {
     "statuses": {
       "open": 12
@@ -8,9 +8,9 @@
     "total": 12
   },
   "key_usage": {
-    "usage": 3.64905803,
+    "usage": 3.65904785,
     "limit": 5,
-    "limit_remaining": 1.35094197
+    "limit_remaining": 1.3409521500000001
   },
   "run_id": "50656734346",
   "attempt": "1"
