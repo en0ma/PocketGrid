@@ -1,9 +1,9 @@
 {
-  "timestamp": "2026-12-20T22:28:32.220510+00:00",
+  "timestamp": "2026-12-20T22:29:34.276296+00:00",
   "beads": {
     "statuses": {
-      "open": 18,
-      "in_progress": 6
+      "open": 16,
+      "in_progress": 8
     },
     "assigned_by_role": {
       "engineer-3": {
@@ -15,6 +15,9 @@
       "engineer-2": {
         "in_progress": 1
       },
+      "infrastructure": {
+        "in_progress": 1
+      },
       "research-2": {
         "in_progress": 1
       },
@@ -23,14 +26,17 @@
       },
       "engineer-1": {
         "in_progress": 1
+      },
+      "engineer-4": {
+        "in_progress": 1
       }
     },
     "total": 24
   },
   "key_usage": {
-    "usage": 3.981285965,
+    "usage": 3.981358765,
     "limit": 5,
-    "limit_remaining": 1.018714035
+    "limit_remaining": 1.018641235
   },
   "run_id": "50685524131",
   "attempt": "1"
