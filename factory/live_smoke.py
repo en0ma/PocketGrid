@@ -46,6 +46,7 @@ def main():
         catalog=json.load(response)["data"]
     eligible=eligible_models(catalog)
     model,_=choose(eligible,{},0.05,input_tokens=4096,output_tokens=256)
+    print(json.dumps({"selected_model":model}),flush=True)
     budget=Budget("0.05")
     gateway=Gateway(budget,eligible,OpenRouterTransport(key,enabled=True),lambda m,msg:4096)
     result=gateway.complete("live-smoke-1",model,[{"role":"user","content":PROMPT}],256)
