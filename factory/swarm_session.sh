@@ -67,11 +67,13 @@ for role in "${roles[@]:0:max}"; do
   fi
   cp "$root/factory/gascity/worker-prompt.md" "agents/$role/prompt.template.md"
   if test "$role" = coordinator; then cp "$root/factory/gascity/coordinator-prompt.md" "agents/$role/prompt.template.md"; fi
+  minimum=0
+  if test "$role" = coordinator; then minimum=1; fi
   cat > "agents/$role/agent.toml" <<TOML
 scope = "city"
 provider = "pocketgrid-opencode"
 work_dir = "work-$role"
-min_active_sessions = 1
+min_active_sessions = $minimum
 max_active_sessions = 1
 TOML
 done
@@ -92,16 +94,19 @@ fi
 # Collect native state immediately and every minute; preserve a timeline.
 deadline=$((SECONDS + 6000))
 next_checkpoint=$((SECONDS + 600))
+last_heads=""
 while (( SECONDS < deadline )); do
   python3 "$root/factory/agent_progress.py" "$city" "$evidence" || echo "Agent progress collection failed"
   python3 "$root/factory/swarm_observe.py" "$evidence" || echo "Telemetry collection failed; swarm continues"
   if test -n "$publish_token" && test -f "$evidence/progress.json"; then
     SWARM_PUBLISH_TOKEN="$publish_token" python3 "$root/factory/publish_telemetry.py" "$evidence/progress.json" || echo "Live publication failed"
   fi
-  if (( SECONDS >= next_checkpoint )); then
+  heads="$(for role in "${roles[@]:0:max}"; do git -C "$city/work-$role" rev-parse HEAD; done)"
+  if (( SECONDS >= next_checkpoint )) || { test -n "$last_heads" && test "$heads" != "$last_heads"; }; then
     SWARM_PUBLISH_TOKEN="$publish_token" bash "$root/factory/publish_checkpoint.sh" "$city" "$root" || echo "Checkpoint publication failed"
     next_checkpoint=$((SECONDS + 600))
   fi
+  last_heads="$heads"
   if python3 "$root/factory/swarm_stall.py" "$evidence/timeline.jsonl"; then
     echo "No observed task or inference activity for 15 intervals; draining"
     break
