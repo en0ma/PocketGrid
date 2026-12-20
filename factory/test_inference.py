@@ -50,3 +50,21 @@ class GatewayTests(unittest.TestCase):
             self.budget.settle("one",2)
         with self.assertRaises(ValueError):
             self.budget.reserve("two",1)
+
+    def test_unsupported_pricing(self):
+        self.catalog[0]["pricing"]["request"] = "0.01"
+        with self.assertRaises(ValueError):
+            self.gateway.complete("one","test",self.messages,50)
+        self.assertEqual(self.calls,[])
+
+    def test_output_bounds(self):
+        for bound in (0,8193,True,None):
+            with self.assertRaises(ValueError):
+                self.gateway.complete("one","test",self.messages,bound)
+        self.assertEqual(self.calls,[])
+
+    def test_malformed_messages(self):
+        for messages in ([],[{"role":"tool","content":"x"}],[{"role":"user","content":[1]}]):
+            with self.assertRaises(ValueError):
+                self.gateway.complete("one","test",messages,50)
+        self.assertEqual(self.calls,[])
