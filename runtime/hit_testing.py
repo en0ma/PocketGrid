@@ -17,7 +17,7 @@ class HitView:
             raise ValueError("duplicate child")
         self.children.append(child)
     def hit(self,point):
-        if self.hidden or not self.interactive or self.alpha < 0.01:
+        if self.hidden or not self.interactive or self.alpha <= 0.01:
             return None
         x,y=point
         ox,oy=self.geometry.origin
