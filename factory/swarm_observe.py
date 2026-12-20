@@ -23,7 +23,7 @@ def summarize(payload):
 def snapshot():
     result={"timestamp":datetime.datetime.now(datetime.timezone.utc).isoformat()}
     try:
-        proc=subprocess.run(["gc","bd","list","--json"],capture_output=True,text=True,timeout=15,check=True)
+        proc=subprocess.run(["gc","beads","list","--format=json"],capture_output=True,text=True,timeout=15,check=True)
         result["beads"]=summarize(json.loads(proc.stdout))
     except (OSError,ValueError,subprocess.SubprocessError):
         result["beads_error"]="native list unavailable or schema unrecognized"
