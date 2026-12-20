@@ -27,13 +27,24 @@ def verify(source):
                 if scope["clamp"](x,lo,hi)!=min(max(x,lo),hi): raise ValueError("oracle mismatch")
     return 1386
 
+def eligible_models(catalog):
+    accepted=[]
+    for model in catalog:
+        try:
+            pricing=model["pricing"]
+            if all(Decimal(str(v)).is_finite() and Decimal(str(v)) == 0 for k,v in pricing.items() if k not in ("prompt","completion")):
+                accepted.append(model)
+        except (ArithmeticError,TypeError,ValueError,KeyError,AttributeError):
+            continue
+    return accepted
+
 def main():
     key=os.environ.get("OPENROUTER_API_KEY")
     if not key: raise SystemExit("OPENROUTER_API_KEY missing")
     if os.environ.get("POCKETGRID_LIVE_APPROVED")!="yes": raise SystemExit("manual approval required")
     with urllib.request.urlopen("https://openrouter.ai/api/v1/models",timeout=30) as response:
         catalog=json.load(response)["data"]
-    eligible=[m for m in catalog if all(Decimal(str(v)) == 0 for k,v in m.get("pricing",{}).items() if k not in ("prompt","completion"))]
+    eligible=eligible_models(catalog)
     model,_=choose(eligible,{},0.05,input_tokens=4096,output_tokens=256)
     budget=Budget("0.05")
     gateway=Gateway(budget,eligible,OpenRouterTransport(key,enabled=True),lambda m,msg:4096)
