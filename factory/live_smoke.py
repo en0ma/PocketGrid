@@ -1,0 +1,46 @@
+"""Manual live inference experiment, not an autonomous agent or hard billing cap."""
+import ast,json,os,subprocess,sys,tempfile,urllib.request
+from pathlib import Path
+from budget import Budget
+from inference import Gateway
+from model_router import choose
+from openrouter_transport import OpenRouterTransport
+
+PROMPT="Return only Python source defining clamp(value, lower, upper). Return value bounded inclusively by lower and upper. No imports, markdown, or other functions."
+def verify(source):
+    tree=ast.parse(source)
+    allowed=(ast.Module,ast.FunctionDef,ast.arguments,ast.arg,ast.Return,ast.If,ast.Compare,ast.Name,ast.Load,ast.Constant,ast.Lt,ast.Gt,ast.LtE,ast.GtE,ast.IfExp,ast.Call)
+    if len(tree.body)!=1 or not isinstance(tree.body[0],ast.FunctionDef) or tree.body[0].name!="clamp":
+        raise ValueError("unexpected candidate structure")
+    for node in ast.walk(tree):
+        if not isinstance(node,allowed): raise ValueError("unsupported candidate syntax")
+        if isinstance(node,ast.Call) and (not isinstance(node.func,ast.Name) or node.func.id not in ("min","max")): raise ValueError("unsupported call")
+        if isinstance(node,ast.Name) and node.id not in ("value","lower","upper","min","max"): raise ValueError("unsupported name")
+    fn=tree.body[0]
+    if fn.decorator_list or fn.returns or fn.args.defaults or fn.args.kw_defaults or fn.args.vararg or fn.args.kwarg or fn.args.kwonlyargs or fn.args.posonlyargs or [a.arg for a in fn.args.args]!=["value","lower","upper"] or any(a.annotation for a in fn.args.args):
+        raise ValueError("unexpected signature")
+    scope={"__builtins__":{"min":min,"max":max}}
+    exec(compile(tree,"candidate","exec"),scope)
+    for lo in range(-5,6):
+        for hi in range(lo,6):
+            for x in range(-10,11):
+                if scope["clamp"](x,lo,hi)!=min(max(x,lo),hi): raise ValueError("oracle mismatch")
+    return 1386
+
+def main():
+    key=os.environ.get("OPENROUTER_API_KEY")
+    if not key: raise SystemExit("OPENROUTER_API_KEY missing")
+    if os.environ.get("POCKETGRID_LIVE_APPROVED")!="yes": raise SystemExit("manual approval required")
+    with urllib.request.urlopen("https://openrouter.ai/api/v1/models",timeout=30) as response:
+        catalog=json.load(response)["data"]
+    eligible=[m for m in catalog if all(str(v) in ("0","0.0") for k,v in m.get("pricing",{}).items() if k not in ("prompt","completion"))]
+    model,_=choose(eligible,{},0.05,input_tokens=4096,output_tokens=256)
+    budget=Budget("0.05")
+    gateway=Gateway(budget,eligible,OpenRouterTransport(key,enabled=True),lambda m,msg:4096)
+    result=gateway.complete("live-smoke-1",model,[{"role":"user","content":PROMPT}],256)
+    source=result["choices"][0]["message"]["content"]
+    if not isinstance(source,str) or len(source)>4096: raise ValueError("invalid candidate")
+    count=verify(source)
+    print(json.dumps({"model":model,"cost_usd":str(budget.spent),"oracle_cases":count,"status":"passed"}))
+if __name__=="__main__":
+    main()
