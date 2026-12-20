@@ -156,8 +156,10 @@ jobs:
           prompt_mode = "none"
           supports_acp = true
 
-          [[agent]]
-          name = "offline-fixture"
+          TOML
+          mkdir -p agents/offline-fixture
+          cat > agents/offline-fixture/agent.toml <<'TOML'
+          scope = "city"
           provider = "offline-fixture"
           work_dir = "."
           min_active_sessions = 1
@@ -170,7 +172,10 @@ jobs:
             sleep 2
           done
           gc status
-          test -f offline-session-created
+          if ! test -f offline-session-created; then
+            find .gc -maxdepth 3 -type f -name "*.log" -exec tail -n 40 {} \\; || true
+            exit 1
+          fi
           gc stop
           trap - EXIT
       - name: Prepare sanitized offline checkpoint
