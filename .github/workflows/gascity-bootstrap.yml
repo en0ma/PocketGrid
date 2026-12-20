@@ -299,6 +299,7 @@ jobs:
           cat > agents/offline-demand/agent.toml <<'TOML'
           scope = "city"
           provider = "offline-fixture"
+          work_query = "gc ready --metadata-field gc.routed_to=offline-demand --unassigned --exclude-type=epic --json"
           work_dir = "worker-demand"
           min_active_sessions = 0
           max_active_sessions = 1
@@ -308,6 +309,8 @@ jobs:
           trap 'gc stop || true' EXIT
           gc start
           sleep 10
+          command -v bd || echo "External bd CLI absent"
+          gc ready --help
           test ! -f worker-demand/offline-session-created
           printf '%s\n' 'POCKETGRID_NATIVE_DEMAND_TASK' 'Produce the offline delivery marker.' | gc sling offline-demand --stdin | tee demand-sling.txt
           for i in $(seq 1 60); do
