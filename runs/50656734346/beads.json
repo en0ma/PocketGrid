@@ -1,5 +1,5 @@
 {
-  "seq": 67,
+  "seq": 103,
   "beads": [
     {
       "id": "gc-1",
@@ -1536,6 +1536,618 @@
         "close_reason": "order dispatch completed: tracking bead lifecycle finished"
       },
       "no_history": true
+    },
+    {
+      "id": "gc-68",
+      "title": "order:gate-sweep",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:38:57.95755092Z",
+      "updated_at": "2026-12-20T17:38:58.032543146Z",
+      "labels": [
+        "order-run:gate-sweep",
+        "order-tracking",
+        "exec-failed"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-69",
+      "title": "order:beads-health",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:38:57.96352531Z",
+      "updated_at": "2026-12-20T17:38:58.020254876Z",
+      "labels": [
+        "order-run:beads-health",
+        "order-tracking",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-70",
+      "title": "order:nudge-mail-sweep",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:39:27.959166784Z",
+      "updated_at": "2026-12-20T17:39:28.037402703Z",
+      "labels": [
+        "order-run:nudge-mail-sweep",
+        "order-tracking",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-71",
+      "title": "order:orphan-sweep",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:39:27.96152615Z",
+      "updated_at": "2026-12-20T17:39:28.262968256Z",
+      "labels": [
+        "order-run:orphan-sweep",
+        "order-tracking",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-72",
+      "title": "order:renudge-stale-human-gates",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:39:57.961168174Z",
+      "updated_at": "2026-12-20T17:39:58.157330074Z",
+      "labels": [
+        "order-run:renudge-stale-human-gates",
+        "order-tracking",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-73",
+      "title": "order:spawn-storm-detect",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:39:57.963289764Z",
+      "updated_at": "2026-12-20T17:39:58.067962909Z",
+      "labels": [
+        "order-run:spawn-storm-detect",
+        "order-tracking",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-74",
+      "title": "order:beads-health",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:39:57.965545215Z",
+      "updated_at": "2026-12-20T17:39:58.04731363Z",
+      "labels": [
+        "order-run:beads-health",
+        "order-tracking",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-75",
+      "title": "order:gate-sweep",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:39:57.970350248Z",
+      "updated_at": "2026-12-20T17:39:58.081399441Z",
+      "labels": [
+        "order-run:gate-sweep",
+        "order-tracking",
+        "exec-failed"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-76",
+      "title": "order:order-tracking-sweep",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:40:27.959669398Z",
+      "updated_at": "2026-12-20T17:40:28.022371968Z",
+      "labels": [
+        "order-run:order-tracking-sweep",
+        "order-tracking",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-77",
+      "title": "order:beads-health",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:40:57.957798352Z",
+      "updated_at": "2026-12-20T17:40:58.025170564Z",
+      "labels": [
+        "order-run:beads-health",
+        "order-tracking",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-78",
+      "title": "order:gate-sweep",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:40:57.961377207Z",
+      "updated_at": "2026-12-20T17:40:58.04008749Z",
+      "labels": [
+        "order-run:gate-sweep",
+        "order-tracking",
+        "exec-failed"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-79",
+      "title": "order:order-tracking-sweep",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:41:57.958876769Z",
+      "updated_at": "2026-12-20T17:41:58.05448127Z",
+      "labels": [
+        "order-run:order-tracking-sweep",
+        "order-tracking",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-80",
+      "title": "order:beads-health",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:41:57.961010377Z",
+      "updated_at": "2026-12-20T17:41:58.043012902Z",
+      "labels": [
+        "order-run:beads-health",
+        "order-tracking",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-81",
+      "title": "order:gate-sweep",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:41:57.965148391Z",
+      "updated_at": "2026-12-20T17:41:58.050244108Z",
+      "labels": [
+        "order-run:gate-sweep",
+        "order-tracking",
+        "exec-failed"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-82",
+      "title": "order:jsonl-export",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:42:57.95850339Z",
+      "updated_at": "2026-12-20T17:42:58.157114668Z",
+      "labels": [
+        "order-run:jsonl-export",
+        "order-tracking",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-83",
+      "title": "order:beads-health",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:42:57.964071068Z",
+      "updated_at": "2026-12-20T17:42:58.030127107Z",
+      "labels": [
+        "order-run:beads-health",
+        "order-tracking",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-84",
+      "title": "order:gate-sweep",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:42:57.968923463Z",
+      "updated_at": "2026-12-20T17:42:58.054376675Z",
+      "labels": [
+        "order-run:gate-sweep",
+        "order-tracking",
+        "exec-failed"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-85",
+      "title": "order:order-tracking-sweep",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:43:27.959319914Z",
+      "updated_at": "2026-12-20T17:43:28.023374588Z",
+      "labels": [
+        "order-run:order-tracking-sweep",
+        "order-tracking",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-86",
+      "title": "order:beads-health",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:43:57.9605545Z",
+      "updated_at": "2026-12-20T17:43:58.028736386Z",
+      "labels": [
+        "order-run:beads-health",
+        "order-tracking",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-87",
+      "title": "order:cross-rig-deps",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:43:57.965439374Z",
+      "updated_at": "2026-12-20T17:43:58.070967318Z",
+      "labels": [
+        "order-run:cross-rig-deps",
+        "order-tracking",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-88",
+      "title": "order:gate-sweep",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:43:57.968213504Z",
+      "updated_at": "2026-12-20T17:43:58.061758429Z",
+      "labels": [
+        "order-run:gate-sweep",
+        "order-tracking",
+        "exec-failed"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-89",
+      "title": "order:nudge-mail-sweep",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:44:57.9585079Z",
+      "updated_at": "2026-12-20T17:44:58.098550897Z",
+      "labels": [
+        "order-run:nudge-mail-sweep",
+        "order-tracking",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-90",
+      "title": "order:order-tracking-sweep",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:44:57.962083876Z",
+      "updated_at": "2026-12-20T17:44:58.341381427Z",
+      "labels": [
+        "order-run:order-tracking-sweep",
+        "order-tracking",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-91",
+      "title": "order:orphan-sweep",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:44:57.966922731Z",
+      "updated_at": "2026-12-20T17:44:58.415067182Z",
+      "labels": [
+        "order-run:orphan-sweep",
+        "order-tracking",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-92",
+      "title": "order:beads-health",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:44:57.97006703Z",
+      "updated_at": "2026-12-20T17:44:58.17237136Z",
+      "labels": [
+        "order-run:beads-health",
+        "order-tracking",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-93",
+      "title": "order:gate-sweep",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:45:27.9603423Z",
+      "updated_at": "2026-12-20T17:45:28.045410592Z",
+      "labels": [
+        "order-run:gate-sweep",
+        "order-tracking",
+        "exec-failed"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-94",
+      "title": "order:renudge-stale-human-gates",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:45:27.965931098Z",
+      "updated_at": "2026-12-20T17:45:28.127315812Z",
+      "labels": [
+        "order-run:renudge-stale-human-gates",
+        "order-tracking",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-95",
+      "title": "order:spawn-storm-detect",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:45:27.968531657Z",
+      "updated_at": "2026-12-20T17:45:28.057253221Z",
+      "labels": [
+        "order-run:spawn-storm-detect",
+        "order-tracking",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-96",
+      "title": "order:beads-health",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:45:57.958000563Z",
+      "updated_at": "2026-12-20T17:45:58.007781668Z",
+      "labels": [
+        "order-run:beads-health",
+        "order-tracking",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-97",
+      "title": "order:gate-sweep",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:46:27.959629868Z",
+      "updated_at": "2026-12-20T17:46:28.03536583Z",
+      "labels": [
+        "order-run:gate-sweep",
+        "order-tracking",
+        "exec-failed"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-98",
+      "title": "order:order-tracking-sweep",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:46:27.965746798Z",
+      "updated_at": "2026-12-20T17:46:28.040275761Z",
+      "labels": [
+        "order-run:order-tracking-sweep",
+        "order-tracking",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-99",
+      "title": "order:beads-health",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:46:57.958610028Z",
+      "updated_at": "2026-12-20T17:46:58.007783435Z",
+      "labels": [
+        "order-run:beads-health",
+        "order-tracking",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-100",
+      "title": "order:gate-sweep",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:47:27.959099355Z",
+      "updated_at": "2026-12-20T17:47:28.023316073Z",
+      "labels": [
+        "order-run:gate-sweep",
+        "order-tracking",
+        "exec-failed"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-101",
+      "title": "order:order-tracking-sweep",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:47:57.961148823Z",
+      "updated_at": "2026-12-20T17:47:58.045668121Z",
+      "labels": [
+        "order-run:order-tracking-sweep",
+        "order-tracking",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-102",
+      "title": "order:beads-health",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:47:57.963609131Z",
+      "updated_at": "2026-12-20T17:47:58.035344739Z",
+      "labels": [
+        "order-run:beads-health",
+        "order-tracking",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-103",
+      "title": "order:gate-sweep",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:48:27.961003145Z",
+      "updated_at": "2026-12-20T17:48:28.023333837Z",
+      "labels": [
+        "order-run:gate-sweep",
+        "order-tracking",
+        "exec-failed"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
     }
   ],
   "deps": [
@@ -1548,6 +2160,10 @@
   "revisions": {
     "gc-1": 3,
     "gc-10": 2,
+    "gc-100": 3,
+    "gc-101": 3,
+    "gc-102": 3,
+    "gc-103": 3,
     "gc-11": 1,
     "gc-12": 4,
     "gc-13": 3,
@@ -1610,9 +2226,41 @@
     "gc-65": 3,
     "gc-66": 3,
     "gc-67": 3,
+    "gc-68": 3,
+    "gc-69": 3,
     "gc-7": 8,
+    "gc-70": 3,
+    "gc-71": 3,
+    "gc-72": 3,
+    "gc-73": 3,
+    "gc-74": 3,
+    "gc-75": 3,
+    "gc-76": 3,
+    "gc-77": 3,
+    "gc-78": 3,
+    "gc-79": 3,
     "gc-8": 8,
-    "gc-9": 8
+    "gc-80": 3,
+    "gc-81": 3,
+    "gc-82": 3,
+    "gc-83": 3,
+    "gc-84": 3,
+    "gc-85": 3,
+    "gc-86": 3,
+    "gc-87": 3,
+    "gc-88": 3,
+    "gc-89": 3,
+    "gc-9": 8,
+    "gc-90": 3,
+    "gc-91": 3,
+    "gc-92": 3,
+    "gc-93": 3,
+    "gc-94": 3,
+    "gc-95": 3,
+    "gc-96": 3,
+    "gc-97": 3,
+    "gc-98": 3,
+    "gc-99": 3
   },
   "revisions_sealed": true
 }
