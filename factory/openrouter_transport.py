@@ -1,6 +1,7 @@
 """Trusted transport only. Never instantiate inside an agent workspace."""
 import json
 import urllib.request
+import urllib.error
 
 ENDPOINT="https://openrouter.ai/api/v1/chat/completions"
 MAX_RESPONSE=8*1024*1024
@@ -33,6 +34,10 @@ class OpenRouterTransport:
                 if not isinstance(result,dict) or "error" in result or not isinstance(result.get("usage"),dict):
                     raise RuntimeError("invalid inference response")
                 return result
+        except urllib.error.HTTPError as exc:
+            raise RuntimeError(f"inference transport failed; settlement uncertain; HTTP {exc.code}") from None
+        except urllib.error.URLError:
+            raise RuntimeError("inference transport failed; settlement uncertain; network error") from None
         except Exception:
             # Do not expose upstream bodies, headers, or credential-bearing exceptions.
             raise RuntimeError("inference transport failed; settlement uncertain") from None
