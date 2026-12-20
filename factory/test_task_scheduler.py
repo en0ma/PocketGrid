@@ -5,7 +5,7 @@ from task_scheduler import Scheduler
 
 class SchedulerTests(unittest.TestCase):
     def setUp(self):
-        self.s=Scheduler(json.loads(Path(__file__).with_name("backlog.json").read_text()))
+        self.s=Scheduler(json.loads(Path(__file__).with_name("infrastructure-backlog.json").read_text()))
     def test_initial_parallel_tasks(self):
         self.assertEqual(self.s.ready({},10),["H01","H06","H07"])
     def test_review_does_not_unlock_dependency(self):
