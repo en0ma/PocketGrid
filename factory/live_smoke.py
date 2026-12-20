@@ -1,6 +1,6 @@
 """Manual live inference experiment, not an autonomous agent or hard billing cap."""
-import ast,json,os,subprocess,sys,tempfile,urllib.request
-from pathlib import Path
+import ast,json,os,urllib.request
+from decimal import Decimal
 from budget import Budget
 from inference import Gateway
 from model_router import choose
@@ -33,7 +33,7 @@ def main():
     if os.environ.get("POCKETGRID_LIVE_APPROVED")!="yes": raise SystemExit("manual approval required")
     with urllib.request.urlopen("https://openrouter.ai/api/v1/models",timeout=30) as response:
         catalog=json.load(response)["data"]
-    eligible=[m for m in catalog if all(str(v) in ("0","0.0") for k,v in m.get("pricing",{}).items() if k not in ("prompt","completion"))]
+    eligible=[m for m in catalog if all(Decimal(str(v)) == 0 for k,v in m.get("pricing",{}).items() if k not in ("prompt","completion"))]
     model,_=choose(eligible,{},0.05,input_tokens=4096,output_tokens=256)
     budget=Budget("0.05")
     gateway=Gateway(budget,eligible,OpenRouterTransport(key,enabled=True),lambda m,msg:4096)
