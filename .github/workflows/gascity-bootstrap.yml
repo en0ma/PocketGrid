@@ -302,6 +302,8 @@ jobs:
         run: |
           bd version
           dolt version
+          dolt config --global --add user.name 'PocketGrid CI'
+          dolt config --global --add user.email '41898282+github-actions[bot]@users.noreply.github.com'
           sed 's/provider = "file"/provider = "bd"/' "$RUNNER_TEMP/pocketgrid.toml" > "$RUNNER_TEMP/pocketgrid-bd.toml"
           gc init "$RUNNER_TEMP/pocketgrid-bd-city" --file "$RUNNER_TEMP/pocketgrid-bd.toml" --no-start
           cd "$RUNNER_TEMP/pocketgrid-bd-city"
