@@ -46,8 +46,8 @@ provider = "file"
 provider = "acp"
 [providers.pocketgrid-opencode]
 base = ""
-command = "opencode"
-args = ["acp"]
+command = "python3"
+args = ["$root/factory/acp_trace.py", "$evidence/acp"]
 prompt_mode = "none"
 supports_acp = true
 TOML
