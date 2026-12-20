@@ -13,6 +13,9 @@ jobs:
     env:
       GC_BEADS: file
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Install prerequisites
         run: sudo apt-get update && sudo apt-get install -y tmux jq lsof libicu-dev
       - name: Install pinned Gas City release
@@ -416,6 +419,13 @@ jobs:
             sleep 2
           done
           test -f worker-demand/fault-partial.json
+          # Exercise the production decision policy against the injected failure.
+          mkdir -p "$RUNNER_TEMP/fault-acp"
+          printf '%s\n' '{"direction":"from_agent","error_category":"provider"}' > "$RUNNER_TEMP/fault-acp/work-engineer-1-123.jsonl"
+          policy="$GITHUB_WORKSPACE/factory/recovery_policy.py"
+          decision="$(python3 "$policy" "$RUNNER_TEMP/fault-acp" "$RUNNER_TEMP/fault-policy.json")"
+          test "$(jq -r .action <<< "$decision")" = restart
+          test "$(jq -r '.roles[0]' <<< "$decision")" = engineer-1
           # Explicit bounded controller restart; do not assume automatic redelivery.
           gc stop
           gc start
@@ -437,6 +447,15 @@ jobs:
           assert row["status"]=="closed"
           print("Injected ACP failure recovery verified")
           PY
+          # Verify the same policy stops after its bounded retry allowance.
+          for expected in restart stop; do
+            printf '%s\n' '{"direction":"from_agent","error_category":"provider"}' >> "$RUNNER_TEMP/fault-acp/work-engineer-1-123.jsonl"
+            decision="$(python3 "$policy" "$RUNNER_TEMP/fault-acp" "$RUNNER_TEMP/fault-policy.json")"
+            test "$(jq -r .action <<< "$decision")" = "$expected"
+          done
+          test "$(jq -r .reason <<< "$decision")" = retry_exhausted
+          bd create "Review halted swarm recovery" --assignee coordinator --description "$decision" --json > "$RUNNER_TEMP/fault-escalation.json"
+          jq -e '.assignee == "coordinator"' "$RUNNER_TEMP/fault-escalation.json"
           # Exercise a logical snapshot while the city is still running.
           mkdir -p "$RUNNER_TEMP/native-live"
           bd export --help
