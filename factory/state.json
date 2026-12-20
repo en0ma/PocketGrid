@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "tasks": [
+    {
+      "id": "H01",
+      "status": "verified"
+    },
+    {
+      "id": "H02",
+      "status": "pending"
+    },
+    {
+      "id": "H03",
+      "status": "pending"
+    },
+    {
+      "id": "H04",
+      "status": "pending"
+    },
+    {
+      "id": "H05",
+      "status": "pending"
+    },
+    {
+      "id": "H06",
+      "status": "pending"
+    },
+    {
+      "id": "H07",
+      "status": "pending"
+    },
+    {
+      "id": "H08",
+      "status": "pending"
+    },
+    {
+      "id": "H09",
+      "status": "pending"
+    },
+    {
+      "id": "H10",
+      "status": "pending"
+    }
+  ]
+}
