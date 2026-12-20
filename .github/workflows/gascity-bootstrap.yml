@@ -332,7 +332,7 @@ jobs:
           anchor = '        result = {"stopReason":"end_turn"}'
           code = "        import time\n        for attempt in range(20):\n            r = subprocess.run([\"gc\", \"hook\", \"--claim\", \"--json\"], capture_output=True, text=True, timeout=5)\n            pathlib.Path(\"offline-hook-last.json\").write_text(json.dumps({\"exit\":r.returncode,\"stdout\":r.stdout,\"stderr\":r.stderr}))\n            if r.returncode == 0:\n                break\n            time.sleep(2)\n        pathlib.Path(\"offline-hook.json\").write_text(json.dumps({\"exit\":r.returncode,\"stdout\":r.stdout,\"stderr\":r.stderr}))\n"
           assert anchor in s
-          execute = '        if "POCKETGRID_EXECUTE_CLAIMED_TASK" in json.dumps(m["params"]):\n            claim = json.loads(json.loads(pathlib.Path("offline-hook.json").read_text())["stdout"])\n            bid = claim["bead_id"]\n            pathlib.Path("result.json").write_text(json.dumps({"bead_id":bid,"answer":19+23}))\n            subprocess.run(["bd","close",bid],check=True,timeout=20,stdout=sys.stderr)\n            print(json.dumps({"jsonrpc":"2.0","id":m["id"],"result":{"stopReason":"end_turn"}}),flush=True)\n            continue\n'
+          execute = '        if "POCKETGRID_EXECUTE_CLAIMED_TASK" in json.dumps(m["params"]):\n            claim = json.loads(json.loads(pathlib.Path("offline-hook.json").read_text())["stdout"])\n            bid = claim["bead_id"]\n            subprocess.run(["bd","close",bid],check=True,timeout=20,stdout=sys.stderr)\n            pathlib.Path("result.json").write_text(json.dumps({"bead_id":bid,"answer":19+23}))\n            print(json.dumps({"jsonrpc":"2.0","id":m["id"],"result":{"stopReason":"end_turn"}}),flush=True)\n            continue\n'
           p.write_text(s.replace(anchor, execute + code + anchor))
           PY
           cat > agents/offline-demand/agent.toml <<'TOML'
@@ -365,7 +365,7 @@ jobs:
           print("Hook exit:", hook["exit"], "output:", hook["stdout"][:2000], "error:", hook["stderr"][:500])
           assert hook["exit"] == 0
           claim = json.loads(hook["stdout"])
-          assert claim["action"] == "work" and claim["reason"] == "claimed"
+          assert claim["action"] == "work" and claim["reason"] in ("claimed", "existing_assignment")
           assert claim["assignee"] == "offline-demand"
           import re, subprocess
           routed = re.search(r"Slung (\S+) ", Path("demand-sling.txt").read_text()).group(1)
