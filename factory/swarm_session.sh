@@ -78,7 +78,7 @@ gc sling --help
 gc beads --help
 gc hook --help
 # Seed one coordinator objective; the coordinator owns subsequent delegation.
-gc sling coordinator "Establish the PocketGrid engineering backlog from ROADMAP.md and factory/backlog.json. Create native beads, route independent tasks to the configured agents using gc sling, track dependencies, request independent reviews, and continue discovering ready work until the session drains."
+gc sling coordinator "Build PocketGrid from the product epics in ROADMAP.md and factory/backlog.json. Read research/README.md and native conformance evidence first. Prioritize small evidence-backed implementation tasks and native probe requests. Create native beads, route independent tasks to the configured agents using gc sling, track dependencies, request independent reviews, and continue discovering ready work until the session drains."
 # Collect native state immediately and every minute; preserve a timeline.
 deadline=$((SECONDS + 6000))
 while (( SECONDS < deadline )); do

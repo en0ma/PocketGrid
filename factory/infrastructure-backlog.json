@@ -1,0 +1,68 @@
+[
+  {
+    "id": "H01",
+    "task": "Pin Gas City and OpenCode versions and validate installation",
+    "depends": []
+  },
+  {
+    "id": "H02",
+    "task": "Validate OpenRouter model selection and budget proxy",
+    "depends": [
+      "H01"
+    ]
+  },
+  {
+    "id": "H03",
+    "task": "Isolate parallel agent worktrees and credentials",
+    "depends": [
+      "H02"
+    ]
+  },
+  {
+    "id": "H04",
+    "task": "Implement sanitized periodic checkpoint publishing",
+    "depends": [
+      "H03"
+    ]
+  },
+  {
+    "id": "H05",
+    "task": "Kill runner and prove recovery",
+    "depends": [
+      "H04"
+    ]
+  },
+  {
+    "id": "H06",
+    "task": "Reject deliberate mutations with independent checks",
+    "depends": []
+  },
+  {
+    "id": "H07",
+    "task": "Execute owned UIKit reference fixture",
+    "depends": []
+  },
+  {
+    "id": "H08",
+    "task": "Configure protected checks",
+    "depends": [
+      "H06"
+    ]
+  },
+  {
+    "id": "H09",
+    "task": "Bounded continuation",
+    "depends": [
+      "H05",
+      "H08"
+    ]
+  },
+  {
+    "id": "H10",
+    "task": "Run verified ARM64 object pilot",
+    "depends": [
+      "H07",
+      "H09"
+    ]
+  }
+]

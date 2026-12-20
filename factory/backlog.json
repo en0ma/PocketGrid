@@ -1,68 +1,152 @@
 [
   {
-    "id": "H01",
-    "task": "Pin Gas City and OpenCode versions and validate installation",
+    "id": "PG-01",
+    "task": "Automated Peach observation and evidence index",
     "depends": []
   },
   {
-    "id": "H02",
-    "task": "Validate OpenRouter model selection and budget proxy",
-    "depends": [
-      "H01"
-    ]
-  },
-  {
-    "id": "H03",
-    "task": "Isolate parallel agent worktrees and credentials",
-    "depends": [
-      "H02"
-    ]
-  },
-  {
-    "id": "H04",
-    "task": "Implement sanitized periodic checkpoint publishing",
-    "depends": [
-      "H03"
-    ]
-  },
-  {
-    "id": "H05",
-    "task": "Kill runner and prove recovery",
-    "depends": [
-      "H04"
-    ]
-  },
-  {
-    "id": "H06",
-    "task": "Reject deliberate mutations with independent checks",
+    "id": "PG-02",
+    "task": "Apple public API inventory",
     "depends": []
   },
   {
-    "id": "H07",
-    "task": "Execute owned UIKit reference fixture",
+    "id": "PG-03",
+    "task": "Native behavioral conformance laboratory",
     "depends": []
   },
   {
-    "id": "H08",
-    "task": "Configure protected checks",
+    "id": "PG-04",
+    "task": "Portable runtime host ABI",
+    "depends": []
+  },
+  {
+    "id": "PG-05",
+    "task": "Swift and Objective-C source compilation",
     "depends": [
-      "H06"
+      "PG-04"
     ]
   },
   {
-    "id": "H09",
-    "task": "Bounded continuation",
+    "id": "PG-06",
+    "task": "ARM64 Mach-O execution",
     "depends": [
-      "H05",
-      "H08"
+      "PG-04"
     ]
   },
   {
-    "id": "H10",
-    "task": "Run verified ARM64 object pilot",
+    "id": "PG-07",
+    "task": "Dynamic linker and lazy loading",
     "depends": [
-      "H07",
-      "H09"
+      "PG-05",
+      "PG-06"
+    ]
+  },
+  {
+    "id": "PG-08",
+    "task": "Objective-C runtime and Swift ABI",
+    "depends": [
+      "PG-06"
+    ]
+  },
+  {
+    "id": "PG-09",
+    "task": "Foundation and host services",
+    "depends": [
+      "PG-04"
+    ]
+  },
+  {
+    "id": "PG-10",
+    "task": "CoreGraphics and QuartzCore",
+    "depends": [
+      "PG-03",
+      "PG-04"
+    ]
+  },
+  {
+    "id": "PG-11",
+    "task": "Scene graph and compositor",
+    "depends": [
+      "PG-10"
+    ]
+  },
+  {
+    "id": "PG-12",
+    "task": "UIKit compatibility",
+    "depends": [
+      "PG-02",
+      "PG-03",
+      "PG-09",
+      "PG-10",
+      "PG-11"
+    ]
+  },
+  {
+    "id": "PG-13",
+    "task": "SwiftUI compatibility",
+    "depends": [
+      "PG-05",
+      "PG-12"
+    ]
+  },
+  {
+    "id": "PG-14",
+    "task": "React Native and Expo compatibility",
+    "depends": [
+      "PG-11",
+      "PG-12"
+    ]
+  },
+  {
+    "id": "PG-15",
+    "task": "Application lifecycle and persistent storage",
+    "depends": [
+      "PG-04",
+      "PG-09"
+    ]
+  },
+  {
+    "id": "PG-16",
+    "task": "Authorized application execution",
+    "depends": [
+      "PG-06",
+      "PG-08",
+      "PG-12",
+      "PG-15"
+    ]
+  },
+  {
+    "id": "PG-17",
+    "task": "Virtual device sessions",
+    "depends": [
+      "PG-04",
+      "PG-15"
+    ]
+  },
+  {
+    "id": "PG-18",
+    "task": "Revision-aware semantic agent API",
+    "depends": [
+      "PG-12",
+      "PG-17"
+    ]
+  },
+  {
+    "id": "PG-19",
+    "task": "Remote display and streaming",
+    "depends": [
+      "PG-11",
+      "PG-17"
+    ]
+  },
+  {
+    "id": "PG-20",
+    "task": "Compatibility and performance evaluation",
+    "depends": [
+      "PG-03",
+      "PG-16",
+      "PG-18",
+      "PG-19"
     ]
   }
 ]
