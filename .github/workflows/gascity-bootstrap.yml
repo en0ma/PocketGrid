@@ -176,7 +176,12 @@ jobs:
             find .gc -maxdepth 3 -type f -name "*.log" -print || true
             exit 1
           fi
-          gc session submit offline-fixture "POCKETGRID_OFFLINE_TASK_42"
+          gc supervisor status
+          curl --fail --silent --show-error http://127.0.0.1:8372/health
+          curl --fail-with-body --silent --show-error --max-time 20 -X POST \
+            -H 'X-GC-Request: pocketgrid-smoke' -H 'Content-Type: application/json' \
+            -d '{"message":"POCKETGRID_OFFLINE_TASK_42"}' \
+            http://127.0.0.1:8372/v0/city/pocketgrid-city/session/offline-fixture/submit
           for i in $(seq 1 30); do
             if test -f offline-prompt-received && grep -q POCKETGRID_OFFLINE_TASK_42 offline-prompt-received; then break; fi
             sleep 2
