@@ -12,3 +12,8 @@ class NativeReferenceTests(unittest.TestCase):
         self.assertEqual(compare_geometry.compare(data["geometry"]),6)
         self.assertEqual(compare_hit_testing.compare(data["hit"]),12)
         self.assertEqual(compare_layout.compare(data["layout"]),5)
+
+    def test_saved_scroll_observations(self):
+        import compare_scroll
+        data=json.loads((ROOT/"conformance/reference/scroll.json").read_text())
+        self.assertEqual(compare_scroll.compare(data["rows"]),6)
