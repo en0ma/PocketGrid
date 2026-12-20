@@ -398,6 +398,18 @@ jobs:
           PY
           gc stop
           trap - EXIT
+          bd dolt stop || true
+          mkdir -p "$RUNNER_TEMP/native-checkpoint"
+          tar -czf "$RUNNER_TEMP/native-checkpoint/store.tar.gz" .beads
+          cp claimed-id.txt worker-demand/result.json "$RUNNER_TEMP/native-checkpoint/"
+          cd "$RUNNER_TEMP/native-checkpoint"
+          sha256sum store.tar.gz claimed-id.txt result.json > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-db-checkpoint
+          path: ${{ runner.temp }}/native-checkpoint/
+          retention-days: 3
+          if-no-files-found: error
       - name: Prepare sanitized offline checkpoint
         run: |
           mkdir "$RUNNER_TEMP/checkpoint"
@@ -486,5 +498,57 @@ jobs:
           gc start
           gc beads show "$ID" --format=json > "$RUNNER_TEMP/recovered.json"
           python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert "PocketGrid persistence smoke" in json.dumps(d) and sys.argv[2] in json.dumps(d)' "$RUNNER_TEMP/recovered.json" "$ID"
+          gc stop
+          trap - EXIT
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-db-checkpoint
+          path: ${{ runner.temp }}/native-restore
+      - name: Install pinned Beads and Dolt
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fL --retry 2 -o bd.tar.gz https://github.com/gastownhall/beads/releases/download/v1.3.2/beads_1.3.2_linux_amd64.tar.gz
+          echo 'c6ea3281f6ff82628351b2d0967c9eb85862c8a0ec0ebc24e63e645c8b02462e  bd.tar.gz' | sha256sum -c -
+          curl -fL --retry 2 -o dolt.tar.gz https://github.com/dolthub/dolt/releases/download/v2.6.0/dolt-linux-amd64.tar.gz
+          echo 'a8d4c2e2e94b85fd3592cb80748044f846ccfd03d25a536ed1f754baf7da6401  dolt.tar.gz' | sha256sum -c -
+          mkdir bd-bin dolt-bin
+          tar -xzf bd.tar.gz -C bd-bin
+          tar -xzf dolt.tar.gz -C dolt-bin
+          for tool in bd dolt; do
+            path="$(find "$RUNNER_TEMP/$tool-bin" -type f -name "$tool" -print -quit)"
+            test -n "$path"
+            echo "$(dirname "$path")" >> "$GITHUB_PATH"
+          done
+      - name: Restore native database on fresh runner
+        env:
+          GC_BEADS: bd
+        run: |
+          dolt config --global --add user.name 'PocketGrid CI'
+          dolt config --global --add user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cd "$RUNNER_TEMP/native-restore"
+          sha256sum -c SHA256SUMS
+          sed 's/provider = "file"/provider = "bd"/' "$RUNNER_TEMP/pocketgrid.toml" > "$RUNNER_TEMP/pocketgrid-bd.toml"
+          gc init "$RUNNER_TEMP/pocketgrid-bd-city" --file "$RUNNER_TEMP/pocketgrid-bd.toml" --no-start
+          cd "$RUNNER_TEMP/pocketgrid-bd-city"
+          bd dolt stop || true
+          rm -rf .beads
+          tar -xzf "$RUNNER_TEMP/native-restore/store.tar.gz"
+          trap 'gc stop || true' EXIT
+          gc start
+          ID="$(cat "$RUNNER_TEMP/native-restore/claimed-id.txt")"
+          gc beads show "$ID" --format=json > "$RUNNER_TEMP/native-recovered.json"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          root = Path(os.environ["RUNNER_TEMP"])
+          result = json.loads((root/"native-restore/result.json").read_text())
+          row = json.loads((root/"native-recovered.json").read_text())
+          if isinstance(row,list): row=row[0]
+          assert row["id"] == result["bead_id"]
+          assert row["status"] == "closed"
+          assert result["answer"] == 42
+          print("Native database and completed output restored on fresh runner")
+          PY
           gc stop
           trap - EXIT
