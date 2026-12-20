@@ -110,6 +110,11 @@ while (( SECONDS < deadline )); do
   fi
   sleep 60
 done
+# Capture native diagnostics before stopping the supervisor.
+mkdir -p "$evidence/native"
+timeout 15 gc status > "$evidence/native/status.txt" 2>&1 || true
+timeout 15 gc session --help > "$evidence/native/session-help.txt" 2>&1 || true
+timeout 15 gc beads list --format=json | python3 "$root/factory/bead_diagnostics.py" > "$evidence/native/beads-summary.json" || true
 gc stop
 SWARM_PUBLISH_TOKEN="$publish_token" bash "$root/factory/publish_checkpoint.sh" "$city" "$root"
 trap - EXIT
