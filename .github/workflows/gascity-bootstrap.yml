@@ -292,7 +292,7 @@ jobs:
           p = Path("worker-demand/offline-agent.py")
           s = p.read_text().replace("import json, sys, pathlib", "import json, sys, pathlib, subprocess")
           anchor = '        result = {"stopReason":"end_turn"}'
-          code = "        for name, args in [(\"hook\", [\"gc\", \"hook\", \"--claim\", \"--json\"]), (\"beads\", [\"gc\", \"beads\", \"list\", \"--format=json\"])]:\n            r = subprocess.run(args, capture_output=True, text=True, timeout=15)\n            pathlib.Path(\"offline-\"+name+\".json\").write_text(json.dumps({\"exit\":r.returncode,\"stdout\":r.stdout,\"stderr\":r.stderr}))\n"
+          code = "        import time\n        for attempt in range(20):\n            r = subprocess.run([\"gc\", \"hook\", \"--claim\", \"--json\"], capture_output=True, text=True, timeout=5)\n            pathlib.Path(\"offline-hook-last.json\").write_text(json.dumps({\"exit\":r.returncode,\"stdout\":r.stdout,\"stderr\":r.stderr}))\n            if r.returncode == 0:\n                break\n            time.sleep(2)\n        pathlib.Path(\"offline-hook.json\").write_text(json.dumps({\"exit\":r.returncode,\"stdout\":r.stdout,\"stderr\":r.stderr}))\n"
           assert anchor in s
           p.write_text(s.replace(anchor, code + anchor))
           PY
@@ -315,7 +315,7 @@ jobs:
             sleep 2
           done
           gc status
-          gc beads list --format=json
+          gc beads list --format=json | python3 -c 'import json,sys; print(json.dumps([{k:b.get(k) for k in ("id","title","status","assignee","issue_type")} for b in json.load(sys.stdin)]))'
           test -f worker-demand/offline-session-created
           python3 - <<'PY'
           import json
