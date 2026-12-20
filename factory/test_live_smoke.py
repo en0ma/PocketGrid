@@ -22,3 +22,9 @@ class LiveSmokeTests(unittest.TestCase):
         valid={"pricing":{"prompt":"0.00001","completion":"0.00002","request":"0e-8"}}
         invalid={"pricing":{"request":"unknown"}}
         self.assertEqual(eligible_models([invalid,valid]),[valid])
+
+    def test_fenced_candidate(self):
+        self.assertEqual(verify("```python\ndef clamp(value, lower, upper):\n return min(max(value, lower), upper)\n```"),1386)
+    def test_invalid_syntax(self):
+        with self.assertRaises(ValueError):
+            verify("not valid Python!")
