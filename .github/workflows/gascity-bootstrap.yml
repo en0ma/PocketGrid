@@ -399,6 +399,13 @@ jobs:
           # Exercise a logical snapshot while the city is still running.
           mkdir -p "$RUNNER_TEMP/native-live"
           bd export --help
+          bd create "Recovery prerequisite" --json > "$RUNNER_TEMP/prerequisite.json"
+          bd create "Recovery dependent" --json > "$RUNNER_TEMP/dependent.json"
+          A="$(jq -r .id "$RUNNER_TEMP/prerequisite.json")"
+          B="$(jq -r .id "$RUNNER_TEMP/dependent.json")"
+          bd update "$A" --status in_progress --assignee offline-demand
+          bd dep add "$B" "$A"
+          printf "%s\n%s\n" "$A" "$B" > "$RUNNER_TEMP/native-live/dependency-ids.txt"
           bd export --output "$RUNNER_TEMP/native-live/beads.jsonl"
           python3 - <<'PY'
           import json, os
@@ -414,10 +421,11 @@ jobs:
           bd dolt stop || true
           mkdir -p "$RUNNER_TEMP/native-checkpoint"
           cp "$RUNNER_TEMP/native-live/beads.jsonl" "$RUNNER_TEMP/native-checkpoint/live-beads.jsonl"
+          cp "$RUNNER_TEMP/native-live/dependency-ids.txt" "$RUNNER_TEMP/native-checkpoint/dependency-ids.txt"
           tar -czf "$RUNNER_TEMP/native-checkpoint/store.tar.gz" .beads
           cp claimed-id.txt worker-demand/result.json "$RUNNER_TEMP/native-checkpoint/"
           cd "$RUNNER_TEMP/native-checkpoint"
-          sha256sum store.tar.gz claimed-id.txt result.json live-beads.jsonl > SHA256SUMS
+          sha256sum store.tar.gz claimed-id.txt result.json live-beads.jsonl dependency-ids.txt > SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
           name: native-db-checkpoint
@@ -587,5 +595,23 @@ jobs:
           assert row["status"] == "closed"
           assert expected["answer"] == 42
           print("Live logical export restored original closed task")
+          PY
+          A="$(sed -n '1p' "$RUNNER_TEMP/native-restore/dependency-ids.txt")"
+          B="$(sed -n '2p' "$RUNNER_TEMP/native-restore/dependency-ids.txt")"
+          bd show "$A" --json > "$RUNNER_TEMP/active-restored.json"
+          bd show "$B" --json > "$RUNNER_TEMP/dependent-restored.json"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          root = Path(os.environ["RUNNER_TEMP"])
+          def row(name):
+              v=json.loads((root/name).read_text())
+              return v[0] if isinstance(v,list) else v
+          a=row("active-restored.json")
+          b=row("dependent-restored.json")
+          assert a["status"] == "in_progress" and a["assignee"] == "offline-demand"
+          assert b["status"] == "open"
+          assert any(d.get("id",d.get("depends_on_id")) == a["id"] for d in b["dependencies"])
+          print("Active assignment and blocking dependency restored")
           PY
           bd dolt stop
