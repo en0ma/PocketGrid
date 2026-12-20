@@ -363,7 +363,17 @@ jobs:
           hook = json.loads(Path("worker-demand/offline-hook.json").read_text())
           print("Hook exit:", hook["exit"], "output:", hook["stdout"][:2000], "error:", hook["stderr"][:500])
           assert hook["exit"] == 0
-          assert any(i in hook["stdout"] for i in __import__("re").findall(r"gc-\d+", Path("demand-sling.txt").read_text())) or "POCKETGRID_NATIVE_DEMAND_TASK" in hook["stdout"] or "POCKETGRID_NATIVE_DEMAND_TASK" in Path("worker-demand/offline-prompt-received").read_text()
+          claim = json.loads(hook["stdout"])
+          assert claim["action"] == "work" and claim["reason"] == "claimed"
+          assert claim["assignee"] == "offline-demand"
+          import re, subprocess
+          routed = re.search(r"Slung (\S+) ", Path("demand-sling.txt").read_text()).group(1)
+          assert claim["bead_id"] == routed
+          rows = json.loads(subprocess.check_output(["gc","beads","list","--format=json"], text=True))
+          task = next(b for b in rows if b["id"] == routed)
+          assert task["status"] == "in_progress" and task["assignee"] == claim["assignee"]
+          assert task["title"] == "POCKETGRID_NATIVE_DEMAND_TASK"
+          print("Native claim independently verified:", routed)
           PY
           gc stop
           trap - EXIT
