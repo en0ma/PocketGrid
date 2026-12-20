@@ -2,6 +2,11 @@ name: PocketGrid swarm
 on:
   workflow_dispatch:
     inputs:
+      resume_run_id:
+        description: Prior swarm run ID (empty starts fresh)
+        required: false
+        type: string
+        default: ''
       approved:
         description: Approve native swarm (requires dedicated OpenRouter key limit of $5 or less)
         type: boolean
@@ -49,6 +54,7 @@ jobs:
       - name: Run native coding agent
         env:
           SWARM_PUBLISH_TOKEN: ${{ github.token }}
+          RESUME_RUN_ID: ${{ inputs.resume_run_id }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: bash factory/swarm_session.sh
       - uses: actions/upload-artifact@v4

@@ -53,10 +53,18 @@ supports_acp = true
 TOML
 gc init "$city" --file "$RUNNER_TEMP/pocketgrid.toml" --no-start
 cd "$city"
+if test -n "${RESUME_RUN_ID:-}"; then
+  bash "$root/factory/restore_checkpoint.sh" "$root" "$city" "$RESUME_RUN_ID"
+fi
 roles=(coordinator research-1 research-2 engineer-1 engineer-2 engineer-3 engineer-4 verifier-1 verifier-2 infrastructure)
 for role in "${roles[@]:0:max}"; do
   mkdir -p "agents/$role"
-  git -C "$root" worktree add --detach "$city/work-$role" HEAD
+  if test -n "${RESUME_RUN_ID:-}"; then
+    git -C "$root" fetch origin "refs/heads/agent/$RESUME_RUN_ID/$role"
+    git -C "$root" worktree add --detach "$city/work-$role" FETCH_HEAD
+  else
+    git -C "$root" worktree add --detach "$city/work-$role" HEAD
+  fi
   cp "$root/factory/gascity/worker-prompt.md" "agents/$role/prompt.template.md"
   if test "$role" = coordinator; then cp "$root/factory/gascity/coordinator-prompt.md" "agents/$role/prompt.template.md"; fi
   cat > "agents/$role/agent.toml" <<TOML
@@ -78,7 +86,9 @@ gc sling --help
 gc beads --help
 gc hook --help
 # Seed one coordinator objective; the coordinator owns subsequent delegation.
-gc sling coordinator "Build PocketGrid from the product epics in ROADMAP.md and factory/backlog.json. Read research/README.md and native conformance evidence first. Prioritize small evidence-backed implementation tasks and native probe requests. Create native beads, route independent tasks to the configured agents using gc sling, track dependencies, request independent reviews, and continue discovering ready work until the session drains."
+if test -z "${RESUME_RUN_ID:-}"; then
+ gc sling coordinator "Build PocketGrid from the product epics in ROADMAP.md and factory/backlog.json. Read research/README.md and native conformance evidence first. Prioritize small evidence-backed implementation tasks and native probe requests. Create native beads, route independent tasks to the configured agents using gc sling, track dependencies, request independent reviews, and continue discovering ready work until the session drains."
+fi
 # Collect native state immediately and every minute; preserve a timeline.
 deadline=$((SECONDS + 6000))
 next_checkpoint=$((SECONDS + 600))
