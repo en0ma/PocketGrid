@@ -7,7 +7,7 @@ on:
         type: boolean
         default: false
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: pocketgrid-swarm
   cancel-in-progress: false
@@ -48,6 +48,7 @@ jobs:
           echo "$(dirname "$OC_PATH")" >> "$GITHUB_PATH"
       - name: Run native coding agent
         env:
+          SWARM_PUBLISH_TOKEN: ${{ github.token }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: bash factory/swarm_session.sh
       - uses: actions/upload-artifact@v4

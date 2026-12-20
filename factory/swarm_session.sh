@@ -69,6 +69,9 @@ TOML
 done
 # Native work discovery and routing, not direct session prompts.
 trap 'gc stop >/dev/null 2>&1 || true' EXIT
+# Do not intentionally pass the publishing token to Gas City agents.
+publish_token="${SWARM_PUBLISH_TOKEN:-}"
+unset SWARM_PUBLISH_TOKEN
 gc start
 gc status
 gc sling --help
@@ -80,6 +83,9 @@ gc sling coordinator "Establish the PocketGrid engineering backlog from ROADMAP.
 deadline=$((SECONDS + 6000))
 while (( SECONDS < deadline )); do
   python3 "$root/factory/swarm_observe.py" "$evidence" || echo "Telemetry collection failed; swarm continues"
+  if test -n "$publish_token" && test -f "$evidence/progress.json"; then
+    SWARM_PUBLISH_TOKEN="$publish_token" python3 "$root/factory/publish_telemetry.py" "$evidence/progress.json" || echo "Live publication failed"
+  fi
   sleep 60
 done
 gc stop
