@@ -72,7 +72,7 @@ trap 'gc stop >/dev/null 2>&1 || true' EXIT
 gc start
 gc status
 gc sling --help
-gc bd create --help
+gc beads --help
 gc hook --help
 # Seed one coordinator objective; the coordinator owns subsequent delegation.
 gc sling coordinator "Establish the PocketGrid engineering backlog from ROADMAP.md and factory/backlog.json. Create native beads, route independent tasks to the configured agents using gc sling, track dependencies, request independent reviews, and continue discovering ready work until the session drains."
