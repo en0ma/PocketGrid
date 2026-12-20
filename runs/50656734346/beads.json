@@ -1,0 +1,1618 @@
+{
+  "seq": 67,
+  "beads": [
+    {
+      "id": "gc-1",
+      "title": "order:beads-health",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:27:57.801172116Z",
+      "updated_at": "2026-12-20T17:27:57.93121398Z",
+      "labels": [
+        "order-run:beads-health",
+        "order-tracking",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-2",
+      "title": "order:cross-rig-deps",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:27:57.801470113Z",
+      "updated_at": "2026-12-20T17:27:57.941471437Z",
+      "labels": [
+        "order-run:cross-rig-deps",
+        "order-tracking",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-3",
+      "title": "order:gate-sweep",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:27:57.801867448Z",
+      "updated_at": "2026-12-20T17:27:57.923712551Z",
+      "labels": [
+        "order-run:gate-sweep",
+        "order-tracking",
+        "exec-failed"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-4",
+      "title": "order:jsonl-export",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:27:57.802277033Z",
+      "updated_at": "2026-12-20T17:27:58.469165522Z",
+      "labels": [
+        "order-run:jsonl-export",
+        "order-tracking",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-5",
+      "title": "coordinator",
+      "status": "open",
+      "issue_type": "session",
+      "created_at": "2026-12-20T17:27:57.806824136Z",
+      "updated_at": "2026-12-20T17:35:57.97229273Z",
+      "labels": [
+        "gc:session",
+        "agent:coordinator"
+      ],
+      "metadata": {
+        "agent_name": "coordinator",
+        "alias": "coordinator",
+        "canonical_instance_name": "coordinator",
+        "command": "python3 /home/runner/work/PocketGrid/PocketGrid/factory/acp_trace.py /home/runner/work/_temp/swarm-evidence/acp",
+        "continuation_epoch": "1",
+        "continuation_reset_pending": "",
+        "core_hash_breakdown": "{\"version\":\"v6\",\"fields\":{\"AcceptStartupDialogs\":\"e3b0c44298fc1c14\",\"Command\":\"dccbd194ffa6d884\",\"CopyFiles\":\"e128d2eba25fd4a9\",\"Env\":\"d250b6e00560a1df\",\"FPExtra\":\"8cbe65c73615ee81\",\"Lifecycle\":\"e3b0c44298fc1c14\",\"MCPServers\":\"e3b0c44298fc1c14\",\"MouseOn\":\"b1865da277ec01c2\",\"OverlayDir\":\"e3b0c44298fc1c14\",\"OverlayProviders\":\"4d5ca74f8cf11243\",\"PreStart\":\"e3b0c44298fc1c14\",\"SessionSetup\":\"e3b0c44298fc1c14\",\"SessionSetupScript\":\"e3b0c44298fc1c14\"},\"copy_files\":[{\"rel_dst\":\".gc/settings.json\",\"src\":\"/home/runner/work/_temp/pocketgrid-city/.gc/settings.json\",\"probed\":false}]}",
+        "creation_complete_at": "2026-12-20T17:28:04Z",
+        "detached_at": "",
+        "effective_sleep_after_idle": "off",
+        "gc.trigger_bead_id": "gc-10",
+        "gc.trigger_bead_store_ref": "city",
+        "gc.work_dir": "/home/runner/work/_temp/pocketgrid-city/work-coordinator",
+        "generation": "2",
+        "idle_claim_nudge_at": "2026-12-20T17:35:57Z",
+        "idle_claim_nudge_count": "3",
+        "idle_claim_nudge_trigger": "gc-10",
+        "instance_token": "70face523d541d1b71a221bdbf6ada00",
+        "last_woke_at": "2026-12-20T17:27:57Z",
+        "live_hash": "v6:4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+        "pending_create_claim": "",
+        "pending_create_started_at": "",
+        "pool_managed": "true",
+        "primed_at": "2026-12-20T17:28:04Z",
+        "prompt_hash": "19352f0e7a15ee37701317e02b52a03a5ddc0467072e73d7c4687bd836791285",
+        "provider": "pocketgrid-opencode",
+        "requested_sleep_after_idle": "off",
+        "reset_committed_at": "",
+        "session_name": "coordinator-gc-5",
+        "session_origin": "ephemeral",
+        "sleep_capability": "timed_only",
+        "sleep_intent": "",
+        "sleep_policy_fingerprint": "value=off|class=interactive_resume|source=legacy_off|wake=resume|cap=timed_only|deps=|template=coordinator",
+        "sleep_policy_source": "legacy_off",
+        "sleep_reason": "",
+        "started_config_hash": "v6:3f824affedc90940726928346dc9b7857b4a753dae302c545aeb7b548a407d85",
+        "started_launch_hash": "v6:71f854cca24b7ae517e828fccb1006350cdca00ef6711e686cd2820f0036fc36",
+        "started_live_hash": "v6:4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+        "started_provision_hash": "v6:6f37fcd6e2d15ab86a420db321632de273bfab56d2744696daf24f5e8f2d5c1f",
+        "state": "awake",
+        "state_reason": "creation_complete",
+        "synced_at": "2026-12-20T17:27:57Z",
+        "template": "coordinator",
+        "wake_request": "",
+        "wake_requested_at": "",
+        "work_dir": "/home/runner/work/_temp/pocketgrid-city/work-coordinator"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-6",
+      "title": "engineer-1",
+      "status": "open",
+      "issue_type": "session",
+      "created_at": "2026-12-20T17:27:57.832624866Z",
+      "updated_at": "2026-12-20T17:28:06.714695946Z",
+      "labels": [
+        "gc:session",
+        "agent:engineer-1"
+      ],
+      "metadata": {
+        "agent_name": "engineer-1",
+        "alias": "engineer-1",
+        "canonical_instance_name": "engineer-1",
+        "command": "python3 /home/runner/work/PocketGrid/PocketGrid/factory/acp_trace.py /home/runner/work/_temp/swarm-evidence/acp",
+        "continuation_epoch": "1",
+        "continuation_reset_pending": "",
+        "core_hash_breakdown": "{\"version\":\"v6\",\"fields\":{\"AcceptStartupDialogs\":\"e3b0c44298fc1c14\",\"Command\":\"dccbd194ffa6d884\",\"CopyFiles\":\"e128d2eba25fd4a9\",\"Env\":\"d7943353a1bcff3a\",\"FPExtra\":\"8cbe65c73615ee81\",\"Lifecycle\":\"e3b0c44298fc1c14\",\"MCPServers\":\"e3b0c44298fc1c14\",\"MouseOn\":\"b1865da277ec01c2\",\"OverlayDir\":\"e3b0c44298fc1c14\",\"OverlayProviders\":\"4d5ca74f8cf11243\",\"PreStart\":\"e3b0c44298fc1c14\",\"SessionSetup\":\"e3b0c44298fc1c14\",\"SessionSetupScript\":\"e3b0c44298fc1c14\"},\"copy_files\":[{\"rel_dst\":\".gc/settings.json\",\"src\":\"/home/runner/work/_temp/pocketgrid-city/.gc/settings.json\",\"probed\":false}]}",
+        "creation_complete_at": "2026-12-20T17:28:04Z",
+        "detached_at": "",
+        "effective_sleep_after_idle": "off",
+        "generation": "2",
+        "instance_token": "1727fb74735ea27ac80cd73f8a70c42f",
+        "last_woke_at": "2026-12-20T17:27:57Z",
+        "live_hash": "v6:4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+        "pending_create_claim": "",
+        "pending_create_started_at": "",
+        "pool_managed": "true",
+        "primed_at": "2026-12-20T17:28:04Z",
+        "prompt_hash": "1046d94d7ca43ab328792894b64dd717e1110d4efb0cae32e9a2c168af44c6b1",
+        "provider": "pocketgrid-opencode",
+        "requested_sleep_after_idle": "off",
+        "reset_committed_at": "",
+        "session_name": "engineer-1-gc-6",
+        "session_origin": "ephemeral",
+        "sleep_capability": "timed_only",
+        "sleep_intent": "",
+        "sleep_policy_fingerprint": "value=off|class=interactive_resume|source=legacy_off|wake=resume|cap=timed_only|deps=|template=engineer-1",
+        "sleep_policy_source": "legacy_off",
+        "sleep_reason": "",
+        "started_config_hash": "v6:98c1cdfebefd33c2ce5920e6ddfd74a8c6de67a35329a31a0436832614d11b19",
+        "started_launch_hash": "v6:71f854cca24b7ae517e828fccb1006350cdca00ef6711e686cd2820f0036fc36",
+        "started_live_hash": "v6:4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+        "started_provision_hash": "v6:462bc93ecc250f2baadd0612fc61debe4fff4180ca555a082a14a1095082fcf4",
+        "state": "awake",
+        "state_reason": "creation_complete",
+        "synced_at": "2026-12-20T17:27:57Z",
+        "template": "engineer-1",
+        "wake_request": "",
+        "wake_requested_at": "",
+        "work_dir": "/home/runner/work/_temp/pocketgrid-city/work-engineer-1"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-7",
+      "title": "engineer-2",
+      "status": "open",
+      "issue_type": "session",
+      "created_at": "2026-12-20T17:27:57.849956045Z",
+      "updated_at": "2026-12-20T17:28:05.322655415Z",
+      "labels": [
+        "gc:session",
+        "agent:engineer-2"
+      ],
+      "metadata": {
+        "agent_name": "engineer-2",
+        "alias": "engineer-2",
+        "canonical_instance_name": "engineer-2",
+        "command": "python3 /home/runner/work/PocketGrid/PocketGrid/factory/acp_trace.py /home/runner/work/_temp/swarm-evidence/acp",
+        "continuation_epoch": "1",
+        "continuation_reset_pending": "",
+        "core_hash_breakdown": "{\"version\":\"v6\",\"fields\":{\"AcceptStartupDialogs\":\"e3b0c44298fc1c14\",\"Command\":\"dccbd194ffa6d884\",\"CopyFiles\":\"e128d2eba25fd4a9\",\"Env\":\"7c177064562a6b28\",\"FPExtra\":\"8cbe65c73615ee81\",\"Lifecycle\":\"e3b0c44298fc1c14\",\"MCPServers\":\"e3b0c44298fc1c14\",\"MouseOn\":\"b1865da277ec01c2\",\"OverlayDir\":\"e3b0c44298fc1c14\",\"OverlayProviders\":\"4d5ca74f8cf11243\",\"PreStart\":\"e3b0c44298fc1c14\",\"SessionSetup\":\"e3b0c44298fc1c14\",\"SessionSetupScript\":\"e3b0c44298fc1c14\"},\"copy_files\":[{\"rel_dst\":\".gc/settings.json\",\"src\":\"/home/runner/work/_temp/pocketgrid-city/.gc/settings.json\",\"probed\":false}]}",
+        "creation_complete_at": "2026-12-20T17:28:04Z",
+        "detached_at": "",
+        "effective_sleep_after_idle": "off",
+        "generation": "2",
+        "instance_token": "ff6f8ff96f17e376567b977a222ffecd",
+        "last_woke_at": "2026-12-20T17:27:57Z",
+        "live_hash": "v6:4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+        "pending_create_claim": "",
+        "pending_create_started_at": "",
+        "pool_managed": "true",
+        "primed_at": "2026-12-20T17:28:04Z",
+        "prompt_hash": "7765dea69c0108476f26d2e0df9e95f6dc0f269caca4e7ff4c8b28e5228ae7b1",
+        "provider": "pocketgrid-opencode",
+        "requested_sleep_after_idle": "off",
+        "reset_committed_at": "",
+        "session_name": "engineer-2-gc-7",
+        "session_origin": "ephemeral",
+        "sleep_capability": "timed_only",
+        "sleep_intent": "",
+        "sleep_policy_fingerprint": "value=off|class=interactive_resume|source=legacy_off|wake=resume|cap=timed_only|deps=|template=engineer-2",
+        "sleep_policy_source": "legacy_off",
+        "sleep_reason": "",
+        "started_config_hash": "v6:a01c4a7bcc12f7c71b4544bb4c81badedc57963fc454ed6c4734672a0f9de62c",
+        "started_launch_hash": "v6:71f854cca24b7ae517e828fccb1006350cdca00ef6711e686cd2820f0036fc36",
+        "started_live_hash": "v6:4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+        "started_provision_hash": "v6:3af62f994902b5707269c1c3eeadce17bb5e7201052289681f273ff10017963e",
+        "state": "awake",
+        "state_reason": "creation_complete",
+        "synced_at": "2026-12-20T17:27:57Z",
+        "template": "engineer-2",
+        "wake_request": "",
+        "wake_requested_at": "",
+        "work_dir": "/home/runner/work/_temp/pocketgrid-city/work-engineer-2"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-8",
+      "title": "engineer-3",
+      "status": "open",
+      "issue_type": "session",
+      "created_at": "2026-12-20T17:27:57.869101184Z",
+      "updated_at": "2026-12-20T17:28:06.723825985Z",
+      "labels": [
+        "gc:session",
+        "agent:engineer-3"
+      ],
+      "metadata": {
+        "agent_name": "engineer-3",
+        "alias": "engineer-3",
+        "canonical_instance_name": "engineer-3",
+        "command": "python3 /home/runner/work/PocketGrid/PocketGrid/factory/acp_trace.py /home/runner/work/_temp/swarm-evidence/acp",
+        "continuation_epoch": "1",
+        "continuation_reset_pending": "",
+        "core_hash_breakdown": "{\"version\":\"v6\",\"fields\":{\"AcceptStartupDialogs\":\"e3b0c44298fc1c14\",\"Command\":\"dccbd194ffa6d884\",\"CopyFiles\":\"e128d2eba25fd4a9\",\"Env\":\"0e0b8aab90539e11\",\"FPExtra\":\"8cbe65c73615ee81\",\"Lifecycle\":\"e3b0c44298fc1c14\",\"MCPServers\":\"e3b0c44298fc1c14\",\"MouseOn\":\"b1865da277ec01c2\",\"OverlayDir\":\"e3b0c44298fc1c14\",\"OverlayProviders\":\"4d5ca74f8cf11243\",\"PreStart\":\"e3b0c44298fc1c14\",\"SessionSetup\":\"e3b0c44298fc1c14\",\"SessionSetupScript\":\"e3b0c44298fc1c14\"},\"copy_files\":[{\"rel_dst\":\".gc/settings.json\",\"src\":\"/home/runner/work/_temp/pocketgrid-city/.gc/settings.json\",\"probed\":false}]}",
+        "creation_complete_at": "2026-12-20T17:28:05Z",
+        "detached_at": "",
+        "effective_sleep_after_idle": "off",
+        "generation": "2",
+        "instance_token": "1017e03874cf374fe3da67f98cca0634",
+        "last_woke_at": "2026-12-20T17:27:57Z",
+        "live_hash": "v6:4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+        "pending_create_claim": "",
+        "pending_create_started_at": "",
+        "pool_managed": "true",
+        "primed_at": "2026-12-20T17:28:05Z",
+        "prompt_hash": "b204afc3e2faffa7c988fa885a72917e7783e254804f08f166813196a9c9ad8f",
+        "provider": "pocketgrid-opencode",
+        "requested_sleep_after_idle": "off",
+        "reset_committed_at": "",
+        "session_name": "engineer-3-gc-8",
+        "session_origin": "ephemeral",
+        "sleep_capability": "timed_only",
+        "sleep_intent": "",
+        "sleep_policy_fingerprint": "value=off|class=interactive_resume|source=legacy_off|wake=resume|cap=timed_only|deps=|template=engineer-3",
+        "sleep_policy_source": "legacy_off",
+        "sleep_reason": "",
+        "started_config_hash": "v6:98aec207093af49c39ba7ceb5fdf618884a04297487607c649676e5b8d7b7666",
+        "started_launch_hash": "v6:71f854cca24b7ae517e828fccb1006350cdca00ef6711e686cd2820f0036fc36",
+        "started_live_hash": "v6:4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+        "started_provision_hash": "v6:0c7b013ec96fd7450e6df9c3e2888dc5c7425a002a72956450a85a8259a8d81c",
+        "state": "awake",
+        "state_reason": "creation_complete",
+        "synced_at": "2026-12-20T17:27:57Z",
+        "template": "engineer-3",
+        "wake_request": "",
+        "wake_requested_at": "",
+        "work_dir": "/home/runner/work/_temp/pocketgrid-city/work-engineer-3"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-9",
+      "title": "engineer-4",
+      "status": "open",
+      "issue_type": "session",
+      "created_at": "2026-12-20T17:27:57.890327248Z",
+      "updated_at": "2026-12-20T17:28:06.719341691Z",
+      "labels": [
+        "gc:session",
+        "agent:engineer-4"
+      ],
+      "metadata": {
+        "agent_name": "engineer-4",
+        "alias": "engineer-4",
+        "canonical_instance_name": "engineer-4",
+        "command": "python3 /home/runner/work/PocketGrid/PocketGrid/factory/acp_trace.py /home/runner/work/_temp/swarm-evidence/acp",
+        "continuation_epoch": "1",
+        "continuation_reset_pending": "",
+        "core_hash_breakdown": "{\"version\":\"v6\",\"fields\":{\"AcceptStartupDialogs\":\"e3b0c44298fc1c14\",\"Command\":\"dccbd194ffa6d884\",\"CopyFiles\":\"e128d2eba25fd4a9\",\"Env\":\"8da68341f44b0165\",\"FPExtra\":\"8cbe65c73615ee81\",\"Lifecycle\":\"e3b0c44298fc1c14\",\"MCPServers\":\"e3b0c44298fc1c14\",\"MouseOn\":\"b1865da277ec01c2\",\"OverlayDir\":\"e3b0c44298fc1c14\",\"OverlayProviders\":\"4d5ca74f8cf11243\",\"PreStart\":\"e3b0c44298fc1c14\",\"SessionSetup\":\"e3b0c44298fc1c14\",\"SessionSetupScript\":\"e3b0c44298fc1c14\"},\"copy_files\":[{\"rel_dst\":\".gc/settings.json\",\"src\":\"/home/runner/work/_temp/pocketgrid-city/.gc/settings.json\",\"probed\":false}]}",
+        "creation_complete_at": "2026-12-20T17:28:05Z",
+        "detached_at": "",
+        "effective_sleep_after_idle": "off",
+        "generation": "2",
+        "instance_token": "9a5abad11ff891e3167f00268c758b58",
+        "last_woke_at": "2026-12-20T17:27:57Z",
+        "live_hash": "v6:4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+        "pending_create_claim": "",
+        "pending_create_started_at": "",
+        "pool_managed": "true",
+        "primed_at": "2026-12-20T17:28:05Z",
+        "prompt_hash": "ae0a60069b1ad0d4e0e282159144d36b6a46d46bc3f4a98566042e54afeca981",
+        "provider": "pocketgrid-opencode",
+        "requested_sleep_after_idle": "off",
+        "reset_committed_at": "",
+        "session_name": "engineer-4-gc-9",
+        "session_origin": "ephemeral",
+        "sleep_capability": "timed_only",
+        "sleep_intent": "",
+        "sleep_policy_fingerprint": "value=off|class=interactive_resume|source=legacy_off|wake=resume|cap=timed_only|deps=|template=engineer-4",
+        "sleep_policy_source": "legacy_off",
+        "sleep_reason": "",
+        "started_config_hash": "v6:dca72aa0a43f37c9dfffc652e56ce257c5c7d569cc024173ecf969e7ff9d553c",
+        "started_launch_hash": "v6:71f854cca24b7ae517e828fccb1006350cdca00ef6711e686cd2820f0036fc36",
+        "started_live_hash": "v6:4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+        "started_provision_hash": "v6:f790151cba9ac62d18baed3c96ac6be7c9eaa6bce8c179de6d4b82e34de60f83",
+        "state": "awake",
+        "state_reason": "creation_complete",
+        "synced_at": "2026-12-20T17:27:57Z",
+        "template": "engineer-4",
+        "wake_request": "",
+        "wake_requested_at": "",
+        "work_dir": "/home/runner/work/_temp/pocketgrid-city/work-engineer-4"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-10",
+      "title": "Execute PocketGrid product mission",
+      "status": "open",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:27:58.612512913Z",
+      "updated_at": "2026-12-20T17:27:58.627729617Z",
+      "description": "# PocketGrid coordinator\n\nRead AGENTS.md, ROADMAP.md, ARCHITECTURE.md and factory/backlog.json. Claim your objective using gc hook --claim --json. Use Gas City's native gc beads CLI and gc sling to create and route tasks, inspect installed CLI help for exact syntax. Maintain dependencies and avoid duplicate work. Assign research to research-1/2, implementation to engineer-1/2/3/4, independent reviews to verifier-1/2, infrastructure to infrastructure. Each task must specify scope, acceptance tests and handoff evidence. Keep worktrees separate and identify candidate commits for reviewers. Do not approve unverified work or modify existing tests to pass. Continue checking task state, resolving blockers, delegating ready work and creating follow-up tasks. Use native mail and beads for coordination. Do not push remote refs or access credentials. Record unfinished work before shutdown.\n\nRead research/README.md, research/peach/observations.md, ARCHITECTURE.md and conformance/reference/README.md before assigning or implementing product work. Use PG epics, not H commissioning tasks. Cite evidence in each bead; request missing native probes instead of guessing. Commit source, tests and research in your worktree; never include credentials.\n\n# Next swarm mission: executable mobile runtime foundations\n\nUse ROADMAP.md, research/peach/captures and conformance/reference/captures as evidence. The factory is a means, not the product. Deliver independent implementations and tests, not planning documents alone.\n\n## Parallel deliverables\n- Research 1: inventory observed WASM imports by host service, with capture paths and uncertainty. Produce a machine-readable ABI inventory for PG-04.\n- Research 2: inventory public Apple APIs needed by the owned UIKit fixture; identify missing behavioral probes and implement small Swift probes for PG-02/03.\n- Engineer 1: PG-04 bounded guest memory and typed host-call registry, with deterministic failure tests.\n- Engineer 2: PG-06 parse owned ARM64 Mach-O object headers, sections, symbols and BR26 relocation records. Reject malformed offsets. Use synthetic and compiler-generated fixtures where available.\n- Engineer 3: PG-09 implement a small Foundation behavior supported by the published native capture; compare exact observations.\n- Engineer 4: PG-10/11 extend scene geometry into a retained scene with deterministic ordering and hit testing, preserving existing native comparisons.\n- Verifiers: independently inspect candidate commits, run existing and new tests, add adversarial cases, and record exact commit, commands, results and unresolved limitations in beads and committed review records.\n- Infrastructure: support missing build tools and native probe requests only; ensure checkpoints retain committed deliverables.\n\n## Acceptance\nCoordinator creates scoped native beads with dependencies and acceptance criteria. Reviewers must fetch or access candidate commits from shared Git worktrees and test those exact revisions. Do not close work merely because code was generated. Do not claim Mach-O execution from parsing. Do not modify expected native observations to fit implementations. Commit useful partial work before drain. Record blocked tasks and next actions. No unauthorized binaries, secrets or proprietary source.\n\nThe session is successful only if at least one product candidate has independently reproducible passing evidence. A successful workflow or high task count is not sufficient.",
+      "metadata": {
+        "gc.routed_to": "coordinator"
+      }
+    },
+    {
+      "id": "gc-11",
+      "title": "sling-gc-10",
+      "status": "open",
+      "issue_type": "convoy",
+      "created_at": "2026-12-20T17:27:58.628894263Z",
+      "updated_at": "2026-12-20T17:27:58.628894263Z"
+    },
+    {
+      "id": "gc-12",
+      "title": "order:notify-on-human-gate-creation",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:27:58.637669913Z",
+      "updated_at": "2026-12-20T17:27:59.651727996Z",
+      "labels": [
+        "order-run:notify-on-human-gate-creation",
+        "order-tracking",
+        "order:notify-on-human-gate-creation",
+        "seq:37",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-13",
+      "title": "order:nudge-mail-sweep",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:27:58.644427746Z",
+      "updated_at": "2026-12-20T17:27:59.179530822Z",
+      "labels": [
+        "order-run:nudge-mail-sweep",
+        "order-tracking",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-14",
+      "title": "order:nudge-on-route",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:27:58.646167165Z",
+      "updated_at": "2026-12-20T17:27:59.360635858Z",
+      "labels": [
+        "order-run:nudge-on-route",
+        "order-tracking",
+        "order:nudge-on-route",
+        "seq:39",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-15",
+      "title": "order:order-tracking-sweep",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:27:58.661083613Z",
+      "updated_at": "2026-12-20T17:27:59.31084842Z",
+      "labels": [
+        "order-run:order-tracking-sweep",
+        "order-tracking",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-16",
+      "title": "infrastructure",
+      "status": "open",
+      "issue_type": "session",
+      "created_at": "2026-12-20T17:27:59.246795934Z",
+      "updated_at": "2026-12-20T17:28:11.539575147Z",
+      "labels": [
+        "gc:session",
+        "agent:infrastructure"
+      ],
+      "metadata": {
+        "agent_name": "infrastructure",
+        "alias": "infrastructure",
+        "canonical_instance_name": "infrastructure",
+        "command": "python3 /home/runner/work/PocketGrid/PocketGrid/factory/acp_trace.py /home/runner/work/_temp/swarm-evidence/acp",
+        "continuation_epoch": "1",
+        "continuation_reset_pending": "",
+        "core_hash_breakdown": "{\"version\":\"v6\",\"fields\":{\"AcceptStartupDialogs\":\"e3b0c44298fc1c14\",\"Command\":\"dccbd194ffa6d884\",\"CopyFiles\":\"e128d2eba25fd4a9\",\"Env\":\"8f5380ab88c91601\",\"FPExtra\":\"8cbe65c73615ee81\",\"Lifecycle\":\"e3b0c44298fc1c14\",\"MCPServers\":\"e3b0c44298fc1c14\",\"MouseOn\":\"b1865da277ec01c2\",\"OverlayDir\":\"e3b0c44298fc1c14\",\"OverlayProviders\":\"4d5ca74f8cf11243\",\"PreStart\":\"e3b0c44298fc1c14\",\"SessionSetup\":\"e3b0c44298fc1c14\",\"SessionSetupScript\":\"e3b0c44298fc1c14\"},\"copy_files\":[{\"rel_dst\":\".gc/settings.json\",\"src\":\"/home/runner/work/_temp/pocketgrid-city/.gc/settings.json\",\"probed\":false}]}",
+        "creation_complete_at": "2026-12-20T17:28:10Z",
+        "detached_at": "",
+        "effective_sleep_after_idle": "off",
+        "generation": "2",
+        "instance_token": "9babb80a45aa57da3f8bb279c5001db2",
+        "last_woke_at": "2026-12-20T17:28:05Z",
+        "live_hash": "v6:4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+        "pending_create_claim": "",
+        "pending_create_started_at": "",
+        "pool_managed": "true",
+        "primed_at": "2026-12-20T17:28:10Z",
+        "prompt_hash": "9374eb0f94b37d01875c2ad87d98fe88fb84abc5bd3a635c1cd74eefd3646bb8",
+        "provider": "pocketgrid-opencode",
+        "requested_sleep_after_idle": "off",
+        "reset_committed_at": "",
+        "session_name": "infrastructure-gc-16",
+        "session_origin": "ephemeral",
+        "sleep_capability": "timed_only",
+        "sleep_intent": "",
+        "sleep_policy_fingerprint": "value=off|class=interactive_resume|source=legacy_off|wake=resume|cap=timed_only|deps=|template=infrastructure",
+        "sleep_policy_source": "legacy_off",
+        "sleep_reason": "",
+        "started_config_hash": "v6:527a73cb3502fcc0e2a1c1dc07f422d7926bed67f905adca46b0fdfbf5296cdc",
+        "started_launch_hash": "v6:71f854cca24b7ae517e828fccb1006350cdca00ef6711e686cd2820f0036fc36",
+        "started_live_hash": "v6:4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+        "started_provision_hash": "v6:46bac226c50b1e6476d08aa9ff89dc04c2a0e60c3b27f770f569a5bca3df0dc7",
+        "state": "awake",
+        "state_reason": "creation_complete",
+        "synced_at": "2026-12-20T17:27:59Z",
+        "template": "infrastructure",
+        "wake_request": "",
+        "wake_requested_at": "",
+        "work_dir": "/home/runner/work/_temp/pocketgrid-city/work-infrastructure"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-17",
+      "title": "research-1",
+      "status": "open",
+      "issue_type": "session",
+      "created_at": "2026-12-20T17:27:59.355123487Z",
+      "updated_at": "2026-12-20T17:28:11.546279709Z",
+      "labels": [
+        "gc:session",
+        "agent:research-1"
+      ],
+      "metadata": {
+        "agent_name": "research-1",
+        "alias": "research-1",
+        "canonical_instance_name": "research-1",
+        "command": "python3 /home/runner/work/PocketGrid/PocketGrid/factory/acp_trace.py /home/runner/work/_temp/swarm-evidence/acp",
+        "continuation_epoch": "1",
+        "continuation_reset_pending": "",
+        "core_hash_breakdown": "{\"version\":\"v6\",\"fields\":{\"AcceptStartupDialogs\":\"e3b0c44298fc1c14\",\"Command\":\"dccbd194ffa6d884\",\"CopyFiles\":\"e128d2eba25fd4a9\",\"Env\":\"c9a5392f301dc82f\",\"FPExtra\":\"8cbe65c73615ee81\",\"Lifecycle\":\"e3b0c44298fc1c14\",\"MCPServers\":\"e3b0c44298fc1c14\",\"MouseOn\":\"b1865da277ec01c2\",\"OverlayDir\":\"e3b0c44298fc1c14\",\"OverlayProviders\":\"4d5ca74f8cf11243\",\"PreStart\":\"e3b0c44298fc1c14\",\"SessionSetup\":\"e3b0c44298fc1c14\",\"SessionSetupScript\":\"e3b0c44298fc1c14\"},\"copy_files\":[{\"rel_dst\":\".gc/settings.json\",\"src\":\"/home/runner/work/_temp/pocketgrid-city/.gc/settings.json\",\"probed\":false}]}",
+        "creation_complete_at": "2026-12-20T17:28:10Z",
+        "detached_at": "",
+        "effective_sleep_after_idle": "off",
+        "generation": "2",
+        "instance_token": "09b82e479df49d1f94f2c815b526d7fb",
+        "last_woke_at": "2026-12-20T17:28:05Z",
+        "live_hash": "v6:4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+        "pending_create_claim": "",
+        "pending_create_started_at": "",
+        "pool_managed": "true",
+        "primed_at": "2026-12-20T17:28:10Z",
+        "prompt_hash": "7dfec1ead16c834cb6c8a5610c9af3329fd661bf79e80e475fe945a1a55b9f4f",
+        "provider": "pocketgrid-opencode",
+        "requested_sleep_after_idle": "off",
+        "reset_committed_at": "",
+        "session_name": "research-1-gc-17",
+        "session_origin": "ephemeral",
+        "sleep_capability": "timed_only",
+        "sleep_intent": "",
+        "sleep_policy_fingerprint": "value=off|class=interactive_resume|source=legacy_off|wake=resume|cap=timed_only|deps=|template=research-1",
+        "sleep_policy_source": "legacy_off",
+        "sleep_reason": "",
+        "started_config_hash": "v6:10896d4b616cb3dd05870819cfbe6c5e4db2b38682f4c6030bae6c8c5d411968",
+        "started_launch_hash": "v6:71f854cca24b7ae517e828fccb1006350cdca00ef6711e686cd2820f0036fc36",
+        "started_live_hash": "v6:4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+        "started_provision_hash": "v6:6089bbba2f8375d56812df8e38970fbebd22a836012f8011941cc4eca77761e5",
+        "state": "awake",
+        "state_reason": "creation_complete",
+        "synced_at": "2026-12-20T17:27:59Z",
+        "template": "research-1",
+        "wake_request": "",
+        "wake_requested_at": "",
+        "work_dir": "/home/runner/work/_temp/pocketgrid-city/work-research-1"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-18",
+      "title": "order:orphan-sweep",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:28:04.119165338Z",
+      "updated_at": "2026-12-20T17:28:05.642808107Z",
+      "labels": [
+        "order-run:orphan-sweep",
+        "order-tracking",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-19",
+      "title": "order:prune-branches",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:28:04.126879876Z",
+      "updated_at": "2026-12-20T17:28:04.512553336Z",
+      "labels": [
+        "order-run:prune-branches",
+        "order-tracking",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-20",
+      "title": "order:reaper",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:28:04.14932921Z",
+      "updated_at": "2026-12-20T17:28:05.364151692Z",
+      "labels": [
+        "order-run:reaper",
+        "order-tracking",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-21",
+      "title": "order:renudge-stale-human-gates",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:28:04.170837743Z",
+      "updated_at": "2026-12-20T17:28:04.912570586Z",
+      "labels": [
+        "order-run:renudge-stale-human-gates",
+        "order-tracking",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-22",
+      "title": "research-2",
+      "status": "open",
+      "issue_type": "session",
+      "created_at": "2026-12-20T17:28:04.782727848Z",
+      "updated_at": "2026-12-20T17:28:11.558029005Z",
+      "labels": [
+        "gc:session",
+        "agent:research-2"
+      ],
+      "metadata": {
+        "agent_name": "research-2",
+        "alias": "research-2",
+        "canonical_instance_name": "research-2",
+        "command": "python3 /home/runner/work/PocketGrid/PocketGrid/factory/acp_trace.py /home/runner/work/_temp/swarm-evidence/acp",
+        "continuation_epoch": "1",
+        "continuation_reset_pending": "",
+        "core_hash_breakdown": "{\"version\":\"v6\",\"fields\":{\"AcceptStartupDialogs\":\"e3b0c44298fc1c14\",\"Command\":\"dccbd194ffa6d884\",\"CopyFiles\":\"e128d2eba25fd4a9\",\"Env\":\"ccf9148fa0da4ac4\",\"FPExtra\":\"8cbe65c73615ee81\",\"Lifecycle\":\"e3b0c44298fc1c14\",\"MCPServers\":\"e3b0c44298fc1c14\",\"MouseOn\":\"b1865da277ec01c2\",\"OverlayDir\":\"e3b0c44298fc1c14\",\"OverlayProviders\":\"4d5ca74f8cf11243\",\"PreStart\":\"e3b0c44298fc1c14\",\"SessionSetup\":\"e3b0c44298fc1c14\",\"SessionSetupScript\":\"e3b0c44298fc1c14\"},\"copy_files\":[{\"rel_dst\":\".gc/settings.json\",\"src\":\"/home/runner/work/_temp/pocketgrid-city/.gc/settings.json\",\"probed\":false}]}",
+        "creation_complete_at": "2026-12-20T17:28:11Z",
+        "detached_at": "",
+        "effective_sleep_after_idle": "off",
+        "generation": "2",
+        "instance_token": "a13fcd394ecc9a308437abadbf0b3e8b",
+        "last_woke_at": "2026-12-20T17:28:05Z",
+        "live_hash": "v6:4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+        "pending_create_claim": "",
+        "pending_create_started_at": "",
+        "pool_managed": "true",
+        "primed_at": "2026-12-20T17:28:11Z",
+        "prompt_hash": "6de7c496bf15382f91f3f8852119b024a1af7bdaf29ea40b0964df9f2ab11f48",
+        "provider": "pocketgrid-opencode",
+        "requested_sleep_after_idle": "off",
+        "reset_committed_at": "",
+        "session_name": "research-2-gc-22",
+        "session_origin": "ephemeral",
+        "sleep_capability": "timed_only",
+        "sleep_intent": "",
+        "sleep_policy_fingerprint": "value=off|class=interactive_resume|source=legacy_off|wake=resume|cap=timed_only|deps=|template=research-2",
+        "sleep_policy_source": "legacy_off",
+        "sleep_reason": "",
+        "started_config_hash": "v6:676a0c03ed05121d588fc093bf99b2e76c96c3334cadd71d1f12494afc5df435",
+        "started_launch_hash": "v6:71f854cca24b7ae517e828fccb1006350cdca00ef6711e686cd2820f0036fc36",
+        "started_live_hash": "v6:4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+        "started_provision_hash": "v6:8ce768b3d576aa46047a68055670077c5f3b2ec90bb01956892ca79c9b0df94c",
+        "state": "awake",
+        "state_reason": "creation_complete",
+        "synced_at": "2026-12-20T17:28:04Z",
+        "template": "research-2",
+        "wake_request": "",
+        "wake_requested_at": "",
+        "work_dir": "/home/runner/work/_temp/pocketgrid-city/work-research-2"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-23",
+      "title": "order:spawn-storm-detect",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:28:05.816752548Z",
+      "updated_at": "2026-12-20T17:28:06.355433295Z",
+      "labels": [
+        "order-run:spawn-storm-detect",
+        "order-tracking",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-24",
+      "title": "order:wisp-compact",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:28:05.827551529Z",
+      "updated_at": "2026-12-20T17:28:06.33938891Z",
+      "labels": [
+        "order-run:wisp-compact",
+        "order-tracking",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-25",
+      "title": "order:notify-on-human-gate-creation",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:28:05.84795091Z",
+      "updated_at": "2026-12-20T17:28:06.696508221Z",
+      "labels": [
+        "order-run:notify-on-human-gate-creation",
+        "order-tracking",
+        "order:notify-on-human-gate-creation",
+        "seq:96",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-26",
+      "title": "order:nudge-on-route",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:28:05.86826347Z",
+      "updated_at": "2026-12-20T17:28:06.546643835Z",
+      "labels": [
+        "order-run:nudge-on-route",
+        "order-tracking",
+        "order:nudge-on-route",
+        "seq:97",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-27",
+      "title": "verifier-1",
+      "status": "open",
+      "issue_type": "session",
+      "created_at": "2026-12-20T17:28:06.600939001Z",
+      "updated_at": "2026-12-20T17:28:12.078618759Z",
+      "labels": [
+        "gc:session",
+        "agent:verifier-1"
+      ],
+      "metadata": {
+        "agent_name": "verifier-1",
+        "alias": "verifier-1",
+        "canonical_instance_name": "verifier-1",
+        "command": "python3 /home/runner/work/PocketGrid/PocketGrid/factory/acp_trace.py /home/runner/work/_temp/swarm-evidence/acp",
+        "continuation_epoch": "1",
+        "continuation_reset_pending": "",
+        "core_hash_breakdown": "{\"version\":\"v6\",\"fields\":{\"AcceptStartupDialogs\":\"e3b0c44298fc1c14\",\"Command\":\"dccbd194ffa6d884\",\"CopyFiles\":\"e128d2eba25fd4a9\",\"Env\":\"283aedd5cc6613fe\",\"FPExtra\":\"8cbe65c73615ee81\",\"Lifecycle\":\"e3b0c44298fc1c14\",\"MCPServers\":\"e3b0c44298fc1c14\",\"MouseOn\":\"b1865da277ec01c2\",\"OverlayDir\":\"e3b0c44298fc1c14\",\"OverlayProviders\":\"4d5ca74f8cf11243\",\"PreStart\":\"e3b0c44298fc1c14\",\"SessionSetup\":\"e3b0c44298fc1c14\",\"SessionSetupScript\":\"e3b0c44298fc1c14\"},\"copy_files\":[{\"rel_dst\":\".gc/settings.json\",\"src\":\"/home/runner/work/_temp/pocketgrid-city/.gc/settings.json\",\"probed\":false}]}",
+        "creation_complete_at": "2026-12-20T17:28:11Z",
+        "detached_at": "",
+        "effective_sleep_after_idle": "off",
+        "generation": "2",
+        "instance_token": "ee31463a88dc99a30841af9b633c7b2f",
+        "last_woke_at": "2026-12-20T17:28:06Z",
+        "live_hash": "v6:4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+        "pending_create_claim": "",
+        "pending_create_started_at": "",
+        "pool_managed": "true",
+        "primed_at": "2026-12-20T17:28:11Z",
+        "prompt_hash": "c1ed18aa41f572b8a98e792b25b7c68b21f2027a86eb6aabbbce94fc287f0782",
+        "provider": "pocketgrid-opencode",
+        "requested_sleep_after_idle": "off",
+        "reset_committed_at": "",
+        "session_name": "verifier-1-gc-27",
+        "session_origin": "ephemeral",
+        "sleep_capability": "timed_only",
+        "sleep_intent": "",
+        "sleep_policy_fingerprint": "value=off|class=interactive_resume|source=legacy_off|wake=resume|cap=timed_only|deps=|template=verifier-1",
+        "sleep_policy_source": "legacy_off",
+        "sleep_reason": "",
+        "started_config_hash": "v6:669bf8a3ef2eeb960209849961e21c621434ac25aae03a498807886c71d54b33",
+        "started_launch_hash": "v6:71f854cca24b7ae517e828fccb1006350cdca00ef6711e686cd2820f0036fc36",
+        "started_live_hash": "v6:4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+        "started_provision_hash": "v6:7d0e4d723c9a0ed0c590a39bf318c90ed732b7fa044e36c8466a99d0e3a4161f",
+        "state": "awake",
+        "state_reason": "creation_complete",
+        "synced_at": "2026-12-20T17:28:06Z",
+        "template": "verifier-1",
+        "wake_request": "",
+        "wake_requested_at": "",
+        "work_dir": "/home/runner/work/_temp/pocketgrid-city/work-verifier-1"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-28",
+      "title": "verifier-2",
+      "status": "open",
+      "issue_type": "session",
+      "created_at": "2026-12-20T17:28:06.645662121Z",
+      "updated_at": "2026-12-20T17:28:11.580893487Z",
+      "labels": [
+        "gc:session",
+        "agent:verifier-2"
+      ],
+      "metadata": {
+        "agent_name": "verifier-2",
+        "alias": "verifier-2",
+        "awake_started_at": "2026-12-20T17:28:11.078439816Z",
+        "canonical_instance_name": "verifier-2",
+        "command": "python3 /home/runner/work/PocketGrid/PocketGrid/factory/acp_trace.py /home/runner/work/_temp/swarm-evidence/acp",
+        "continuation_epoch": "1",
+        "continuation_reset_pending": "",
+        "core_hash_breakdown": "{\"version\":\"v6\",\"fields\":{\"AcceptStartupDialogs\":\"e3b0c44298fc1c14\",\"Command\":\"dccbd194ffa6d884\",\"CopyFiles\":\"e128d2eba25fd4a9\",\"Env\":\"0f41b6f03956fb15\",\"FPExtra\":\"8cbe65c73615ee81\",\"Lifecycle\":\"e3b0c44298fc1c14\",\"MCPServers\":\"e3b0c44298fc1c14\",\"MouseOn\":\"b1865da277ec01c2\",\"OverlayDir\":\"e3b0c44298fc1c14\",\"OverlayProviders\":\"4d5ca74f8cf11243\",\"PreStart\":\"e3b0c44298fc1c14\",\"SessionSetup\":\"e3b0c44298fc1c14\",\"SessionSetupScript\":\"e3b0c44298fc1c14\"},\"copy_files\":[{\"rel_dst\":\".gc/settings.json\",\"src\":\"/home/runner/work/_temp/pocketgrid-city/.gc/settings.json\",\"probed\":false}]}",
+        "creation_complete_at": "2026-12-20T17:28:11Z",
+        "detached_at": "",
+        "effective_sleep_after_idle": "off",
+        "generation": "2",
+        "instance_token": "a69221865ec859074b2eaa44f583e7b0",
+        "last_woke_at": "2026-12-20T17:28:06Z",
+        "live_hash": "v6:4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+        "pending_create_claim": "",
+        "pending_create_started_at": "",
+        "pool_managed": "true",
+        "primed_at": "2026-12-20T17:28:11Z",
+        "prompt_hash": "5eb99ceb5a37af53988056d204607b3e86a15b4221888b1104e55789802f80f7",
+        "provider": "pocketgrid-opencode",
+        "requested_sleep_after_idle": "off",
+        "reset_committed_at": "",
+        "session_name": "verifier-2-gc-28",
+        "session_origin": "ephemeral",
+        "sleep_capability": "timed_only",
+        "sleep_intent": "",
+        "sleep_policy_fingerprint": "value=off|class=interactive_resume|source=legacy_off|wake=resume|cap=timed_only|deps=|template=verifier-2",
+        "sleep_policy_source": "legacy_off",
+        "sleep_reason": "",
+        "started_config_hash": "v6:6b8cfc6f2de8fa170c05e01e00c20db1541b278b3eacfeef1f3b06ba02065a36",
+        "started_launch_hash": "v6:71f854cca24b7ae517e828fccb1006350cdca00ef6711e686cd2820f0036fc36",
+        "started_live_hash": "v6:4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+        "started_provision_hash": "v6:063b4ced9a6df0a62463344d3886251b7844e37a8c9a2134eb711ecc5c4e53b9",
+        "state": "awake",
+        "state_reason": "creation_complete",
+        "synced_at": "2026-12-20T17:28:06Z",
+        "template": "verifier-2",
+        "wake_request": "",
+        "wake_requested_at": "",
+        "work_dir": "/home/runner/work/_temp/pocketgrid-city/work-verifier-2"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-29",
+      "title": "order:notify-on-human-gate-creation",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:28:10.193405763Z",
+      "updated_at": "2026-12-20T17:28:11.31226616Z",
+      "labels": [
+        "order-run:notify-on-human-gate-creation",
+        "order-tracking",
+        "order:notify-on-human-gate-creation",
+        "seq:122",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-30",
+      "title": "order:nudge-on-route",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:28:10.394313601Z",
+      "updated_at": "2026-12-20T17:28:11.412744966Z",
+      "labels": [
+        "order-run:nudge-on-route",
+        "order-tracking",
+        "order:nudge-on-route",
+        "seq:123",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-31",
+      "title": "order:nudge-on-route",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:28:11.616789822Z",
+      "updated_at": "2026-12-20T17:28:12.009803221Z",
+      "labels": [
+        "order-run:nudge-on-route",
+        "order-tracking",
+        "order:nudge-on-route",
+        "seq:139",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-32",
+      "title": "order:nudge-on-route",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:28:12.08769352Z",
+      "updated_at": "2026-12-20T17:28:12.205410758Z",
+      "labels": [
+        "order-run:nudge-on-route",
+        "order-tracking",
+        "order:nudge-on-route",
+        "seq:145",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-33",
+      "title": "order:beads-health",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:28:27.958561245Z",
+      "updated_at": "2026-12-20T17:28:28.02248289Z",
+      "labels": [
+        "order-run:beads-health",
+        "order-tracking",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-34",
+      "title": "order:gate-sweep",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:28:27.962063734Z",
+      "updated_at": "2026-12-20T17:28:28.048196249Z",
+      "labels": [
+        "order-run:gate-sweep",
+        "order-tracking",
+        "exec-failed"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-35",
+      "title": "order:notify-on-human-gate-creation",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:28:57.957363139Z",
+      "updated_at": "2026-12-20T17:28:58.091307738Z",
+      "labels": [
+        "order-run:notify-on-human-gate-creation",
+        "order-tracking",
+        "order:notify-on-human-gate-creation",
+        "seq:157",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-36",
+      "title": "order:order-tracking-sweep",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:29:27.95758695Z",
+      "updated_at": "2026-12-20T17:29:28.059327805Z",
+      "labels": [
+        "order-run:order-tracking-sweep",
+        "order-tracking",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-37",
+      "title": "order:beads-health",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:29:27.959278225Z",
+      "updated_at": "2026-12-20T17:29:28.039112395Z",
+      "labels": [
+        "order-run:beads-health",
+        "order-tracking",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-38",
+      "title": "order:gate-sweep",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:29:27.966948033Z",
+      "updated_at": "2026-12-20T17:29:28.062630816Z",
+      "labels": [
+        "order-run:gate-sweep",
+        "order-tracking",
+        "exec-failed"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-39",
+      "title": "order:nudge-on-route",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:30:57.974271239Z",
+      "updated_at": "2026-12-20T17:30:58.1589248Z",
+      "labels": [
+        "order-run:nudge-on-route",
+        "order-tracking",
+        "order:nudge-on-route",
+        "seq:166",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-40",
+      "title": "order:order-tracking-sweep",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:30:57.979883154Z",
+      "updated_at": "2026-12-20T17:30:58.108481201Z",
+      "labels": [
+        "order-run:order-tracking-sweep",
+        "order-tracking",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-41",
+      "title": "order:beads-health",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:30:57.986018219Z",
+      "updated_at": "2026-12-20T17:30:58.115266024Z",
+      "labels": [
+        "order-run:beads-health",
+        "order-tracking",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-42",
+      "title": "order:gate-sweep",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:30:57.995918028Z",
+      "updated_at": "2026-12-20T17:30:58.147700695Z",
+      "labels": [
+        "order-run:gate-sweep",
+        "order-tracking",
+        "exec-failed"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-43",
+      "title": "order:beads-health",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:31:57.958078486Z",
+      "updated_at": "2026-12-20T17:31:58.016042523Z",
+      "labels": [
+        "order-run:beads-health",
+        "order-tracking",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-44",
+      "title": "order:gate-sweep",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:31:57.96112674Z",
+      "updated_at": "2026-12-20T17:31:58.028870063Z",
+      "labels": [
+        "order-run:gate-sweep",
+        "order-tracking",
+        "exec-failed"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-45",
+      "title": "order:order-tracking-sweep",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:32:27.957914607Z",
+      "updated_at": "2026-12-20T17:32:28.022613517Z",
+      "labels": [
+        "order-run:order-tracking-sweep",
+        "order-tracking",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-46",
+      "title": "order:beads-health",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:32:57.956943989Z",
+      "updated_at": "2026-12-20T17:32:58.038122187Z",
+      "labels": [
+        "order-run:beads-health",
+        "order-tracking",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-47",
+      "title": "order:cross-rig-deps",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:32:57.960439274Z",
+      "updated_at": "2026-12-20T17:32:58.06362053Z",
+      "labels": [
+        "order-run:cross-rig-deps",
+        "order-tracking",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-48",
+      "title": "order:gate-sweep",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:32:57.962529823Z",
+      "updated_at": "2026-12-20T17:32:58.072666682Z",
+      "labels": [
+        "order-run:gate-sweep",
+        "order-tracking",
+        "exec-failed"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-49",
+      "title": "order:nudge-mail-sweep",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:33:57.996291276Z",
+      "updated_at": "2026-12-20T17:33:58.123701607Z",
+      "labels": [
+        "order-run:nudge-mail-sweep",
+        "order-tracking",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-50",
+      "title": "order:nudge-on-route",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:33:58.001091867Z",
+      "updated_at": "2026-12-20T17:33:58.162049748Z",
+      "labels": [
+        "order-run:nudge-on-route",
+        "order-tracking",
+        "order:nudge-on-route",
+        "seq:188",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-51",
+      "title": "order:order-tracking-sweep",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:33:58.002962481Z",
+      "updated_at": "2026-12-20T17:33:58.118014311Z",
+      "labels": [
+        "order-run:order-tracking-sweep",
+        "order-tracking",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-52",
+      "title": "order:orphan-sweep",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:33:58.005176991Z",
+      "updated_at": "2026-12-20T17:33:58.387846069Z",
+      "labels": [
+        "order-run:orphan-sweep",
+        "order-tracking",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-53",
+      "title": "order:renudge-stale-human-gates",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:34:27.959791264Z",
+      "updated_at": "2026-12-20T17:34:28.136535121Z",
+      "labels": [
+        "order-run:renudge-stale-human-gates",
+        "order-tracking",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-54",
+      "title": "order:spawn-storm-detect",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:34:27.961675288Z",
+      "updated_at": "2026-12-20T17:34:28.072144086Z",
+      "labels": [
+        "order-run:spawn-storm-detect",
+        "order-tracking",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-55",
+      "title": "order:beads-health",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:34:27.963926873Z",
+      "updated_at": "2026-12-20T17:34:28.059136445Z",
+      "labels": [
+        "order-run:beads-health",
+        "order-tracking",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-56",
+      "title": "order:gate-sweep",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:34:27.968671456Z",
+      "updated_at": "2026-12-20T17:34:28.080419932Z",
+      "labels": [
+        "order-run:gate-sweep",
+        "order-tracking",
+        "exec-failed"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-57",
+      "title": "order:order-tracking-sweep",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:35:27.958096756Z",
+      "updated_at": "2026-12-20T17:35:28.050990089Z",
+      "labels": [
+        "order-run:order-tracking-sweep",
+        "order-tracking",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-58",
+      "title": "order:beads-health",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:35:27.96006051Z",
+      "updated_at": "2026-12-20T17:35:28.038692213Z",
+      "labels": [
+        "order-run:beads-health",
+        "order-tracking",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-59",
+      "title": "order:gate-sweep",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:35:27.964493415Z",
+      "updated_at": "2026-12-20T17:35:28.057937424Z",
+      "labels": [
+        "order-run:gate-sweep",
+        "order-tracking",
+        "exec-failed"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-60",
+      "title": "order:nudge-on-route",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:36:58.059829174Z",
+      "updated_at": "2026-12-20T17:36:58.226222928Z",
+      "labels": [
+        "order-run:nudge-on-route",
+        "order-tracking",
+        "order:nudge-on-route",
+        "seq:210",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-61",
+      "title": "order:order-tracking-sweep",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:36:58.061765246Z",
+      "updated_at": "2026-12-20T17:36:58.193515248Z",
+      "labels": [
+        "order-run:order-tracking-sweep",
+        "order-tracking",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-62",
+      "title": "order:beads-health",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:36:58.073024246Z",
+      "updated_at": "2026-12-20T17:36:58.181555472Z",
+      "labels": [
+        "order-run:beads-health",
+        "order-tracking",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-63",
+      "title": "order:gate-sweep",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:36:58.080293509Z",
+      "updated_at": "2026-12-20T17:36:58.214380073Z",
+      "labels": [
+        "order-run:gate-sweep",
+        "order-tracking",
+        "exec-failed"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-64",
+      "title": "order:beads-health",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:37:57.960630449Z",
+      "updated_at": "2026-12-20T17:37:58.040027651Z",
+      "labels": [
+        "order-run:beads-health",
+        "order-tracking",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-65",
+      "title": "order:gate-sweep",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:37:57.964054643Z",
+      "updated_at": "2026-12-20T17:37:58.096985999Z",
+      "labels": [
+        "order-run:gate-sweep",
+        "order-tracking",
+        "exec-failed"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-66",
+      "title": "order:order-tracking-sweep",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:38:27.958698174Z",
+      "updated_at": "2026-12-20T17:38:28.7478157Z",
+      "labels": [
+        "order-run:order-tracking-sweep",
+        "order-tracking",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    },
+    {
+      "id": "gc-67",
+      "title": "order:cross-rig-deps",
+      "status": "closed",
+      "issue_type": "task",
+      "created_at": "2026-12-20T17:38:27.963261646Z",
+      "updated_at": "2026-12-20T17:38:28.800426394Z",
+      "labels": [
+        "order-run:cross-rig-deps",
+        "order-tracking",
+        "exec"
+      ],
+      "metadata": {
+        "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+      },
+      "no_history": true
+    }
+  ],
+  "deps": [
+    {
+      "issue_id": "gc-11",
+      "depends_on_id": "gc-10",
+      "type": "tracks"
+    }
+  ],
+  "revisions": {
+    "gc-1": 3,
+    "gc-10": 2,
+    "gc-11": 1,
+    "gc-12": 4,
+    "gc-13": 3,
+    "gc-14": 4,
+    "gc-15": 3,
+    "gc-16": 8,
+    "gc-17": 8,
+    "gc-18": 3,
+    "gc-19": 3,
+    "gc-2": 3,
+    "gc-20": 3,
+    "gc-21": 3,
+    "gc-22": 8,
+    "gc-23": 3,
+    "gc-24": 3,
+    "gc-25": 4,
+    "gc-26": 4,
+    "gc-27": 8,
+    "gc-28": 7,
+    "gc-29": 4,
+    "gc-3": 3,
+    "gc-30": 4,
+    "gc-31": 4,
+    "gc-32": 4,
+    "gc-33": 3,
+    "gc-34": 3,
+    "gc-35": 4,
+    "gc-36": 3,
+    "gc-37": 3,
+    "gc-38": 3,
+    "gc-39": 4,
+    "gc-4": 3,
+    "gc-40": 3,
+    "gc-41": 3,
+    "gc-42": 3,
+    "gc-43": 3,
+    "gc-44": 3,
+    "gc-45": 3,
+    "gc-46": 3,
+    "gc-47": 3,
+    "gc-48": 3,
+    "gc-49": 3,
+    "gc-5": 13,
+    "gc-50": 4,
+    "gc-51": 3,
+    "gc-52": 3,
+    "gc-53": 3,
+    "gc-54": 3,
+    "gc-55": 3,
+    "gc-56": 3,
+    "gc-57": 3,
+    "gc-58": 3,
+    "gc-59": 3,
+    "gc-6": 9,
+    "gc-60": 4,
+    "gc-61": 3,
+    "gc-62": 3,
+    "gc-63": 3,
+    "gc-64": 3,
+    "gc-65": 3,
+    "gc-66": 3,
+    "gc-67": 3,
+    "gc-7": 8,
+    "gc-8": 8,
+    "gc-9": 8
+  },
+  "revisions_sealed": true
+}
