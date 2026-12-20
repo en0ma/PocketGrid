@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/apple-reference.yml']
+    paths: ['.github/workflows/apple-reference.yml', 'conformance/apple/**']
 permissions:
   contents: read
 jobs:
@@ -11,6 +11,9 @@ jobs:
     runs-on: macos-latest
     timeout-minutes: 20
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Discover and boot iOS reference device
         run: |
           xcodebuild -version
@@ -35,6 +38,20 @@ jobs:
           xcrun --sdk iphonesimulator swiftc -sdk "$SDK" -target "$(uname -m)-apple-ios17.0-simulator" "$RUNNER_TEMP/probe.swift" -o "$RUNNER_TEMP/probe"
           xcrun simctl spawn "$UDID" "$RUNNER_TEMP/probe" | tee "$RUNNER_TEMP/probe-result.txt"
           grep -q POCKETGRID_GEOMETRY_OK "$RUNNER_TEMP/probe-result.txt"
+      - name: Capture native geometry observations
+        run: |
+          mkdir -p "$RUNNER_TEMP/reference"
+          SDK="$(xcrun --sdk iphonesimulator --show-sdk-path)"
+          xcrun --sdk iphonesimulator swiftc -sdk "$SDK" -target "$(uname -m)-apple-ios17.0-simulator" conformance/apple/Geometry.swift -o "$RUNNER_TEMP/geometry"
+          xcrun simctl spawn "$UDID" "$RUNNER_TEMP/geometry" > "$RUNNER_TEMP/reference/geometry.json"
+          python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert len(d)==6; assert d[0]["x"]==33 and d[0]["y"]==49; print(d)' "$RUNNER_TEMP/reference/geometry.json"
+          xcodebuild -version > "$RUNNER_TEMP/reference/xcode.txt"
+          xcrun simctl list devices booted -j > "$RUNNER_TEMP/reference/device.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apple-geometry-reference
+          path: ${{ runner.temp }}/reference
+          retention-days: 14
       - name: Shut down reference device
         if: always()
         run: |
