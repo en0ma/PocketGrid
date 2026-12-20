@@ -5,7 +5,7 @@ root="$GITHUB_WORKSPACE"
 city="$RUNNER_TEMP/pocketgrid-city"
 evidence="$RUNNER_TEMP/swarm-evidence"
 mkdir -p "$evidence"
-export GC_BEADS=file
+export GC_BEADS=bd
 # Fail closed unless the dedicated key has a bounded remaining allowance.
 python3 - <<'PY'
 import json,os,urllib.request
@@ -41,7 +41,7 @@ cat > "$RUNNER_TEMP/pocketgrid.toml" <<TOML
 provider = "pocketgrid-opencode"
 max_active_sessions = $max
 [beads]
-provider = "file"
+provider = "bd"
 [session]
 provider = "acp"
 [providers.pocketgrid-opencode]
@@ -51,6 +51,8 @@ args = ["$root/factory/acp_trace.py", "$evidence/acp"]
 prompt_mode = "none"
 supports_acp = true
 TOML
+dolt config --global --add user.name 'PocketGrid CI'
+dolt config --global --add user.email '41898282+github-actions[bot]@users.noreply.github.com'
 gc init "$city" --file "$RUNNER_TEMP/pocketgrid.toml" --no-start
 cd "$city"
 if test -n "${RESUME_RUN_ID:-}"; then

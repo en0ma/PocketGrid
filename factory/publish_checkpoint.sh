@@ -17,12 +17,22 @@ for work in "$city"/work-*; do
   [[ "$role" =~ ^(coordinator|research-[12]|engineer-[1-4]|verifier-[12]|infrastructure)$ ]] || continue
   git -C "$work" push origin "HEAD:refs/heads/agent/${GITHUB_RUN_ID}/$role"
 done
-db="$city/.gc/beads.json"
-test -f "$db"
+
 state="$(mktemp -d)"
 trap 'rm -rf "$state"' EXIT
 git clone --quiet --single-branch --branch factory/state "$(git -C "$root" remote get-url origin)" "$state"
 mkdir -p "$state/runs/$GITHUB_RUN_ID"
+if [[ "${GC_BEADS:-file}" == bd ]]; then
+  (cd "$city" && bd export --output "$state/runs/$GITHUB_RUN_ID/beads.jsonl")
+  python3 - "$state/runs/$GITHUB_RUN_ID/beads.jsonl" <<'PY'
+import json,sys
+from pathlib import Path
+rows=[json.loads(line) for line in Path(sys.argv[1]).read_text().splitlines() if line.strip()]
+assert rows and all(isinstance(r,dict) and r.get("id") for r in rows)
+PY
+  git -C "$state" add "runs/$GITHUB_RUN_ID/beads.jsonl"
+else
+db="$city/.gc/beads.json"
 python3 - "$db" "$state/runs/$GITHUB_RUN_ID/beads.json" <<'PY'
 import json,sys
 from pathlib import Path
@@ -31,5 +41,6 @@ json.loads(raw)
 Path(sys.argv[2]).write_bytes(raw)
 PY
 git -C "$state" add "runs/$GITHUB_RUN_ID/beads.json"
+fi
 git -C "$state" -c user.name=PocketGrid -c user.email=pocketgrid@users.noreply.github.com commit -m "Checkpoint swarm $GITHUB_RUN_ID" || git -C "$state" diff --cached --quiet
 git -C "$state" push "$(git -C "$root" remote get-url origin)" HEAD:refs/heads/factory/state

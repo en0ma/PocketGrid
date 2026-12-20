@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     env:
-      GC_BEADS: file
+      GC_BEADS: bd
     steps:
       - uses: actions/checkout@v4
         with:
