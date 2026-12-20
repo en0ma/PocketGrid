@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/apple-reference.yml', 'conformance/apple/**']
+    paths: ['.github/workflows/apple-reference.yml', 'conformance/**', 'runtime/geometry.py']
 permissions:
   contents: read
 jobs:
@@ -53,7 +53,10 @@ jobs:
           python3 -c 'import json,sys; d={r["case"]:r for r in json.load(open(sys.argv[1]))}; assert len(d)==5; assert d["constraints_initial"]["width"]==270; assert d["constraints_resize"]["width"]==370; print(d)' "$RUNNER_TEMP/reference/layout.json"
           xcodebuild -version > "$RUNNER_TEMP/reference/xcode.txt"
           xcrun simctl list devices booted -j > "$RUNNER_TEMP/reference/device.json"
+      - name: Compare independent runtime with native geometry
+        run: python3 conformance/compare_geometry.py "$RUNNER_TEMP/reference/geometry.json"
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: apple-geometry-reference
           path: ${{ runner.temp }}/reference
