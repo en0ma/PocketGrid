@@ -87,7 +87,7 @@ gc beads --help
 gc hook --help
 # Seed one coordinator objective; the coordinator owns subsequent delegation.
 if test -z "${RESUME_RUN_ID:-}"; then
- gc sling coordinator "Build PocketGrid from the product epics in ROADMAP.md and factory/backlog.json. Read research/README.md and native conformance evidence first. Prioritize small evidence-backed implementation tasks and native probe requests. Create native beads, route independent tasks to the configured agents using gc sling, track dependencies, request independent reviews, and continue discovering ready work until the session drains."
+ gc sling coordinator "Read factory/mission.md and execute its product deliverables. Use native beads and sling for delegation, record candidate commit IDs and independent review evidence, and keep working until drain. Do not spend this session redesigning the factory."
 fi
 # Collect native state immediately and every minute; preserve a timeline.
 deadline=$((SECONDS + 6000))
