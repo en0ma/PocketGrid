@@ -63,3 +63,48 @@ jobs:
           python3 -c 'import tomllib,sys; d=tomllib.load(open(sys.argv[1],"rb")); assert d["workspace"]["provider"]=="pocketgrid-opencode"; assert d["session"]["provider"]=="acp"' "$RUNNER_TEMP/pocketgrid-city/city.toml"
           opencode acp --help
           echo 'Custom city initialized; no inference attempted.' >> "$GITHUB_STEP_SUMMARY"
+      - name: OpenCode ACP handshake
+        timeout-minutes: 2
+        run: |
+          python3 - <<'PY'
+          import json, subprocess, os, selectors, time
+          env = {k:v for k,v in os.environ.items() if k in ("PATH","HOME","LANG","TMPDIR")}
+          p = subprocess.Popen(["opencode","acp"],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,env=env)
+          try:
+              request = {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":1,"clientCapabilities":{},"clientInfo":{"name":"pocketgrid-smoke","version":"0.1.0"}}}
+              p.stdin.write((json.dumps(request)+"\n").encode())
+              p.stdin.flush()
+              sel = selectors.DefaultSelector()
+              sel.register(p.stdout,selectors.EVENT_READ)
+              deadline = time.monotonic()+45
+              buf = b""
+              found = False
+              while time.monotonic()<deadline and not found:
+                  if not sel.select(max(0,deadline-time.monotonic())): break
+                  chunk = os.read(p.stdout.fileno(),65536)
+                  if not chunk: break
+                  buf += chunk
+                  while b"\n" in buf:
+                      line,buf = buf.split(b"\n",1)
+                      msg = json.loads(line)
+                      if msg.get("id")==1:
+                          assert "error" not in msg, msg
+                          assert msg["result"]["protocolVersion"]==1, msg
+                          print("ACP initialize response verified")
+                          found = True
+                          break
+              assert found, "ACP initialize response missing"
+          finally:
+              p.terminate()
+              try: p.wait(timeout=5)
+              except subprocess.TimeoutExpired: p.kill(); p.wait()
+          PY
+      - name: Start and stop empty city
+        timeout-minutes: 3
+        run: |
+          cd "$RUNNER_TEMP/pocketgrid-city"
+          trap 'gc stop || true' EXIT
+          gc start
+          gc status
+          gc stop
+          trap - EXIT
