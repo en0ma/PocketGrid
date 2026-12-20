@@ -615,6 +615,9 @@ jobs:
           print("Active assignment and blocking dependency restored")
           PY
           bd dolt stop
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Exercise production checkpoint scripts with native database and local Git remote
         env:
           GC_BEADS: bd
