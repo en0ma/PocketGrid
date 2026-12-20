@@ -1,0 +1,50 @@
+[
+  {
+    "case" : "overlap",
+    "result" : "front"
+  },
+  {
+    "case" : "hidden",
+    "result" : "back"
+  },
+  {
+    "case" : "interaction_disabled",
+    "result" : "back"
+  },
+  {
+    "case" : "alpha_0.0",
+    "result" : "back"
+  },
+  {
+    "case" : "alpha_0.009",
+    "result" : "back"
+  },
+  {
+    "case" : "alpha_0.01",
+    "result" : "back"
+  },
+  {
+    "case" : "alpha_0.011",
+    "result" : "front"
+  },
+  {
+    "case" : "alpha_0.02",
+    "result" : "front"
+  },
+  {
+    "case" : "alpha_1.0",
+    "result" : "front"
+  },
+  {
+    "case" : "reordered",
+    "result" : "back"
+  },
+  {
+    "case" : "outside",
+    "result" : "none"
+  },
+  {
+    "case" : "root_edge",
+    "result" : "none"
+  }
+]

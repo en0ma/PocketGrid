@@ -1,0 +1,32 @@
+[
+  {
+    "case" : "nested_to_root",
+    "x" : 33,
+    "y" : 49
+  },
+  {
+    "case" : "nested_roundtrip",
+    "x" : 3,
+    "y" : 4
+  },
+  {
+    "case" : "bounds_offset",
+    "x" : 26,
+    "y" : 40
+  },
+  {
+    "case" : "scaled",
+    "x" : -9,
+    "y" : -33
+  },
+  {
+    "case" : "rotated",
+    "x" : 61,
+    "y" : 22.999999999999996
+  },
+  {
+    "case" : "sibling",
+    "x" : -67,
+    "y" : -71
+  }
+]

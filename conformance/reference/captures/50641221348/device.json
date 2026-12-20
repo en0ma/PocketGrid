@@ -1,0 +1,51 @@
+{
+  "devices" : {
+    "com.apple.CoreSimulator.SimRuntime.iOS-26-4" : [
+
+    ],
+    "com.apple.CoreSimulator.SimRuntime.tvOS-26-5" : [
+
+    ],
+    "com.apple.CoreSimulator.SimRuntime.xrOS-26-5" : [
+
+    ],
+    "com.apple.CoreSimulator.SimRuntime.watchOS-26-4" : [
+
+    ],
+    "com.apple.CoreSimulator.SimRuntime.iOS-26-5" : [
+      {
+        "lastBootedAt" : "2026-12-20T15:05:07Z",
+        "dataPath" : "\/Users\/runner\/Library\/Developer\/CoreSimulator\/Devices\/8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F\/data",
+        "dataPathSize" : 1354330112,
+        "logPath" : "\/Users\/runner\/Library\/Logs\/CoreSimulator\/8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F",
+        "udid" : "8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F",
+        "isAvailable" : true,
+        "logPathSize" : 65536,
+        "deviceTypeIdentifier" : "com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro",
+        "state" : "Booted",
+        "name" : "iPhone 17 Pro"
+      }
+    ],
+    "com.apple.CoreSimulator.SimRuntime.watchOS-26-2" : [
+
+    ],
+    "com.apple.CoreSimulator.SimRuntime.xrOS-26-2" : [
+
+    ],
+    "com.apple.CoreSimulator.SimRuntime.tvOS-26-2" : [
+
+    ],
+    "com.apple.CoreSimulator.SimRuntime.watchOS-26-5" : [
+
+    ],
+    "com.apple.CoreSimulator.SimRuntime.iOS-26-2" : [
+
+    ],
+    "com.apple.CoreSimulator.SimRuntime.tvOS-26-4" : [
+
+    ],
+    "com.apple.CoreSimulator.SimRuntime.xrOS-26-4" : [
+
+    ]
+  }
+}

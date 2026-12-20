@@ -1,0 +1,38 @@
+[
+  {
+    "case" : "registered",
+    "events" : [
+
+    ]
+  },
+  {
+    "case" : "different_event",
+    "events" : [
+
+    ]
+  },
+  {
+    "case" : "duplicate_registration",
+    "events" : [
+
+    ]
+  },
+  {
+    "case" : "combined_events",
+    "events" : [
+
+    ]
+  },
+  {
+    "case" : "disabled_programmatic",
+    "events" : [
+
+    ]
+  },
+  {
+    "case" : "removed",
+    "events" : [
+
+    ]
+  }
+]

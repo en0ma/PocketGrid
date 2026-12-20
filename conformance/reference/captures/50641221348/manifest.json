@@ -1,0 +1,17 @@
+{
+  "source_commit": "7df920f046c7540494c9f0470482c77687c3c3ff",
+  "run_id": "50641221348",
+  "sha256": {
+    "control.json": "a9306d8be6b7270017c4d782f3ea67b8b1c9f69c0da4f425566c5ded4b184340",
+    "device.json": "aab553e6abc10f94bd0699dbdf0ff0a47a4dfe58f6db4d689842b6091444c183",
+    "foundation.json": "863fc3b1384dc48bf43e9af7b7330299c341698fce2477953d33dc13186c8dd9",
+    "geometry.json": "066d97a75c588ca855d08741cc5f46a2cc113139c0628129e4d2ccc0bdfa3a38",
+    "layer.json": "79c00ff25ebe7b2a46b861c7c5fffb4a141b505d8d34b73f958cf393b4231108",
+    "layout.json": "93f7e37a47689b46a595fe468b7207edc6256aa6bddbb083df7850747c3d4351",
+    "scroll.json": "99a39022cce4e185385f7bb909fc0524daa1855aaa6ebe6066649fa28fec99c1",
+    "timings.json": "24ee0bb2462c0a6a77a44f30bd2d9f6384eac1a728537aa02207e7336b5167a1",
+    "view-behavior.json": "e61ea4eb1c2ef117b7b23deca9bf7d47647b3a01af4d5c4c09aa0e85fdd9c80e",
+    "xcode.txt": "18730ed2ae28a2c9cf0c2d5db549033a4f07089331391a7133b7b32187454fa9"
+  },
+  "status": "captured-not-promoted"
+}

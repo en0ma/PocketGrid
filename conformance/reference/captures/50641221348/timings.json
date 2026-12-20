@@ -1,0 +1,44 @@
+[
+  {
+    "probe": "Geometry",
+    "compile_seconds": 25.602295709000032,
+    "execute_seconds": 2.8322619169999825,
+    "status": "success"
+  },
+  {
+    "probe": "ViewBehavior",
+    "compile_seconds": 25.585819708999963,
+    "execute_seconds": 2.6655560830000127,
+    "status": "success"
+  },
+  {
+    "probe": "Layout",
+    "compile_seconds": 4.956147457999975,
+    "execute_seconds": 2.427224625000008,
+    "status": "success"
+  },
+  {
+    "probe": "Scroll",
+    "compile_seconds": 4.995015125000009,
+    "execute_seconds": 0.9261314170000219,
+    "status": "success"
+  },
+  {
+    "probe": "Layer",
+    "compile_seconds": 3.082526457999961,
+    "execute_seconds": 0.8697720410000329,
+    "status": "success"
+  },
+  {
+    "probe": "Control",
+    "compile_seconds": 3.0473468749999597,
+    "execute_seconds": 1.670806749999997,
+    "status": "success"
+  },
+  {
+    "probe": "FoundationProbe",
+    "compile_seconds": 1.1649968749999857,
+    "execute_seconds": 1.9643072079999797,
+    "status": "success"
+  }
+]

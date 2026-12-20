@@ -1,0 +1,37 @@
+[
+  {
+    "case" : "string_0",
+    "graphemes" : 3,
+    "utf8" : 3,
+    "utf16" : 3
+  },
+  {
+    "case" : "string_1",
+    "graphemes" : 1,
+    "utf8" : 2,
+    "utf16" : 1
+  },
+  {
+    "case" : "string_2",
+    "graphemes" : 1,
+    "utf8" : 3,
+    "utf16" : 2
+  },
+  {
+    "case" : "string_3",
+    "graphemes" : 1,
+    "utf8" : 4,
+    "utf16" : 2
+  },
+  {
+    "case" : "string_4",
+    "graphemes" : 1,
+    "utf8" : 25,
+    "utf16" : 11
+  },
+  {
+    "case" : "canonical_equality",
+    "ns" : false,
+    "swift" : true
+  }
+]

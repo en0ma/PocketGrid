@@ -1,0 +1,44 @@
+[
+  {
+    "boundsX" : 0,
+    "boundsY" : 0,
+    "case" : "initial",
+    "x" : 0,
+    "y" : 0
+  },
+  {
+    "boundsX" : 50,
+    "boundsY" : 120,
+    "case" : "normal",
+    "x" : 50,
+    "y" : 120
+  },
+  {
+    "boundsX" : -30,
+    "boundsY" : -40,
+    "case" : "negative_programmatic",
+    "x" : -30,
+    "y" : -40
+  },
+  {
+    "boundsX" : 900,
+    "boundsY" : 1000,
+    "case" : "beyond_content",
+    "x" : 900,
+    "y" : 1000
+  },
+  {
+    "boundsX" : 340,
+    "boundsY" : 530,
+    "case" : "inset_change",
+    "x" : 340,
+    "y" : 530
+  },
+  {
+    "boundsX" : 340,
+    "boundsY" : 530,
+    "case" : "reveal_rect",
+    "x" : 340,
+    "y" : 530
+  }
+]
