@@ -25,6 +25,8 @@ def decide(directory, state):
                 events.append((match[1], row["error_category"]))
         state["offsets"][path.name] = len(rows)
     if any(category in FATAL for _, category in events):
+        state["stop_reason"] = "permanent_error"
+        state["affected_roles"] = sorted({role for role, category in events if category in FATAL})
         return "stop", []
     roles = sorted({role for role, category in events if category in TRANSIENT})
     if not roles:
@@ -43,7 +45,7 @@ def main():
     tmp = filename.with_suffix(".tmp")
     tmp.write_text(json.dumps(state))
     tmp.replace(filename)
-    print(json.dumps({"action": action, "roles": roles}))
+    print(json.dumps({"action": action, "roles": roles, "reason": state.get("stop_reason") if action == "stop" else None, "affected_roles": state.get("affected_roles", []) if action == "stop" else []}))
 
 if __name__ == "__main__":
     main()

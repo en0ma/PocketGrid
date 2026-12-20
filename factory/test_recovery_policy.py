@@ -21,3 +21,5 @@ class RecoveryPolicyTest(unittest.TestCase):
             state={"offsets":{},"attempts":{},"restarts":0}
             self.assertEqual(decide(d,state),("stop",[]))
             self.assertEqual(state["restarts"],0)
+            self.assertEqual(state["stop_reason"],"permanent_error")
+            self.assertEqual(state["affected_roles"],["engineer-1"])

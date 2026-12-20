@@ -124,7 +124,10 @@ while (( SECONDS < deadline )); do
   decision="$(python3 "$root/factory/recovery_policy.py" "$evidence/acp" "$evidence/recovery-policy.json")"
   action="$(jq -er .action <<< "$decision")"
   if test "$action" = stop; then
-    echo "Recovery stopped: permanent error or retry ceiling; preserving assignments for review"
+    echo "Recovery stopped: $decision"
+    printf '%s\n' "$decision" > "$evidence/recovery-escalation.json"
+    # Persist a native coordinator task without requesting further inference.
+    timeout 20 bd create "Review halted swarm recovery" --assignee coordinator --description "$decision" --json > "$evidence/recovery-escalation-bead.json" || echo "Escalation bead creation failed; artifact retained"
     break
   elif test "$action" = restart; then
     echo "Bounded controller recovery: $decision"
