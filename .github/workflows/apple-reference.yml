@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
     paths: ['.github/workflows/apple-reference.yml', 'conformance/**', 'runtime/**']
+concurrency:
+  group: apple-reference-${{ github.ref }}
+  cancel-in-progress: false
 permissions:
   contents: read
 jobs:
@@ -70,7 +73,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: apple-geometry-reference
+          name: apple-native-reference
           path: ${{ runner.temp }}/reference
           retention-days: 14
       - name: Shut down reference device
