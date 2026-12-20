@@ -615,3 +615,28 @@ jobs:
           print("Active assignment and blocking dependency restored")
           PY
           bd dolt stop
+      - name: Exercise production checkpoint scripts with native database and local Git remote
+        env:
+          GC_BEADS: bd
+          POCKETGRID_LOCAL_TEST: '1'
+        run: |
+          export GITHUB_RUN_ID=424242
+          root="$RUNNER_TEMP/checkpoint-root"
+          city="$RUNNER_TEMP/pocketgrid-logical-city"
+          git init --bare "$RUNNER_TEMP/checkpoint-remote.git"
+          git init -b main "$root"
+          git -C "$root" -c user.name=CI -c user.email=ci@example.invalid commit --allow-empty -m initial
+          git -C "$root" remote add origin "$RUNNER_TEMP/checkpoint-remote.git"
+          git -C "$root" push origin main:main main:factory/state
+          git -C "$root" worktree add --detach "$city/work-engineer-1" HEAD
+          echo 'answer = 42' > "$city/work-engineer-1/candidate.py"
+          git -C "$city/work-engineer-1" add candidate.py
+          git -C "$city/work-engineer-1" -c user.name=CI -c user.email=ci@example.invalid commit -m candidate
+          bash "$GITHUB_WORKSPACE/factory/publish_checkpoint.sh" "$city" "$root"
+          gc init "$RUNNER_TEMP/pocketgrid-production-restore" --file "$RUNNER_TEMP/pocketgrid-bd.toml" --no-start
+          bash "$GITHUB_WORKSPACE/factory/restore_checkpoint.sh" "$root" "$RUNNER_TEMP/pocketgrid-production-restore" 424242
+          ID="$(cat "$RUNNER_TEMP/native-restore/claimed-id.txt")"
+          (cd "$RUNNER_TEMP/pocketgrid-production-restore" && bd show "$ID" --json) | jq -e '.[0].status == "closed"'
+          git -C "$root" fetch origin refs/heads/agent/424242/engineer-1
+          test "$(git -C "$root" show FETCH_HEAD:candidate.py)" = 'answer = 42'
+          echo "Production native checkpoint scripts round trip passed"
