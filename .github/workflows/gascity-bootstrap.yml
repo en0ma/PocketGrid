@@ -396,14 +396,28 @@ jobs:
           assert row["status"] == "closed", row["status"]
           print("Independent result and closure verification passed")
           PY
+          # Exercise a logical snapshot while the city is still running.
+          mkdir -p "$RUNNER_TEMP/native-live"
+          bd export --help
+          bd export --output "$RUNNER_TEMP/native-live/beads.jsonl"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          bid = Path("claimed-id.txt").read_text()
+          rows = [json.loads(line) for line in (Path(os.environ["RUNNER_TEMP"])/"native-live/beads.jsonl").read_text().splitlines() if line.strip()]
+          row = next(r for r in rows if r.get("id") == bid)
+          assert row["status"] == "closed"
+          print("Live logical snapshot contains completed task", bid)
+          PY
           gc stop
           trap - EXIT
           bd dolt stop || true
           mkdir -p "$RUNNER_TEMP/native-checkpoint"
+          cp "$RUNNER_TEMP/native-live/beads.jsonl" "$RUNNER_TEMP/native-checkpoint/live-beads.jsonl"
           tar -czf "$RUNNER_TEMP/native-checkpoint/store.tar.gz" .beads
           cp claimed-id.txt worker-demand/result.json "$RUNNER_TEMP/native-checkpoint/"
           cd "$RUNNER_TEMP/native-checkpoint"
-          sha256sum store.tar.gz claimed-id.txt result.json > SHA256SUMS
+          sha256sum store.tar.gz claimed-id.txt result.json live-beads.jsonl > SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
           name: native-db-checkpoint
