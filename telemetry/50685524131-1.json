@@ -1,8 +1,8 @@
 {
-  "timestamp": "2026-12-20T22:03:21.079770+00:00",
+  "timestamp": "2026-12-20T22:04:23.308163+00:00",
   "beads": {
     "statuses": {
-      "open": 4,
+      "open": 3,
       "in_progress": 2
     },
     "assigned_by_role": {
@@ -10,7 +10,7 @@
         "in_progress": 1
       }
     },
-    "total": 6
+    "total": 5
   },
   "key_usage": {
     "usage": 3.980482165,
