@@ -108,3 +108,19 @@ jobs:
           gc status
           gc stop
           trap - EXIT
+      - name: Verify task store across controller restart
+        timeout-minutes: 4
+        run: |
+          cd "$RUNNER_TEMP/pocketgrid-city"
+          trap 'gc stop || true' EXIT
+          gc start
+          gc bd --help
+          gc bd create --help
+          gc bd create "PocketGrid persistence smoke" --type task --json > "$RUNNER_TEMP/task.json"
+          cat "$RUNNER_TEMP/task.json"
+          gc stop
+          gc start
+          gc bd list --json > "$RUNNER_TEMP/tasks-after.json"
+          python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert "PocketGrid persistence smoke" in json.dumps(d), "task missing after restart"' "$RUNNER_TEMP/tasks-after.json"
+          gc stop
+          trap - EXIT
