@@ -1,0 +1,28 @@
+name: Peach public observation
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 4 * * 1'
+  push:
+    paths:
+      - research/peach/observe.cjs
+      - .github/workflows/peach-observe.yml
+permissions:
+  contents: read
+jobs:
+  observe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: npm install --no-save --ignore-scripts playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - run: node research/peach/observe.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: peach-observation
+          path: evidence/
+          retention-days: 30
