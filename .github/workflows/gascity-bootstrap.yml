@@ -318,7 +318,7 @@ jobs:
           supports_acp = true
           TOML
       - name: Native on-demand sling delivery
-        timeout-minutes: 5
+        timeout-minutes: 10
         env:
           GC_BEADS: bd
         run: |
@@ -395,6 +395,60 @@ jobs:
           if isinstance(row,list): row=row[0]
           assert row["status"] == "closed", row["status"]
           print("Independent result and closure verification passed")
+          PY
+          # Fault injection: claim another task, preserve partial work, then crash ACP.
+          gc stop
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("worker-demand/offline-agent.py")
+          s=p.read_text().replace("import json, sys, pathlib, subprocess","import json, sys, pathlib, subprocess, os")
+          anchor='        result = {"stopReason":"end_turn"}'
+          code='''        claim=json.loads(r.stdout) if r.returncode==0 else {}
+                  if claim.get("action")=="work" and claim.get("bead_id")!=pathlib.Path("../claimed-id.txt").read_text():
+                      partial=pathlib.Path("fault-partial.json")
+                      if not partial.exists():
+                          partial.write_text(json.dumps({"bead_id":claim["bead_id"],"partial":19,"pid":os.getpid()}))
+                          print(json.dumps({"jsonrpc":"2.0","id":m["id"],"error":{"code":-32603,"message":"injected failure"}}),flush=True)
+                          os._exit(17)
+                      saved=json.loads(partial.read_text())
+                      assert saved["bead_id"]==claim["bead_id"] and saved["pid"]!=os.getpid()
+                      subprocess.run(["bd","close",claim["bead_id"]],check=True,timeout=20,stdout=sys.stderr)
+                      pathlib.Path("fault-recovered.json").write_text(json.dumps({"bead_id":claim["bead_id"],"answer":saved["partial"]+23,"pid":os.getpid()}))
+          '''
+          # Normalize the embedded fixture indentation.
+          lines=code.splitlines()
+          code=lines[0]+"\n"+"\n".join(line[10:] for line in lines[1:] if line.strip())+"\n"
+          assert anchor in s
+          p.write_text(s.replace(anchor,code+anchor))
+          compile(p.read_text(),str(p),"exec")
+          PY
+          gc start
+          printf '%s\n' 'POCKETGRID_FAULT_RECOVERY_TASK' 'Recover the same assignment after injected ACP failure.' | gc sling offline-demand --stdin | tee fault-sling.txt
+          for i in $(seq 1 45); do
+            test ! -f worker-demand/fault-partial.json || break
+            sleep 2
+          done
+          test -f worker-demand/fault-partial.json
+          # Explicit bounded controller restart; do not assume automatic redelivery.
+          gc stop
+          gc start
+          for i in $(seq 1 3); do
+            test ! -f worker-demand/fault-recovered.json || break
+            curl --fail-with-body --silent --show-error --max-time 15 -X POST -H 'X-GC-Request: pocketgrid-recovery' -H 'Content-Type: application/json' -d '{"message":"Resume assigned work after injected failure"}' http://127.0.0.1:8372/v0/city/pocketgrid-bd-city/session/offline-demand/submit || true
+            sleep 10
+          done
+          python3 - <<'PY'
+          import json,re,subprocess
+          from pathlib import Path
+          bid=re.search(r"Slung (\S+) ",Path("fault-sling.txt").read_text()).group(1)
+          partial=json.loads(Path("worker-demand/fault-partial.json").read_text())
+          recovered=json.loads(Path("worker-demand/fault-recovered.json").read_text())
+          assert partial["bead_id"]==recovered["bead_id"]==bid
+          assert partial["pid"]!=recovered["pid"] and recovered["answer"]==42
+          row=json.loads(subprocess.check_output(["gc","beads","show",bid,"--format=json"],text=True))
+          if isinstance(row,list): row=row[0]
+          assert row["status"]=="closed"
+          print("Injected ACP failure recovery verified")
           PY
           # Exercise a logical snapshot while the city is still running.
           mkdir -p "$RUNNER_TEMP/native-live"
