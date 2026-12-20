@@ -1,0 +1,49 @@
+{
+  "source_run": 50606956130,
+  "source_job": 156154333035,
+  "xcode": "26.6",
+  "rows": [
+    {
+      "case": "initial",
+      "x": 0,
+      "y": 0,
+      "boundsX": 0,
+      "boundsY": 0
+    },
+    {
+      "case": "normal",
+      "x": 50,
+      "y": 120,
+      "boundsX": 50,
+      "boundsY": 120
+    },
+    {
+      "case": "negative_programmatic",
+      "x": -30,
+      "y": -40,
+      "boundsX": -30,
+      "boundsY": -40
+    },
+    {
+      "case": "beyond_content",
+      "x": 900,
+      "y": 1000,
+      "boundsX": 900,
+      "boundsY": 1000
+    },
+    {
+      "case": "inset_change",
+      "x": 340,
+      "y": 530,
+      "boundsX": 340,
+      "boundsY": 530
+    },
+    {
+      "case": "reveal_rect",
+      "x": 340,
+      "y": 530,
+      "boundsX": 340,
+      "boundsY": 530
+    }
+  ]
+}
