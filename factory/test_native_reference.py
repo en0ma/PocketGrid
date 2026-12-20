@@ -17,3 +17,8 @@ class NativeReferenceTests(unittest.TestCase):
         import compare_scroll
         data=json.loads((ROOT/"conformance/reference/scroll.json").read_text())
         self.assertEqual(compare_scroll.compare(data["rows"]),6)
+
+    def test_saved_layer_observations(self):
+        import compare_layer
+        data=json.loads((ROOT/"conformance/reference/layer.json").read_text())
+        self.assertEqual(compare_layer.compare(data["rows"]),6)
