@@ -1,9 +1,9 @@
-name: Swarm preflight
+name: PocketGrid swarm
 on:
   workflow_dispatch:
     inputs:
-      live_smoke:
-        description: Approve one bounded OpenRouter coding evaluation (estimated maximum $0.05)
+      approved:
+        description: Approve native swarm (requires dedicated OpenRouter key limit of $5 or less)
         type: boolean
         default: false
 permissions:
@@ -12,28 +12,47 @@ concurrency:
   group: pocketgrid-swarm
   cancel-in-progress: false
 jobs:
-  preflight:
+  swarm:
+    if: inputs.approved == true && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 120
+    env:
+      GC_BEADS: file
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: python3 -m unittest discover -s factory -p 'test_*.py'
-      - run: |
-          python3 -m json.tool factory/config.json
-          echo 'Full swarm execution disabled; single-request smoke available.' >> "$GITHUB_STEP_SUMMARY"
-  live-smoke:
-    needs: preflight
-    if: inputs.live_smoke == true && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - name: Run bounded live coding evaluation
+      - name: Verify existing infrastructure
+        run: python3 -m unittest discover -s factory -p 'test_*.py'
+      - name: Install prerequisites
+        run: sudo apt-get update && sudo apt-get install -y tmux jq lsof libicu-dev
+      - name: Install pinned Gas City release
+        run: |
+          cd "$RUNNER_TEMP"
+          curl --fail --location --retry 2 -o gc.tar.gz https://github.com/gastownhall/gascity/releases/download/v1.5.3/gascity_1.5.3_linux_amd64.tar.gz
+          echo '4399a4e926cf75338978a0cc0ac29f90448549cc3f61d8947f14672b6b73e4bb  gc.tar.gz' | sha256sum -c -
+          mkdir gc-bin
+          tar -xzf gc.tar.gz -C gc-bin
+          GC_PATH="$(find "$RUNNER_TEMP/gc-bin" -type f -name gc -print -quit)"
+          test -n "$GC_PATH"
+          echo "$(dirname "$GC_PATH")" >> "$GITHUB_PATH"
+      - name: Install pinned OpenCode
+        run: |
+          cd "$RUNNER_TEMP"
+          curl --fail --location --retry 2 -o opencode.tar.gz https://github.com/anomalyco/opencode/releases/download/v2.6.6/opencode-linux-x64-baseline.tar.gz
+          echo '66c939505a2f03124afbe472501be419ab12c41458563ae09932c8bc6aa5072e  opencode.tar.gz' | sha256sum -c -
+          mkdir oc-bin
+          tar -xzf opencode.tar.gz -C oc-bin
+          OC_PATH="$(find "$RUNNER_TEMP/oc-bin" -type f -name opencode -print -quit)"
+          test -n "$OC_PATH"
+          echo "$(dirname "$OC_PATH")" >> "$GITHUB_PATH"
+      - name: Run native coding agent
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-          POCKETGRID_LIVE_APPROVED: "yes"
-        run: python3 factory/live_smoke.py
+        run: bash factory/swarm_session.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: swarm-evidence
+          path: ${{ runner.temp }}/swarm-evidence/
+          retention-days: 7
