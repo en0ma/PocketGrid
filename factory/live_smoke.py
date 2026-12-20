@@ -45,6 +45,8 @@ def main():
     with urllib.request.urlopen("https://openrouter.ai/api/v1/models",timeout=30) as response:
         catalog=json.load(response)["data"]
     eligible=eligible_models(catalog)
+    # Paid smoke avoids shared free-tier capacity and auto-routing aliases.
+    eligible=[m for m in eligible if not m["id"].endswith(":free") and Decimal(str(m["pricing"]["prompt"]))>0 and Decimal(str(m["pricing"]["completion"]))>0]
     model,_=choose(eligible,{},0.05,input_tokens=4096,output_tokens=256)
     print(json.dumps({"selected_model":model}),flush=True)
     budget=Budget("0.05")
