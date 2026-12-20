@@ -45,5 +45,21 @@ def main():
     tmp.write_text(line+"\n")
     tmp.replace(directory/"progress.json")
     print(line,flush=True)
+    # GitHub's native job summary provides a readable dashboard without hosting.
+    summary=os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:
+        beads=result.get("beads",{})
+        usage=result.get("key_usage",{})
+        rows=["## PocketGrid swarm — latest snapshot","",f"UTC: {result['timestamp']}","","| Metric | Value |","|---|---|",f"| Total beads | {beads.get('total','Unavailable')} |"]
+        for status,count in sorted(beads.get("statuses",{}).items()):
+            rows.append(f"| {status} | {count} |")
+        for key in ("usage","limit","limit_remaining"):
+            rows.append(f"| OpenRouter key {key} | {usage.get(key,'Unavailable')} |")
+        rows.extend(["","### Task ownership","","| Agent | Status counts |","|---|---|"])
+        for role,counts in sorted(beads.get("assigned_by_role",{}).items()):
+            rows.append(f"| {role} | "+", ".join(f"{k}: {v}" for k,v in sorted(counts.items()))+" |")
+        for key in ("beads_error","key_usage_error"):
+            if key in result: rows.append("\n"+result[key])
+        Path(summary).write_text("\n".join(rows)+"\n")
 
 if __name__=="__main__": main()
