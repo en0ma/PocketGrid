@@ -139,7 +139,9 @@ jobs:
   restore:
     needs: bootstrap
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 20
+    env:
+      GC_BEADS: file
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -157,3 +159,57 @@ jobs:
           assert "PocketGrid persistence smoke" in json.dumps(store)
           print("Fresh runner received original convoy record")
           PY
+      - name: Install prerequisites
+        run: sudo apt-get update && sudo apt-get install -y tmux jq lsof libicu-dev
+      - name: Install pinned Gas City release
+        run: |
+          cd "$RUNNER_TEMP"
+          curl --fail --location --retry 2 -o gc.tar.gz https://github.com/gastownhall/gascity/releases/download/v1.5.3/gascity_1.5.3_linux_amd64.tar.gz
+          echo '4399a4e926cf75338978a0cc0ac29f90448549cc3f61d8947f14672b6b73e4bb  gc.tar.gz' | sha256sum -c -
+          mkdir gc-bin
+          tar -xzf gc.tar.gz -C gc-bin
+          GC_PATH="$(find "$RUNNER_TEMP/gc-bin" -type f -name gc -print -quit)"
+          test -n "$GC_PATH"
+          echo "$(dirname "$GC_PATH")" >> "$GITHUB_PATH"
+      - name: Install pinned OpenCode
+        run: |
+          cd "$RUNNER_TEMP"
+          curl --fail --location --retry 2 -o opencode.tar.gz https://github.com/anomalyco/opencode/releases/download/v2.6.6/opencode-linux-x64-baseline.tar.gz
+          echo '66c939505a2f03124afbe472501be419ab12c41458563ae09932c8bc6aa5072e  opencode.tar.gz' | sha256sum -c -
+          mkdir oc-bin
+          tar -xzf opencode.tar.gz -C oc-bin
+          OC_PATH="$(find "$RUNNER_TEMP/oc-bin" -type f -name opencode -print -quit)"
+          test -n "$OC_PATH"
+          echo "$(dirname "$OC_PATH")" >> "$GITHUB_PATH"
+      - name: Initialize custom city without agents
+        run: |
+          cat > "$RUNNER_TEMP/pocketgrid.toml" <<'TOML'
+          [workspace]
+          provider = "pocketgrid-opencode"
+          max_active_sessions = 10
+          [beads]
+          provider = "file"
+          [session]
+          provider = "acp"
+          [providers.pocketgrid-opencode]
+          base = ""
+          command = "opencode"
+          args = ["acp"]
+          prompt_mode = "none"
+          supports_acp = true
+          TOML
+          gc init "$RUNNER_TEMP/pocketgrid-city" --file "$RUNNER_TEMP/pocketgrid.toml" --no-start
+          python3 -c 'import tomllib,sys; d=tomllib.load(open(sys.argv[1],"rb")); assert d["workspace"]["provider"]=="pocketgrid-opencode"; assert d["session"]["provider"]=="acp"' "$RUNNER_TEMP/pocketgrid-city/city.toml"
+          opencode acp --help
+          echo 'Custom city initialized; no inference attempted.' >> "$GITHUB_STEP_SUMMARY"
+      - name: Restore checkpoint into fresh city and query controller
+        run: |
+          cd "$RUNNER_TEMP/pocketgrid-city"
+          cp "$RUNNER_TEMP/restore/beads.json" .gc/beads.json
+          ID="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["convoy_id"])' "$RUNNER_TEMP/restore/task.json")"
+          trap 'gc stop || true' EXIT
+          gc start
+          gc beads show "$ID" --format=json > "$RUNNER_TEMP/recovered.json"
+          python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert "PocketGrid persistence smoke" in json.dumps(d) and sys.argv[2] in json.dumps(d)' "$RUNNER_TEMP/recovered.json" "$ID"
+          gc stop
+          trap - EXIT
