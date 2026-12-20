@@ -403,21 +403,8 @@ jobs:
           p=Path("worker-demand/offline-agent.py")
           s=p.read_text().replace("import json, sys, pathlib, subprocess","import json, sys, pathlib, subprocess, os")
           anchor='        result = {"stopReason":"end_turn"}'
-          code='''        claim=json.loads(r.stdout) if r.returncode==0 else {}
-                  if claim.get("action")=="work" and claim.get("bead_id")!=pathlib.Path("../claimed-id.txt").read_text():
-                      partial=pathlib.Path("fault-partial.json")
-                      if not partial.exists():
-                          partial.write_text(json.dumps({"bead_id":claim["bead_id"],"partial":19,"pid":os.getpid()}))
-                          print(json.dumps({"jsonrpc":"2.0","id":m["id"],"error":{"code":-32603,"message":"injected failure"}}),flush=True)
-                          os._exit(17)
-                      saved=json.loads(partial.read_text())
-                      assert saved["bead_id"]==claim["bead_id"] and saved["pid"]!=os.getpid()
-                      subprocess.run(["bd","close",claim["bead_id"]],check=True,timeout=20,stdout=sys.stderr)
-                      pathlib.Path("fault-recovered.json").write_text(json.dumps({"bead_id":claim["bead_id"],"answer":saved["partial"]+23,"pid":os.getpid()}))
-          '''
-          # Normalize the embedded fixture indentation.
-          lines=code.splitlines()
-          code=lines[0]+"\n"+"\n".join(line[10:] for line in lines[1:] if line.strip())+"\n"
+          lines = ["claim=json.loads(r.stdout) if r.returncode==0 else {}","if claim.get('action')=='work' and claim.get('bead_id')!=pathlib.Path('../claimed-id.txt').read_text():","    partial=pathlib.Path('fault-partial.json')","    if not partial.exists():","        partial.write_text(json.dumps({'bead_id':claim['bead_id'],'partial':19,'pid':os.getpid()}))","        print(json.dumps({'jsonrpc':'2.0','id':m['id'],'error':{'code':-32603,'message':'injected failure'}}),flush=True)","        os._exit(17)","    saved=json.loads(partial.read_text())","    assert saved['bead_id']==claim['bead_id'] and saved['pid']!=os.getpid()","    subprocess.run(['bd','close',claim['bead_id']],check=True,timeout=20,stdout=sys.stderr)","    pathlib.Path('fault-recovered.json').write_text(json.dumps({'bead_id':claim['bead_id'],'answer':saved['partial']+23,'pid':os.getpid()}))"]
+          code = ''.join('        '+line+'\n' for line in lines)
           assert anchor in s
           p.write_text(s.replace(anchor,code+anchor))
           compile(p.read_text(),str(p),"exec")
