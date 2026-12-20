@@ -3,11 +3,14 @@
 set -euo pipefail
 city="$1"
 root="$2"
+[[ "${GITHUB_RUN_ID:-}" =~ ^[0-9]+$ ]]
+if [[ "${POCKETGRID_LOCAL_TEST:-}" != 1 ]]; then
 : "${SWARM_PUBLISH_TOKEN:?}"
 export GIT_CONFIG_COUNT=1
 export GIT_CONFIG_KEY_0=http.https://github.com/.extraheader
 export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$SWARM_PUBLISH_TOKEN" | base64 -w0)"
 unset SWARM_PUBLISH_TOKEN
+fi
 for work in "$city"/work-*; do
   test -d "$work" || continue
   role="${work##*/work-}"
@@ -31,4 +34,4 @@ Path(sys.argv[2]).write_bytes(raw)
 PY
 git -C "$state" add "runs/$GITHUB_RUN_ID/beads.json"
 git -C "$state" -c user.name=PocketGrid -c user.email=pocketgrid@users.noreply.github.com commit -m "Checkpoint swarm $GITHUB_RUN_ID" || git -C "$state" diff --cached --quiet
-git -C "$state" push "https://github.com/$GITHUB_REPOSITORY.git" HEAD:refs/heads/factory/state
+git -C "$state" push "$(git -C "$root" remote get-url origin)" HEAD:refs/heads/factory/state
