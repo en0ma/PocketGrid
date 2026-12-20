@@ -45,6 +45,9 @@ jobs:
           xcrun --sdk iphonesimulator swiftc -sdk "$SDK" -target "$(uname -m)-apple-ios17.0-simulator" conformance/apple/Geometry.swift -o "$RUNNER_TEMP/geometry"
           xcrun simctl spawn "$UDID" "$RUNNER_TEMP/geometry" > "$RUNNER_TEMP/reference/geometry.json"
           python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert len(d)==6; assert d[0]["x"]==33 and d[0]["y"]==49; print(d)' "$RUNNER_TEMP/reference/geometry.json"
+          xcrun --sdk iphonesimulator swiftc -sdk "$SDK" -target "$(uname -m)-apple-ios17.0-simulator" conformance/apple/ViewBehavior.swift -o "$RUNNER_TEMP/view-behavior"
+          xcrun simctl spawn "$UDID" "$RUNNER_TEMP/view-behavior" > "$RUNNER_TEMP/reference/view-behavior.json"
+          python3 -c 'import json,sys; d={r["case"]:r["result"] for r in json.load(open(sys.argv[1]))}; assert len(d)==12; assert d["overlap"]=="front" and d["hidden"]=="back" and d["interaction_disabled"]=="back"; print(d)' "$RUNNER_TEMP/reference/view-behavior.json"
           xcodebuild -version > "$RUNNER_TEMP/reference/xcode.txt"
           xcrun simctl list devices booted -j > "$RUNNER_TEMP/reference/device.json"
       - uses: actions/upload-artifact@v4
