@@ -108,19 +108,18 @@ jobs:
           gc status
           gc stop
           trap - EXIT
-      - name: Verify task store across controller restart
+      - name: Verify file-backed convoy across controller restart
         timeout-minutes: 4
         run: |
           cd "$RUNNER_TEMP/pocketgrid-city"
           trap 'gc stop || true' EXIT
           gc start
-          gc bd --help
-          gc bd create --help
-          gc bd create "PocketGrid persistence smoke" --type task --json > "$RUNNER_TEMP/task.json"
-          cat "$RUNNER_TEMP/task.json"
+          gc convoy create "PocketGrid persistence smoke" --owned --json > "$RUNNER_TEMP/task.json"
+          ID="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["convoy_id"])' "$RUNNER_TEMP/task.json")"
+          test -n "$ID"
           gc stop
           gc start
-          gc bd list --json > "$RUNNER_TEMP/tasks-after.json"
-          python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert "PocketGrid persistence smoke" in json.dumps(d), "task missing after restart"' "$RUNNER_TEMP/tasks-after.json"
+          gc beads show "$ID" --format=json > "$RUNNER_TEMP/tasks-after.json"
+          python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert "PocketGrid persistence smoke" in json.dumps(d) and sys.argv[2] in json.dumps(d)' "$RUNNER_TEMP/tasks-after.json" "$ID"
           gc stop
           trap - EXIT
