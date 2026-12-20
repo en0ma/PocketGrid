@@ -15,16 +15,21 @@ def verify(source):
         tree=ast.parse(source)
     except SyntaxError:
         raise ValueError("candidate is not valid Python") from None
-    allowed=(ast.Module,ast.FunctionDef,ast.arguments,ast.arg,ast.Return,ast.If,ast.Compare,ast.Name,ast.Load,ast.Constant,ast.Lt,ast.Gt,ast.LtE,ast.GtE,ast.IfExp,ast.Call)
+    allowed=(ast.Module,ast.FunctionDef,ast.arguments,ast.arg,ast.Return,ast.If,ast.Compare,ast.Name,ast.Load,ast.Constant,ast.Lt,ast.Gt,ast.LtE,ast.GtE,ast.IfExp,ast.Call,ast.BoolOp,ast.And,ast.Or,ast.Eq,ast.NotEq,ast.UnaryOp,ast.Not)
     if len(tree.body)!=1 or not isinstance(tree.body[0],ast.FunctionDef) or tree.body[0].name!="clamp":
         raise ValueError("unexpected candidate structure")
     for node in ast.walk(tree):
-        if not isinstance(node,allowed): raise ValueError("unsupported candidate syntax")
+        if not isinstance(node,allowed): raise ValueError("unsupported candidate syntax: "+type(node).__name__)
         if isinstance(node,ast.Call) and (not isinstance(node.func,ast.Name) or node.func.id not in ("min","max")): raise ValueError("unsupported call")
-        if isinstance(node,ast.Name) and node.id not in ("value","lower","upper","min","max"): raise ValueError("unsupported name")
+        if isinstance(node,ast.Name) and node.id not in ("value","lower","upper","min","max","int","float"): raise ValueError("unsupported name")
     fn=tree.body[0]
-    if fn.decorator_list or fn.returns or fn.args.defaults or fn.args.kw_defaults or fn.args.vararg or fn.args.kwarg or fn.args.kwonlyargs or fn.args.posonlyargs or [a.arg for a in fn.args.args]!=["value","lower","upper"] or any(a.annotation for a in fn.args.args):
+    if fn.decorator_list or fn.args.defaults or fn.args.kw_defaults or fn.args.vararg or fn.args.kwarg or fn.args.kwonlyargs or fn.args.posonlyargs or [a.arg for a in fn.args.args]!=["value","lower","upper"]:
         raise ValueError("unexpected signature")
+    for annotation in [fn.returns]+[a.annotation for a in fn.args.args]:
+        if annotation is not None and (not isinstance(annotation,ast.Name) or annotation.id not in ("int","float")):
+            raise ValueError("unsupported annotation")
+    fn.returns=None
+    for arg in fn.args.args: arg.annotation=None
     scope={"__builtins__":{"min":min,"max":max}}
     exec(compile(tree,"candidate","exec"),scope)
     for lo in range(-5,6):
