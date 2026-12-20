@@ -173,7 +173,7 @@ jobs:
           done
           gc status
           if ! test -f offline-session-created; then
-            find .gc -maxdepth 3 -type f -name "*.log" -exec tail -n 40 {} \\; || true
+            find .gc -maxdepth 3 -type f -name "*.log" -print || true
             exit 1
           fi
           gc stop
