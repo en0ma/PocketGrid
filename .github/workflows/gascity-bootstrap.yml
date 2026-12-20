@@ -123,3 +123,37 @@ jobs:
           python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert "PocketGrid persistence smoke" in json.dumps(d) and sys.argv[2] in json.dumps(d)' "$RUNNER_TEMP/tasks-after.json" "$ID"
           gc stop
           trap - EXIT
+      - name: Prepare sanitized offline checkpoint
+        run: |
+          mkdir "$RUNNER_TEMP/checkpoint"
+          cp "$RUNNER_TEMP/pocketgrid-city/.gc/beads.json" "$RUNNER_TEMP/checkpoint/beads.json"
+          cp "$RUNNER_TEMP/task.json" "$RUNNER_TEMP/checkpoint/task.json"
+          cd "$RUNNER_TEMP/checkpoint"
+          sha256sum beads.json task.json > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: offline-city-checkpoint
+          path: ${{ runner.temp }}/checkpoint/
+          retention-days: 3
+          if-no-files-found: error
+  restore:
+    needs: bootstrap
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: offline-city-checkpoint
+          path: ${{ runner.temp }}/restore
+      - name: Verify checkpoint on fresh runner
+        run: |
+          cd "$RUNNER_TEMP/restore"
+          sha256sum -c SHA256SUMS
+          python3 - <<'PY'
+          import json
+          task = json.load(open("task.json"))
+          store = json.load(open("beads.json"))
+          assert task["convoy_id"] in json.dumps(store)
+          assert "PocketGrid persistence smoke" in json.dumps(store)
+          print("Fresh runner received original convoy record")
+          PY
