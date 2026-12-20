@@ -189,6 +189,52 @@ jobs:
           grep -q POCKETGRID_OFFLINE_TASK_42 offline-prompt-received
           gc stop
           trap - EXIT
+      - name: Concurrent offline agents with independent output verification
+        timeout-minutes: 5
+        run: |
+          cd "$RUNNER_TEMP/pocketgrid-city"
+          mkdir -p agents/offline-second worker-second
+          cp offline-agent.py worker-second/
+          cat > agents/offline-second/agent.toml <<'TOML'
+          scope = "city"
+          provider = "offline-fixture"
+          work_dir = "worker-second"
+          min_active_sessions = 1
+          max_active_sessions = 1
+          TOML
+          rm -f offline-session-created offline-prompt-received
+          trap 'gc stop || true' EXIT
+          gc start
+          for i in $(seq 1 45); do
+            if test -f offline-session-created && test -f worker-second/offline-session-created; then break; fi
+            sleep 2
+          done
+          test -f offline-session-created
+          test -f worker-second/offline-session-created
+          gc status
+          submit() {
+            curl --fail-with-body --silent --show-error --max-time 20 -X POST -H 'X-GC-Request: pocketgrid-smoke' -H 'Content-Type: application/json' -d "$2" "http://127.0.0.1:8372/v0/city/pocketgrid-city/session/$1/submit"
+          }
+          submit offline-fixture '{"message":"POCKETGRID_PARALLEL_ALPHA"}' &
+          first=$!
+          submit offline-second '{"message":"POCKETGRID_PARALLEL_BETA"}' &
+          second=$!
+          wait "$first"
+          wait "$second"
+          for i in $(seq 1 30); do
+            if test -f offline-prompt-received && test -f worker-second/offline-prompt-received; then break; fi
+            sleep 2
+          done
+          python3 - <<'PY'
+          from pathlib import Path
+          a = Path("offline-prompt-received").read_text()
+          b = Path("worker-second/offline-prompt-received").read_text()
+          assert "POCKETGRID_PARALLEL_ALPHA" in a and "POCKETGRID_PARALLEL_BETA" not in a
+          assert "POCKETGRID_PARALLEL_BETA" in b and "POCKETGRID_PARALLEL_ALPHA" not in b
+          print("PARALLEL_DELIVERY_VERIFIED")
+          PY
+          gc stop
+          trap - EXIT
       - name: Prepare sanitized offline checkpoint
         run: |
           mkdir "$RUNNER_TEMP/checkpoint"
