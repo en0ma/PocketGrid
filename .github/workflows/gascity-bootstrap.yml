@@ -123,6 +123,56 @@ jobs:
           python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert "PocketGrid persistence smoke" in json.dumps(d) and sys.argv[2] in json.dumps(d)' "$RUNNER_TEMP/tasks-after.json" "$ID"
           gc stop
           trap - EXIT
+      - name: Offline ACP agent session smoke
+        timeout-minutes: 3
+        run: |
+          cd "$RUNNER_TEMP/pocketgrid-city"
+          cat > offline-agent.py <<'PY'
+          import json, sys, pathlib
+          for line in sys.stdin:
+              m = json.loads(line)
+              method = m.get("method")
+              if "id" not in m:
+                  continue
+              if method == "initialize":
+                  result = {"protocolVersion":1,"agentCapabilities":{},"agentInfo":{"name":"offline-fixture","version":"1"}}
+              elif method == "session/new":
+                  pathlib.Path("offline-session-created").write_text("ok")
+                  result = {"sessionId":"offline-fixture"}
+              elif method == "session/prompt":
+                  pathlib.Path("offline-prompt-received").write_text("ok")
+                  result = {"stopReason":"end_turn"}
+              else:
+                  print(json.dumps({"jsonrpc":"2.0","id":m["id"],"error":{"code":-32601,"message":"unsupported"}}),flush=True)
+                  continue
+              print(json.dumps({"jsonrpc":"2.0","id":m["id"],"result":result}),flush=True)
+          PY
+          cat >> city.toml <<'TOML'
+
+          [providers.offline-fixture]
+          base = ""
+          command = "python3"
+          args = ["offline-agent.py"]
+          prompt_mode = "none"
+          supports_acp = true
+
+          [[agent]]
+          name = "offline-fixture"
+          provider = "offline-fixture"
+          work_dir = "."
+          min_active_sessions = 1
+          max_active_sessions = 1
+          TOML
+          trap 'gc stop || true' EXIT
+          gc start
+          for i in $(seq 1 45); do
+            if test -f offline-session-created; then break; fi
+            sleep 2
+          done
+          gc status
+          test -f offline-session-created
+          gc stop
+          trap - EXIT
       - name: Prepare sanitized offline checkpoint
         run: |
           mkdir "$RUNNER_TEMP/checkpoint"
