@@ -332,7 +332,8 @@ jobs:
           anchor = '        result = {"stopReason":"end_turn"}'
           code = "        import time\n        for attempt in range(20):\n            r = subprocess.run([\"gc\", \"hook\", \"--claim\", \"--json\"], capture_output=True, text=True, timeout=5)\n            pathlib.Path(\"offline-hook-last.json\").write_text(json.dumps({\"exit\":r.returncode,\"stdout\":r.stdout,\"stderr\":r.stderr}))\n            if r.returncode == 0:\n                break\n            time.sleep(2)\n        pathlib.Path(\"offline-hook.json\").write_text(json.dumps({\"exit\":r.returncode,\"stdout\":r.stdout,\"stderr\":r.stderr}))\n"
           assert anchor in s
-          p.write_text(s.replace(anchor, code + anchor))
+          execute = '        if "POCKETGRID_EXECUTE_CLAIMED_TASK" in json.dumps(m["params"]):\n            claim = json.loads(json.loads(pathlib.Path("offline-hook.json").read_text())["stdout"])\n            bid = claim["bead_id"]\n            pathlib.Path("result.json").write_text(json.dumps({"bead_id":bid,"answer":19+23}))\n            subprocess.run(["bd","close",bid],check=True,timeout=20,stdout=sys.stderr)\n            print(json.dumps({"jsonrpc":"2.0","id":m["id"],"result":{"stopReason":"end_turn"}}),flush=True)\n            continue\n'
+          p.write_text(s.replace(anchor, execute + code + anchor))
           PY
           cat > agents/offline-demand/agent.toml <<'TOML'
           scope = "city"
@@ -374,6 +375,26 @@ jobs:
           assert task["status"] == "in_progress" and task["assignee"] == claim["assignee"]
           assert task["title"] == "POCKETGRID_NATIVE_DEMAND_TASK"
           print("Native claim independently verified:", routed)
+          Path("claimed-id.txt").write_text(routed)
+          PY
+          # Deliver a second prompt to the same native session for deterministic execution.
+          curl --fail-with-body --silent --show-error --max-time 20 -X POST \
+            -H 'X-GC-Request: pocketgrid-lifecycle' -H 'Content-Type: application/json' \
+            -d '{"message":"POCKETGRID_EXECUTE_CLAIMED_TASK"}' \
+            http://127.0.0.1:8372/v0/city/pocketgrid-bd-city/session/offline-demand/submit
+          for i in $(seq 1 30); do
+            test ! -f worker-demand/result.json || break
+            sleep 2
+          done
+          python3 - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+          bid = Path("claimed-id.txt").read_text()
+          assert json.loads(Path("worker-demand/result.json").read_text()) == {"bead_id":bid,"answer":42}
+          row = json.loads(subprocess.check_output(["gc","beads","show",bid,"--format=json"],text=True))
+          if isinstance(row,list): row=row[0]
+          assert row["status"] == "closed", row["status"]
+          print("Independent result and closure verification passed")
           PY
           gc stop
           trap - EXIT
