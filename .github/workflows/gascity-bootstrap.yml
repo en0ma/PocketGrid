@@ -566,3 +566,26 @@ jobs:
           PY
           gc stop
           trap - EXIT
+      - name: Restore live logical export into independent native city
+        env:
+          GC_BEADS: bd
+        run: |
+          gc init "$RUNNER_TEMP/pocketgrid-logical-city" --file "$RUNNER_TEMP/pocketgrid-bd.toml" --no-start
+          cd "$RUNNER_TEMP/pocketgrid-logical-city"
+          bd import --help
+          bd import --input "$RUNNER_TEMP/native-restore/live-beads.jsonl"
+          ID="$(cat "$RUNNER_TEMP/native-restore/claimed-id.txt")"
+          bd show "$ID" --json > "$RUNNER_TEMP/logical-recovered.json"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          root = Path(os.environ["RUNNER_TEMP"])
+          expected = json.loads((root/"native-restore/result.json").read_text())
+          rows = json.loads((root/"logical-recovered.json").read_text())
+          row = rows[0] if isinstance(rows,list) else rows
+          assert row["id"] == expected["bead_id"]
+          assert row["status"] == "closed"
+          assert expected["answer"] == 42
+          print("Live logical export restored original closed task")
+          PY
+          bd dolt stop
