@@ -1,0 +1,45 @@
+name: Trusted checkpoint publisher smoke
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pocketgrid-state-publisher
+  cancel-in-progress: false
+jobs:
+  validate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: factory/state
+          path: checkpoint-state
+          persist-credentials: false
+      - run: |
+          PYTHONPATH=factory python3 -c 'from checkpoint import load; tasks=load("checkpoint-state/factory/state.json"); assert all("commit" not in t for t in tasks); print("Validated",len(tasks),"bootstrap tasks")'
+  publish:
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: factory/state
+      - name: Publish trusted smoke evidence only
+        env:
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          git config user.name pocketgrid-factory
+          git config user.email pocketgrid-factory@users.noreply.github.com
+          printf '%s\n' "$RUN_ID" > factory/publisher-smoke-run.txt
+          git add factory/publisher-smoke-run.txt
+          git diff --cached --quiet && exit 0
+          git commit -m "Record trusted publisher smoke run"
+          git push origin HEAD:refs/heads/factory/state
