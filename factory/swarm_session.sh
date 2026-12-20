@@ -86,6 +86,10 @@ while (( SECONDS < deadline )); do
   if test -n "$publish_token" && test -f "$evidence/progress.json"; then
     SWARM_PUBLISH_TOKEN="$publish_token" python3 "$root/factory/publish_telemetry.py" "$evidence/progress.json" || echo "Live publication failed"
   fi
+  if python3 "$root/factory/swarm_stall.py" "$evidence/timeline.jsonl"; then
+    echo "No observed task or inference activity for 15 intervals; draining"
+    break
+  fi
   sleep 60
 done
 gc stop

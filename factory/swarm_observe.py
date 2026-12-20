@@ -25,6 +25,7 @@ def snapshot():
     try:
         proc=subprocess.run(["gc","beads","list","--format=json"],capture_output=True,text=True,timeout=15,check=True)
         result["beads"]=summarize(json.loads(proc.stdout))
+        result["beads_scope"]="default native list; not a completion ledger"
     except (OSError,ValueError,subprocess.SubprocessError):
         result["beads_error"]="native list unavailable or schema unrecognized"
     try:
