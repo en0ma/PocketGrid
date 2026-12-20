@@ -1,0 +1,37 @@
+{
+  "source_run": 50607060616,
+  "source_job": 156154665541,
+  "xcode": "26.6",
+  "rows": [
+    {
+      "case": "default_anchor",
+      "x": 70,
+      "y": 105
+    },
+    {
+      "case": "zero_anchor",
+      "x": 110,
+      "y": 135
+    },
+    {
+      "case": "far_anchor",
+      "x": 30,
+      "y": 75
+    },
+    {
+      "case": "bounds_origin",
+      "x": 25,
+      "y": 68
+    },
+    {
+      "case": "scale",
+      "x": -50,
+      "y": -36
+    },
+    {
+      "case": "rotation",
+      "x": 152,
+      "y": 45
+    }
+  ]
+}
