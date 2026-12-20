@@ -16,3 +16,9 @@ class LiveSmokeTests(unittest.TestCase):
     def test_decorator(self):
         with self.assertRaises(ValueError):
             verify("@min\ndef clamp(value, lower, upper):\n return value")
+
+    def test_catalog_invalid_price(self):
+        from live_smoke import eligible_models
+        valid={"pricing":{"prompt":"0.00001","completion":"0.00002","request":"0e-8"}}
+        invalid={"pricing":{"request":"unknown"}}
+        self.assertEqual(eligible_models([invalid,valid]),[valid])
