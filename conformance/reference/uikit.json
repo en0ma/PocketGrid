@@ -1,0 +1,124 @@
+{
+  "source_run": 50606428232,
+  "source_job": 156152658637,
+  "xcode": "26.6 (17F113)",
+  "geometry": [
+    {
+      "case": "nested_to_root",
+      "x": 33,
+      "y": 49
+    },
+    {
+      "case": "nested_roundtrip",
+      "x": 3,
+      "y": 4
+    },
+    {
+      "case": "bounds_offset",
+      "x": 26,
+      "y": 40
+    },
+    {
+      "case": "scaled",
+      "x": -9,
+      "y": -33
+    },
+    {
+      "case": "rotated",
+      "x": 61,
+      "y": 22.999999999999996
+    },
+    {
+      "case": "sibling",
+      "x": -67,
+      "y": -71
+    }
+  ],
+  "hit": [
+    {
+      "case": "overlap",
+      "result": "front"
+    },
+    {
+      "case": "hidden",
+      "result": "back"
+    },
+    {
+      "case": "interaction_disabled",
+      "result": "back"
+    },
+    {
+      "case": "alpha_0.0",
+      "result": "back"
+    },
+    {
+      "case": "alpha_0.009",
+      "result": "back"
+    },
+    {
+      "case": "alpha_0.01",
+      "result": "back"
+    },
+    {
+      "case": "alpha_0.011",
+      "result": "front"
+    },
+    {
+      "case": "alpha_0.02",
+      "result": "front"
+    },
+    {
+      "case": "alpha_1.0",
+      "result": "front"
+    },
+    {
+      "case": "reordered",
+      "result": "back"
+    },
+    {
+      "case": "outside",
+      "result": "none"
+    },
+    {
+      "case": "root_edge",
+      "result": "none"
+    }
+  ],
+  "layout": [
+    {
+      "case": "autoresize_initial",
+      "x": 10,
+      "y": 20,
+      "width": 100,
+      "height": 50
+    },
+    {
+      "case": "autoresize_grow",
+      "x": 10,
+      "y": 20,
+      "width": 200,
+      "height": 100
+    },
+    {
+      "case": "autoresize_shrink",
+      "x": 10,
+      "y": 20,
+      "width": 50,
+      "height": 0
+    },
+    {
+      "case": "constraints_initial",
+      "x": 12,
+      "y": 80,
+      "width": 270,
+      "height": 40
+    },
+    {
+      "case": "constraints_resize",
+      "x": 12,
+      "y": 130,
+      "width": 370,
+      "height": 40
+    }
+  ]
+}
