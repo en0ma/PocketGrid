@@ -61,3 +61,26 @@ jobs:
         if: always()
         run: |
           if [ -n "${UDID:-}" ]; then xcrun simctl shutdown "$UDID" || true; fi
+  publish:
+    needs: discover
+    if: always() && needs.discover.result == 'success' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          name: apple-native-reference
+          path: native-capture
+      - name: Publish immutable reference capture
+        run: |
+          python3 conformance/apple/publish_capture.py native-capture "conformance/reference/captures/$GITHUB_RUN_ID"
+          git config user.name PocketGrid
+          git config user.email pocketgrid@users.noreply.github.com
+          git add "conformance/reference/captures/$GITHUB_RUN_ID"
+          git commit -m "Record Apple native reference $GITHUB_RUN_ID"
+          git pull --rebase origin main
+          git push origin HEAD:main
