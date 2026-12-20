@@ -87,9 +87,7 @@ gc beads --help
 gc hook --help
 # Seed one coordinator objective; the coordinator owns subsequent delegation.
 if test -z "${RESUME_RUN_ID:-}"; then
- gc sling coordinator "$(cat "$root/factory/gascity/coordinator-prompt.md")
-
-$(cat "$root/factory/mission.md")"
+ { printf "%s\n" "Execute PocketGrid product mission"; cat "$root/factory/gascity/coordinator-prompt.md"; printf "\n"; cat "$root/factory/mission.md"; } | gc sling coordinator --stdin
 fi
 # Collect native state immediately and every minute; preserve a timeline.
 deadline=$((SECONDS + 6000))
