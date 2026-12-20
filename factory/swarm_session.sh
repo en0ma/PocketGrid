@@ -87,12 +87,15 @@ gc beads --help
 gc hook --help
 # Seed one coordinator objective; the coordinator owns subsequent delegation.
 if test -z "${RESUME_RUN_ID:-}"; then
- gc sling coordinator "Read factory/mission.md and execute its product deliverables. Use native beads and sling for delegation, record candidate commit IDs and independent review evidence, and keep working until drain. Do not spend this session redesigning the factory."
+ gc sling coordinator "$(cat "$root/factory/gascity/coordinator-prompt.md")
+
+$(cat "$root/factory/mission.md")"
 fi
 # Collect native state immediately and every minute; preserve a timeline.
 deadline=$((SECONDS + 6000))
 next_checkpoint=$((SECONDS + 600))
 while (( SECONDS < deadline )); do
+  python3 "$root/factory/agent_progress.py" "$city" "$evidence" || echo "Agent progress collection failed"
   python3 "$root/factory/swarm_observe.py" "$evidence" || echo "Telemetry collection failed; swarm continues"
   if test -n "$publish_token" && test -f "$evidence/progress.json"; then
     SWARM_PUBLISH_TOKEN="$publish_token" python3 "$root/factory/publish_telemetry.py" "$evidence/progress.json" || echo "Live publication failed"
