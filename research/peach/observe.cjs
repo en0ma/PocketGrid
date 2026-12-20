@@ -10,7 +10,7 @@ const fs = require('node:fs');
   const pending = [];
   page.on('response', r => {
    const u = new URL(r.url());
-   if (u.protocol !== 'https:' || !/(^|\.)peachsim\.com$|(^|\.)sootsim\.com$/.test(u.hostname)) return;
+   if (u.protocol !== 'https:' || !/(^|\.)peachsim\.com$|(^|\.)sootsim\.com$|(^|\.)rnxsim\.run$/.test(u.hostname)) return;
    responses.push({origin:u.origin,path:u.pathname,status:r.status(),type:r.request().resourceType()});
    if (u.pathname.endsWith('.wasm') && r.status() === 200 && pending.length < 100) {
     pending.push((async()=>{
@@ -18,7 +18,7 @@ const fs = require('node:fs');
       const b=await r.body();
       if(b.length>32*1024*1024) return;
       const m=await WebAssembly.compile(b);
-      modules.push({path:u.pathname,bytes:b.length,sha256:require('node:crypto').createHash('sha256').update(b).digest('hex'),imports:WebAssembly.Module.imports(m),exports:WebAssembly.Module.exports(m)});
+      modules.push({path:u.pathname,bytes:b.length,sha256:require('node:crypto').createHash('sha256').update(b).digest('hex'),imports:WebAssembly.Module.imports(m),exports:WebAssembly.Module.exports(m),sections:Object.fromEntries(['peach.native-image-v1','peach.sdk-thunks','peach.lazy-code-v2','peach.lazy-dyld-v1','peach.lazy-data-v1','peach.dyld-table-v1','target_features'].map(n=>[n,WebAssembly.Module.customSections(m,n).map(b=>({bytes:b.byteLength,sha256:require('node:crypto').createHash('sha256').update(Buffer.from(b)).digest('hex')}))]))});
      } catch(e) { modules.push({path:u.pathname,error:e.name}); }
     })());
    }
