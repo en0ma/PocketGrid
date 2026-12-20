@@ -76,12 +76,11 @@ gc bd create --help
 gc hook --help
 # Seed one coordinator objective; the coordinator owns subsequent delegation.
 gc sling coordinator "Establish the PocketGrid engineering backlog from ROADMAP.md and factory/backlog.json. Create native beads, route independent tasks to the configured agents using gc sling, track dependencies, request independent reviews, and continue discovering ready work until the session drains."
-for i in $(seq 1 10); do
-  sleep 600
-  gc status
-  gc bd list --json > "$RUNNER_TEMP/beads-status.json"
-  # Only publish aggregate counts; raw beads may contain sensitive text.
-  jq 'if type == "array" then {total:length, statuses:(group_by(.status)|map({status:.[0].status,count:length}))} else {snapshot_available:true} end' "$RUNNER_TEMP/beads-status.json" > "$evidence/progress.json"
+# Collect native state immediately and every minute; preserve a timeline.
+deadline=$((SECONDS + 6000))
+while (( SECONDS < deadline )); do
+  python3 "$root/factory/swarm_observe.py" "$evidence" || echo "Telemetry collection failed; swarm continues"
+  sleep 60
 done
 gc stop
 trap - EXIT
