@@ -51,6 +51,9 @@ jobs:
           xcrun --sdk iphonesimulator swiftc -sdk "$SDK" -target "$(uname -m)-apple-ios17.0-simulator" conformance/apple/Layout.swift -o "$RUNNER_TEMP/layout"
           xcrun simctl spawn "$UDID" "$RUNNER_TEMP/layout" > "$RUNNER_TEMP/reference/layout.json"
           python3 -c 'import json,sys; d={r["case"]:r for r in json.load(open(sys.argv[1]))}; assert len(d)==5; assert d["constraints_initial"]["width"]==270; assert d["constraints_resize"]["width"]==370; print(d)' "$RUNNER_TEMP/reference/layout.json"
+          xcrun --sdk iphonesimulator swiftc -sdk "$SDK" -target "$(uname -m)-apple-ios17.0-simulator" conformance/apple/Scroll.swift -o "$RUNNER_TEMP/scroll"
+          xcrun simctl spawn "$UDID" "$RUNNER_TEMP/scroll" > "$RUNNER_TEMP/reference/scroll.json"
+          python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert len(d)==6; assert len({r["case"] for r in d})==6; print(d)' "$RUNNER_TEMP/reference/scroll.json"
           xcodebuild -version > "$RUNNER_TEMP/reference/xcode.txt"
           xcrun simctl list devices booted -j > "$RUNNER_TEMP/reference/device.json"
       - name: Compare independent runtime with native geometry
