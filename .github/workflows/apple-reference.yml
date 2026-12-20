@@ -1,9 +1,19 @@
 name: Apple reference discovery
 on:
   workflow_dispatch:
+    inputs:
+      runner:
+        description: Standard macOS runner image
+        type: choice
+        options: [macos-latest, macos-15]
+        default: macos-latest
+      probes:
+        description: Probe filenames without .swift, separated by spaces (all for full corpus)
+        default: all
+        type: string
   push:
     branches: [main]
-    paths: ['.github/workflows/apple-reference.yml', 'conformance/**', 'runtime/**']
+    paths: ['.github/workflows/apple-reference.yml', 'conformance/apple/**']
 concurrency:
   group: apple-reference-${{ github.ref }}
   cancel-in-progress: false
@@ -11,8 +21,8 @@ permissions:
   contents: read
 jobs:
   discover:
-    runs-on: macos-latest
-    timeout-minutes: 20
+    runs-on: ${{ inputs.runner || 'macos-latest' }}
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
         with:
@@ -25,54 +35,22 @@ jobs:
           echo "UDID=$UDID" >> "$GITHUB_ENV"
           xcrun simctl boot "$UDID"
           xcrun simctl bootstatus "$UDID" -b
-      - name: Compile and run owned UIKit geometry probe
-        run: |
-          mkdir -p "$RUNNER_TEMP/Probe.app"
-          cat > "$RUNNER_TEMP/probe.swift" <<'SWIFT'
-          import UIKit
-          let parent = UIView(frame: CGRect(x: 0, y: 0, width: 200, height: 200))
-          let child = UIView(frame: CGRect(x: 10, y: 20, width: 50, height: 60))
-          parent.addSubview(child)
-          let p = child.convert(CGPoint(x: 3, y: 4), to: parent)
-          precondition(p == CGPoint(x: 13, y: 24))
-          print("POCKETGRID_GEOMETRY_OK")
-          SWIFT
-          SDK="$(xcrun --sdk iphonesimulator --show-sdk-path)"
-          xcrun --sdk iphonesimulator swiftc -sdk "$SDK" -target "$(uname -m)-apple-ios17.0-simulator" "$RUNNER_TEMP/probe.swift" -o "$RUNNER_TEMP/probe"
-          xcrun simctl spawn "$UDID" "$RUNNER_TEMP/probe" | tee "$RUNNER_TEMP/probe-result.txt"
-          grep -q POCKETGRID_GEOMETRY_OK "$RUNNER_TEMP/probe-result.txt"
-      - name: Capture native geometry observations
-        run: |
-          mkdir -p "$RUNNER_TEMP/reference"
-          SDK="$(xcrun --sdk iphonesimulator --show-sdk-path)"
-          xcrun --sdk iphonesimulator swiftc -sdk "$SDK" -target "$(uname -m)-apple-ios17.0-simulator" conformance/apple/Geometry.swift -o "$RUNNER_TEMP/geometry"
-          xcrun simctl spawn "$UDID" "$RUNNER_TEMP/geometry" > "$RUNNER_TEMP/reference/geometry.json"
-          python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert len(d)==6; assert d[0]["x"]==33 and d[0]["y"]==49; print(d)' "$RUNNER_TEMP/reference/geometry.json"
-          xcrun --sdk iphonesimulator swiftc -sdk "$SDK" -target "$(uname -m)-apple-ios17.0-simulator" conformance/apple/ViewBehavior.swift -o "$RUNNER_TEMP/view-behavior"
-          xcrun simctl spawn "$UDID" "$RUNNER_TEMP/view-behavior" > "$RUNNER_TEMP/reference/view-behavior.json"
-          python3 -c 'import json,sys; d={r["case"]:r["result"] for r in json.load(open(sys.argv[1]))}; assert len(d)==12; assert d["overlap"]=="front" and d["hidden"]=="back" and d["interaction_disabled"]=="back"; print(d)' "$RUNNER_TEMP/reference/view-behavior.json"
-          xcrun --sdk iphonesimulator swiftc -sdk "$SDK" -target "$(uname -m)-apple-ios17.0-simulator" conformance/apple/Layout.swift -o "$RUNNER_TEMP/layout"
-          xcrun simctl spawn "$UDID" "$RUNNER_TEMP/layout" > "$RUNNER_TEMP/reference/layout.json"
-          python3 -c 'import json,sys; d={r["case"]:r for r in json.load(open(sys.argv[1]))}; assert len(d)==5; assert d["constraints_initial"]["width"]==270; assert d["constraints_resize"]["width"]==370; print(d)' "$RUNNER_TEMP/reference/layout.json"
-          xcrun --sdk iphonesimulator swiftc -sdk "$SDK" -target "$(uname -m)-apple-ios17.0-simulator" conformance/apple/Scroll.swift -o "$RUNNER_TEMP/scroll"
-          xcrun simctl spawn "$UDID" "$RUNNER_TEMP/scroll" > "$RUNNER_TEMP/reference/scroll.json"
-          python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert len(d)==6; assert len({r["case"] for r in d})==6; print(d)' "$RUNNER_TEMP/reference/scroll.json"
-          xcrun --sdk iphonesimulator swiftc -sdk "$SDK" -target "$(uname -m)-apple-ios17.0-simulator" conformance/apple/Layer.swift -o "$RUNNER_TEMP/layer"
-          xcrun simctl spawn "$UDID" "$RUNNER_TEMP/layer" > "$RUNNER_TEMP/reference/layer.json"
-          python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert len(d)==6; assert len({r["case"] for r in d})==6; print(d)' "$RUNNER_TEMP/reference/layer.json"
-          xcrun --sdk iphonesimulator swiftc -sdk "$SDK" -target "$(uname -m)-apple-ios17.0-simulator" conformance/apple/Control.swift -o "$RUNNER_TEMP/control"
-          xcrun simctl spawn "$UDID" "$RUNNER_TEMP/control" > "$RUNNER_TEMP/reference/control.json"
-          python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert len(d)==6; assert len({r["case"] for r in d})==6; print(d)' "$RUNNER_TEMP/reference/control.json"
-          xcodebuild -version > "$RUNNER_TEMP/reference/xcode.txt"
-          xcrun simctl list devices booted -j > "$RUNNER_TEMP/reference/device.json"
-      - name: Compare independent runtime with native geometry
-        run: python3 conformance/compare_geometry.py "$RUNNER_TEMP/reference/geometry.json"
-      - name: Compare independent hit testing with native UIKit
+      - name: Capture selected native probes in one simulator session
+        env:
+          PROBES: ${{ inputs.probes || 'all' }}
+        run: python3 conformance/apple/run_batch.py
+      - name: Compare captured observations where implementation exists
         if: success() || failure()
-        run: python3 conformance/compare_hit_testing.py "$RUNNER_TEMP/reference/view-behavior.json"
-      - name: Compare independent layout with native UIKit
-        if: success() || failure()
-        run: python3 conformance/compare_layout.py "$RUNNER_TEMP/reference/layout.json"
+        run: |
+          status=0
+          for pair in geometry:geometry view-behavior:hit_testing layout:layout; do
+            file="${pair%:*}"
+            comparator="${pair#*:}"
+            if [ -f "$RUNNER_TEMP/reference/$file.json" ]; then
+              python3 "conformance/compare_$comparator.py" "$RUNNER_TEMP/reference/$file.json" || status=1
+            fi
+          done
+          exit "$status"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
