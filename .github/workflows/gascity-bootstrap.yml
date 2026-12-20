@@ -47,18 +47,18 @@ jobs:
           gc init "$RUNNER_TEMP/pocketgrid-city" --template gascity --default-provider claude --no-start
           test -f "$RUNNER_TEMP/pocketgrid-city/city.toml"
           python3 - <<'PY'
-          import pathlib, os, tomllib, re
+          import pathlib, os, tomllib
           p = pathlib.Path(os.environ["RUNNER_TEMP"])/"pocketgrid-city/city.toml"
           s = p.read_text()
-          data = tomllib.loads(s)
-          if "provider" in data["workspace"]:
-              s = re.sub(r'(?m)^provider\s*=\s*"claude"\s* >> "$GITHUB_STEP_SUMMARY"
-, 'provider = "pocketgrid-opencode"', s, count=1)
-          else:
-              s = s.replace("[workspace]", '[workspace]\nprovider = "pocketgrid-opencode"', 1)
-          s += '\n[providers.pocketgrid-opencode]\nbase = ""\ncommand = "opencode"\nargs = ["acp"]\nprompt_mode = "none"\nsupports_acp = true\n'
+          lines = s.splitlines()
+          start = lines.index("[workspace]")
+          end = next((i for i in range(start+1,len(lines)) if lines[i].startswith("[")),len(lines))
+          lines[start+1:end] = [line for line in lines[start+1:end] if line.split("=",1)[0].strip() != "provider"]
+          lines.insert(start+1,'provider = "pocketgrid-opencode"')
+          lines.extend(['','[providers.pocketgrid-opencode]','base = ""','command = "opencode"','args = ["acp"]','prompt_mode = "none"','supports_acp = true'])
+          s = "\n".join(lines)+"\n"
           assert tomllib.loads(s)["workspace"]["provider"] == "pocketgrid-opencode"
           p.write_text(s)
           PY
           opencode acp --help
-          echo 'City initialized and custom provider configuration written; no inference attempted.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'City initialized and custom provider configured; no inference attempted.' >> "$GITHUB_STEP_SUMMARY"
