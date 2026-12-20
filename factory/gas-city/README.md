@@ -1,0 +1,3 @@
+# Bootstrap experiment
+
+Run Gas City bootstrap experiment manually with a reviewed upstream commit SHA and exact OpenCode npm version. Uses GC_BEADS=file and gc init --no-start. Upstream references: https://github.com/gastownhall/gascity/blob/main/docs/getting-started/quickstart.md and https://github.com/gastownhall/gascity . The workflow tests installation and initialization only, not agent execution. Build toolchain compatibility and template support must be confirmed by runner output. Model router and budget ledger are offline primitives; no proxy or Gas City adapter is wired yet. Do not enable paid execution until isolation and hard spending controls pass.

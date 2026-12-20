@@ -1,0 +1,51 @@
+name: Gas City bootstrap experiment
+on:
+  workflow_dispatch:
+    inputs:
+      gascity_ref:
+        description: Reviewed upstream full commit SHA
+        required: true
+        type: string
+      opencode_version:
+        description: Reviewed exact npm version
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  bootstrap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GC_BEADS: file
+      GC_REF: ${{ inputs.gascity_ref }}
+      OC_VERSION: ${{ inputs.opencode_version }}
+    steps:
+      - name: Validate pins
+        run: |
+          [[ "$GC_REF" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$OC_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+      - name: Install prerequisites
+        run: sudo apt-get update && sudo apt-get install -y tmux jq lsof libicu-dev
+      - name: Build reviewed Gas City
+        run: |
+          git clone https://github.com/gastownhall/gascity.git "$RUNNER_TEMP/gascity"
+          cd "$RUNNER_TEMP/gascity"
+          git checkout --detach "$GC_REF"
+          make build
+          test -x bin/gc
+          echo "$PWD/bin" >> "$GITHUB_PATH"
+      - name: Install OpenCode
+        run: npm install -g "opencode-ai@$OC_VERSION"
+      - name: CLI smoke
+        run: |
+          gc version
+          opencode --version
+          gc init --help
+          gc start --help
+          gc sling --help
+      - name: Initialize without agents
+        run: |
+          gc init "$RUNNER_TEMP/pocketgrid-city" --template gascity --default-provider opencode --no-start
+          test -f "$RUNNER_TEMP/pocketgrid-city/city.toml"
+          echo 'City initialized; no inference or agent execution attempted.' >> "$GITHUB_STEP_SUMMARY"
