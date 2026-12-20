@@ -451,11 +451,12 @@ jobs:
           for expected in restart stop; do
             printf '%s\n' '{"direction":"from_agent","error_category":"provider"}' >> "$RUNNER_TEMP/fault-acp/work-engineer-1-123.jsonl"
             decision="$(python3 "$policy" "$RUNNER_TEMP/fault-acp" "$RUNNER_TEMP/fault-policy.json")"
+            echo "Recovery expected=$expected actual=$decision"
             test "$(jq -r .action <<< "$decision")" = "$expected"
           done
           test "$(jq -r .reason <<< "$decision")" = retry_exhausted
           bd create "Review halted swarm recovery" --assignee coordinator --description "$decision" --json > "$RUNNER_TEMP/fault-escalation.json"
-          jq -e '.assignee == "coordinator"' "$RUNNER_TEMP/fault-escalation.json"
+          jq -e '(if type == "array" then .[0] else . end) | .assignee == "coordinator"' "$RUNNER_TEMP/fault-escalation.json"
           # Exercise a logical snapshot while the city is still running.
           mkdir -p "$RUNNER_TEMP/native-live"
           bd export --help
