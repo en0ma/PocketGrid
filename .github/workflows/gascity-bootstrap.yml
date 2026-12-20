@@ -281,6 +281,36 @@ jobs:
           PY
           gc stop
           trap - EXIT
+      - name: Native on-demand sling delivery
+        timeout-minutes: 5
+        run: |
+          cd "$RUNNER_TEMP/pocketgrid-city"
+          mkdir -p agents/offline-demand worker-demand
+          cp offline-agent.py worker-demand/
+          cat > agents/offline-demand/agent.toml <<'TOML'
+          scope = "city"
+          provider = "offline-fixture"
+          work_dir = "worker-demand"
+          min_active_sessions = 0
+          max_active_sessions = 1
+          TOML
+          # Keep one existing coordinator fixture; leave capacity for the worker.
+          for n in $(seq 3 10); do rm -rf "agents/offline-$n"; done
+          trap 'gc stop || true' EXIT
+          gc start
+          sleep 10
+          test ! -f worker-demand/offline-session-created
+          printf '%s\n' 'POCKETGRID_NATIVE_DEMAND_TASK' 'Produce the offline delivery marker.' | gc sling offline-demand --stdin
+          for i in $(seq 1 60); do
+            if test -f worker-demand/offline-prompt-received && grep -q POCKETGRID_NATIVE_DEMAND_TASK worker-demand/offline-prompt-received; then break; fi
+            sleep 2
+          done
+          gc status
+          gc beads list --format=json
+          test -f worker-demand/offline-session-created
+          grep -q POCKETGRID_NATIVE_DEMAND_TASK worker-demand/offline-prompt-received
+          gc stop
+          trap - EXIT
       - name: Prepare sanitized offline checkpoint
         run: |
           mkdir "$RUNNER_TEMP/checkpoint"
