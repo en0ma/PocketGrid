@@ -124,7 +124,7 @@ jobs:
           gc stop
           trap - EXIT
       - name: Offline ACP agent session smoke
-        timeout-minutes: 3
+        timeout-minutes: 5
         run: |
           cd "$RUNNER_TEMP/pocketgrid-city"
           cat > offline-agent.py <<'PY'
@@ -140,7 +140,7 @@ jobs:
                   pathlib.Path("offline-session-created").write_text("ok")
                   result = {"sessionId":"offline-fixture"}
               elif method == "session/prompt":
-                  pathlib.Path("offline-prompt-received").write_text("ok")
+                  pathlib.Path("offline-prompt-received").write_text(json.dumps(m["params"]))
                   result = {"stopReason":"end_turn"}
               else:
                   print(json.dumps({"jsonrpc":"2.0","id":m["id"],"error":{"code":-32601,"message":"unsupported"}}),flush=True)
@@ -176,6 +176,12 @@ jobs:
             find .gc -maxdepth 3 -type f -name "*.log" -print || true
             exit 1
           fi
+          gc session submit offline-fixture "POCKETGRID_OFFLINE_TASK_42"
+          for i in $(seq 1 30); do
+            if test -f offline-prompt-received && grep -q POCKETGRID_OFFLINE_TASK_42 offline-prompt-received; then break; fi
+            sleep 2
+          done
+          grep -q POCKETGRID_OFFLINE_TASK_42 offline-prompt-received
           gc stop
           trap - EXIT
       - name: Prepare sanitized offline checkpoint
