@@ -1,0 +1,10 @@
+name: Apple reference discovery
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  discover:
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - run: xcodebuild -version && xcrun simctl list devices available && xcrun simctl list runtimes

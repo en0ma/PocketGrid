@@ -1,0 +1,3 @@
+# PocketGrid architecture
+
+Separate portable source runtime (Swift/ObjC to WASM), experimental ARM64 Mach-O compatibility, and agent device infrastructure. Do not claim binary compatibility from source recompilation. Runtime services expose a narrow host ABI; SDK layers Foundation/UIKit/SwiftUI build on scene graph, layout, text, animation and compositor. Device sessions have isolated storage, explicit capability reporting and revision-aware semantic actions. Genuine-device attestation is never simulated as genuine. Reference tests use owned fixtures on official Apple simulator. Initial runtime milestone: owned ARM64 object relocation and host call returning 42; then executable loader, ObjC, Foundation, UIKit. No unauthorized app acquisition or redistribution.

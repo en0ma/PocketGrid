@@ -1,0 +1,9 @@
+{
+  "duration_minutes": 120,
+  "max_agents": 10,
+  "checkpoint_minutes": 10,
+  "budget_usd": 5,
+  "shutdown_reserve_minutes": 15,
+  "continuous": false,
+  "paid_execution_enabled": false
+}

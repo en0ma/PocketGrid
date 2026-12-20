@@ -1,0 +1,6 @@
+__pycache__/
+.env
+.env.*
+.gc/
+.beads/
+node_modules/
