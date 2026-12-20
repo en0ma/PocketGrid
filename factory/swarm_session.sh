@@ -83,6 +83,7 @@ done
 shutdown() {
   trap - EXIT INT TERM
   timeout 30 gc stop >/dev/null 2>&1 || true
+  python3 "$root/factory/recovery_snapshot.py" "$city" "$evidence/recovery" || true
   if test -n "${publish_token:-}"; then
     SWARM_PUBLISH_TOKEN="$publish_token" timeout 60 bash "$root/factory/publish_checkpoint.sh" "$city" "$root" || echo "Shutdown checkpoint failed"
   fi
@@ -107,6 +108,7 @@ deadline=$((SECONDS + 6000))
 next_checkpoint=$((SECONDS + 600))
 last_heads=""
 while (( SECONDS < deadline )); do
+  python3 "$root/factory/recovery_snapshot.py" "$city" "$evidence/recovery" || true
   python3 "$root/factory/agent_progress.py" "$city" "$evidence" || echo "Agent progress collection failed"
   python3 "$root/factory/swarm_observe.py" "$evidence" || echo "Telemetry collection failed; swarm continues"
   if test -n "$publish_token" && test -f "$evidence/progress.json"; then
@@ -130,6 +132,7 @@ timeout 15 gc status > "$evidence/native/status.txt" 2>&1 || true
 timeout 15 gc session --help > "$evidence/native/session-help.txt" 2>&1 || true
 timeout 15 gc beads list --format=json | python3 "$root/factory/bead_diagnostics.py" > "$evidence/native/beads-summary.json" || true
 gc stop
+python3 "$root/factory/recovery_snapshot.py" "$city" "$evidence/recovery" || true
 SWARM_PUBLISH_TOKEN="$publish_token" bash "$root/factory/publish_checkpoint.sh" "$city" "$root"
 trap - EXIT
 unset OPENROUTER_API_KEY OPENCODE_CONFIG_CONTENT
