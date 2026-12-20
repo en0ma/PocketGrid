@@ -15,11 +15,13 @@ def verify(source):
         tree=ast.parse(source)
     except SyntaxError:
         raise ValueError("candidate is not valid Python") from None
-    allowed=(ast.Module,ast.FunctionDef,ast.arguments,ast.arg,ast.Return,ast.If,ast.Compare,ast.Name,ast.Load,ast.Constant,ast.Lt,ast.Gt,ast.LtE,ast.GtE,ast.IfExp,ast.Call,ast.BoolOp,ast.And,ast.Or,ast.Eq,ast.NotEq,ast.UnaryOp,ast.Not)
+    allowed=(ast.Module,ast.Expr,ast.FunctionDef,ast.arguments,ast.arg,ast.Return,ast.If,ast.Compare,ast.Name,ast.Load,ast.Constant,ast.Lt,ast.Gt,ast.LtE,ast.GtE,ast.IfExp,ast.Call,ast.BoolOp,ast.And,ast.Or,ast.Eq,ast.NotEq,ast.UnaryOp,ast.Not)
     if len(tree.body)!=1 or not isinstance(tree.body[0],ast.FunctionDef) or tree.body[0].name!="clamp":
         raise ValueError("unexpected candidate structure")
     for node in ast.walk(tree):
         if not isinstance(node,allowed): raise ValueError("unsupported candidate syntax: "+type(node).__name__)
+        if isinstance(node,ast.Expr) and not (isinstance(node.value,ast.Constant) and isinstance(node.value.value,str)):
+            raise ValueError("unsupported standalone expression")
         if isinstance(node,ast.Call) and (not isinstance(node.func,ast.Name) or node.func.id not in ("min","max")): raise ValueError("unsupported call")
         if isinstance(node,ast.Name) and node.id not in ("value","lower","upper","min","max","int","float"): raise ValueError("unsupported name")
     fn=tree.body[0]
