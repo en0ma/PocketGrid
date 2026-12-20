@@ -1,5 +1,11 @@
 name: Swarm preflight
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      live_smoke:
+        description: Approve one bounded OpenRouter coding evaluation (estimated maximum $0.05)
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -16,4 +22,18 @@ jobs:
       - run: python3 -m unittest discover -s factory -p 'test_*.py'
       - run: |
           python3 -m json.tool factory/config.json
-          echo 'Paid execution disabled pending H01-H06 validation.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Full swarm execution disabled; single-request smoke available.' >> "$GITHUB_STEP_SUMMARY"
+  live-smoke:
+    needs: preflight
+    if: inputs.live_smoke == true && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run bounded live coding evaluation
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          POCKETGRID_LIVE_APPROVED: "yes"
+        run: python3 factory/live_smoke.py
