@@ -9,7 +9,7 @@ permissions:
 jobs:
   bootstrap:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
       GC_BEADS: file
     steps:
@@ -281,10 +281,46 @@ jobs:
           PY
           gc stop
           trap - EXIT
+      - name: Install pinned Beads and Dolt
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fL --retry 2 -o bd.tar.gz https://github.com/gastownhall/beads/releases/download/v1.3.2/beads_1.3.2_linux_amd64.tar.gz
+          echo 'c6ea3281f6ff82628351b2d0967c9eb85862c8a0ec0ebc24e63e645c8b02462e  bd.tar.gz' | sha256sum -c -
+          curl -fL --retry 2 -o dolt.tar.gz https://github.com/dolthub/dolt/releases/download/v2.6.0/dolt-linux-amd64.tar.gz
+          echo 'a8d4c2e2e94b85fd3592cb80748044f846ccfd03d25a536ed1f754baf7da6401  dolt.tar.gz' | sha256sum -c -
+          mkdir bd-bin dolt-bin
+          tar -xzf bd.tar.gz -C bd-bin
+          tar -xzf dolt.tar.gz -C dolt-bin
+          for tool in bd dolt; do
+            path="$(find "$RUNNER_TEMP/$tool-bin" -type f -name "$tool" -print -quit)"
+            test -n "$path"
+            echo "$(dirname "$path")" >> "$GITHUB_PATH"
+          done
+      - name: Initialize database-backed test city
+        env:
+          GC_BEADS: bd
+        run: |
+          bd version
+          dolt version
+          sed 's/provider = "file"/provider = "bd"/' "$RUNNER_TEMP/pocketgrid.toml" > "$RUNNER_TEMP/pocketgrid-bd.toml"
+          gc init "$RUNNER_TEMP/pocketgrid-bd-city" --file "$RUNNER_TEMP/pocketgrid-bd.toml" --no-start
+          cd "$RUNNER_TEMP/pocketgrid-bd-city"
+          cp "$RUNNER_TEMP/pocketgrid-city/offline-agent.py" .
+          cat >> city.toml <<'TOML'
+
+          [providers.offline-fixture]
+          base = ""
+          command = "python3"
+          args = ["offline-agent.py"]
+          prompt_mode = "none"
+          supports_acp = true
+          TOML
       - name: Native on-demand sling delivery
         timeout-minutes: 5
+        env:
+          GC_BEADS: bd
         run: |
-          cd "$RUNNER_TEMP/pocketgrid-city"
+          cd "$RUNNER_TEMP/pocketgrid-bd-city"
           mkdir -p agents/offline-demand worker-demand
           cp offline-agent.py worker-demand/
           python3 - <<'PY'
@@ -299,7 +335,6 @@ jobs:
           cat > agents/offline-demand/agent.toml <<'TOML'
           scope = "city"
           provider = "offline-fixture"
-          work_query = "gc ready --metadata-field gc.routed_to=offline-demand --unassigned --exclude-type=epic --json"
           work_dir = "worker-demand"
           min_active_sessions = 0
           max_active_sessions = 1
@@ -309,7 +344,7 @@ jobs:
           trap 'gc stop || true' EXIT
           gc start
           sleep 10
-          command -v bd || echo "External bd CLI absent"
+          bd version
           gc ready --help
           test ! -f worker-demand/offline-session-created
           printf '%s\n' 'POCKETGRID_NATIVE_DEMAND_TASK' 'Produce the offline delivery marker.' | gc sling offline-demand --stdin | tee demand-sling.txt
