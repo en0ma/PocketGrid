@@ -1,0 +1,51 @@
+name: Agent isolation smoke
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/agent-isolation.yml']
+permissions:
+  contents: read
+jobs:
+  isolation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Prepare offline fixture
+        run: |
+          docker pull python:3.12-slim
+          mkdir -p "$RUNNER_TEMP/agent-work"
+          chmod 777 "$RUNNER_TEMP/agent-work"
+          printf 'synthetic-host-only-marker\n' > "$RUNNER_TEMP/host-only"
+      - name: Verify restricted agent
+        env:
+          OPENROUTER_API_KEY: synthetic-fixture-not-a-real-key
+        run: |
+          docker run --rm -i --network none --read-only --cap-drop ALL \
+            --security-opt no-new-privileges --user 65534:65534 \
+            --pids-limit 64 --memory 256m --cpus 1 \
+            --tmpfs /tmp:rw,noexec,nosuid,size=16m \
+            --mount "type=bind,source=$RUNNER_TEMP/agent-work,target=/work" \
+            -w /work python:3.12-slim python - <<'PY'
+          import os, pathlib, socket
+          assert "OPENROUTER_API_KEY" not in os.environ
+          assert not pathlib.Path("/var/run/docker.sock").exists()
+          assert not pathlib.Path("/proc/1/root"+"/host-only").exists()
+          assert os.getuid()==65534
+          assert set(os.listdir("/sys/class/net"))=={"lo"}
+          try:
+              pathlib.Path("/root-write-test").write_text("bad")
+          except OSError:
+              pass
+          else:
+              raise AssertionError("root filesystem writable")
+          try:
+              socket.create_connection(("1.1.1.1",443),timeout=1)
+          except OSError:
+              pass
+          else:
+              raise AssertionError("unexpected network access")
+          pathlib.Path("/work/result.txt").write_text("ISOLATION_OK")
+          PY
+          test "$(cat "$RUNNER_TEMP/agent-work/result.txt")" = ISOLATION_OK
+          test "$(cat "$RUNNER_TEMP/host-only")" = synthetic-host-only-marker
