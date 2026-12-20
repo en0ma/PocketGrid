@@ -32,6 +32,9 @@ def metadata(line, direction):
             kind = update.get("sessionUpdate")
             if isinstance(kind, str):
                 row["update"] = kind if kind in UPDATES else "other"
+            tool_kind = update.get("kind")
+            if tool_kind in ("read", "edit", "delete", "move", "search", "execute", "think", "fetch", "switch_mode", "other"):
+                row["tool_kind"] = tool_kind
             status = update.get("status")
             if status in ("pending", "in_progress", "completed", "failed"):
                 row["status"] = status
