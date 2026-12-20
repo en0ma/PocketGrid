@@ -3,7 +3,7 @@ from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 
 ROOT=Path(__file__).resolve().parent
-PROBES={"Geometry":("geometry",6),"ViewBehavior":("view-behavior",12),"Layout":("layout",5),"Scroll":("scroll",6),"Layer":("layer",6),"Control":("control",6)}
+PROBES={"Geometry":("geometry",6),"ViewBehavior":("view-behavior",12),"Layout":("layout",5),"Scroll":("scroll",6),"Layer":("layer",6),"Control":("control",6),"FoundationProbe":("foundation",6)}
 def run():
     temp=Path(os.environ["RUNNER_TEMP"])
     out=temp/"reference"
