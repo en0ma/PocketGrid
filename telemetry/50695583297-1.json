@@ -1,11 +1,14 @@
 {
-  "timestamp": "2026-12-20T23:38:09.263456+00:00",
+  "timestamp": "2026-12-20T23:39:11.980468+00:00",
   "beads": {
     "statuses": {
-      "open": 17,
-      "in_progress": 7
+      "open": 16,
+      "in_progress": 8
     },
     "assigned_by_role": {
+      "engineer-3": {
+        "in_progress": 1
+      },
       "research-1": {
         "in_progress": 1
       },
