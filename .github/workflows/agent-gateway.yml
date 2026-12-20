@@ -1,0 +1,61 @@
+name: Agent gateway smoke
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/agent-gateway.yml']
+permissions:
+  contents: read
+jobs:
+  gateway:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Test offline socket boundary
+        env:
+          OPENROUTER_API_KEY: synthetic-host-only
+        run: |
+          set -euo pipefail
+          docker pull python:3.12-slim
+          mkdir -p "$RUNNER_TEMP/gateway"
+          chmod 755 "$RUNNER_TEMP/gateway"
+          export SOCKET_PATH="$RUNNER_TEMP/gateway/inference.sock"
+          python3 - <<'PY' &
+          import os,socket,json
+          with socket.socket(socket.AF_UNIX,socket.SOCK_STREAM) as server:
+              server.bind(os.environ["SOCKET_PATH"])
+              os.chmod(os.environ["SOCKET_PATH"],0o666)
+              server.listen(1)
+              server.settimeout(45)
+              conn,_=server.accept()
+              with conn:
+                  conn.settimeout(5)
+                  with conn.makefile("rb") as stream:
+                      request=json.loads(stream.readline(4097))
+                  assert request=={"operation":"fixture","input":19}
+                  conn.sendall(b'{"answer":42}\n')
+          PY
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 50); do
+            test -S "$SOCKET_PATH" && break
+            sleep .1
+          done
+          test -S "$SOCKET_PATH"
+          docker run --rm -i --network none --read-only --cap-drop ALL \
+            --security-opt no-new-privileges --user 65534:65534 \
+            --pids-limit 64 --memory 256m --cpus 1 \
+            --mount "type=bind,source=$RUNNER_TEMP/gateway,target=/gateway,readonly" \
+            python:3.12-slim python - <<'PY'
+          import os,socket,json
+          assert "OPENROUTER_API_KEY" not in os.environ
+          assert set(os.listdir("/sys/class/net"))=={"lo"}
+          with socket.socket(socket.AF_UNIX,socket.SOCK_STREAM) as client:
+              client.settimeout(5)
+              client.connect("/gateway/inference.sock")
+              client.sendall(b'{"operation":"fixture","input":19}\n')
+              with client.makefile("rb") as stream:
+                  assert json.loads(stream.readline(4097))=={"answer":42}
+          print("GATEWAY_BOUNDARY_OK")
+          PY
+          wait "$server_pid"
