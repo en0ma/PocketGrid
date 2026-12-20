@@ -1,5 +1,5 @@
 """Manual live inference experiment, not an autonomous agent or hard billing cap."""
-import ast,json,os,urllib.request
+import ast,json,os,re,urllib.request
 from decimal import Decimal
 from budget import Budget
 from inference import Gateway
@@ -8,7 +8,13 @@ from openrouter_transport import OpenRouterTransport
 
 PROMPT="Return only Python source defining clamp(value, lower, upper). Return value bounded inclusively by lower and upper. No imports, markdown, or other functions."
 def verify(source):
-    tree=ast.parse(source)
+    source=source.strip()
+    fenced=re.fullmatch(r"```(?:python|py)?[ \t]*\n(.*?)\n```",source,re.DOTALL)
+    if fenced: source=fenced.group(1)
+    try:
+        tree=ast.parse(source)
+    except SyntaxError:
+        raise ValueError("candidate is not valid Python") from None
     allowed=(ast.Module,ast.FunctionDef,ast.arguments,ast.arg,ast.Return,ast.If,ast.Compare,ast.Name,ast.Load,ast.Constant,ast.Lt,ast.Gt,ast.LtE,ast.GtE,ast.IfExp,ast.Call)
     if len(tree.body)!=1 or not isinstance(tree.body[0],ast.FunctionDef) or tree.body[0].name!="clamp":
         raise ValueError("unexpected candidate structure")
@@ -52,6 +58,7 @@ def main():
     budget=Budget("0.05")
     gateway=Gateway(budget,eligible,OpenRouterTransport(key,enabled=True),lambda m,msg:4096)
     result=gateway.complete("live-smoke-1",model,[{"role":"user","content":PROMPT}],256)
+    print(json.dumps({"inference_received":True,"cost_usd":str(budget.spent),"finish_reason":result["choices"][0].get("finish_reason")}),flush=True)
     source=result["choices"][0]["message"]["content"]
     if not isinstance(source,str) or len(source)>4096: raise ValueError("invalid candidate")
     count=verify(source)
