@@ -1,10 +1,41 @@
 name: Apple reference discovery
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/apple-reference.yml']
 permissions:
   contents: read
 jobs:
   discover:
     runs-on: macos-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
-      - run: xcodebuild -version && xcrun simctl list devices available && xcrun simctl list runtimes
+      - name: Discover and boot iOS reference device
+        run: |
+          xcodebuild -version
+          xcrun simctl list devices available -j > "$RUNNER_TEMP/devices.json"
+          UDID="$(python3 -c 'import json,sys; d=json.load(open(sys.argv[1]))["devices"]; print(next(x["udid"] for k in sorted(d,reverse=True) if ".iOS-" in k for x in d[k] if x["name"].startswith("iPhone") and x["isAvailable"]))' "$RUNNER_TEMP/devices.json")"
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+      - name: Compile and run owned UIKit geometry probe
+        run: |
+          mkdir -p "$RUNNER_TEMP/Probe.app"
+          cat > "$RUNNER_TEMP/probe.swift" <<'SWIFT'
+          import UIKit
+          let parent = UIView(frame: CGRect(x: 0, y: 0, width: 200, height: 200))
+          let child = UIView(frame: CGRect(x: 10, y: 20, width: 50, height: 60))
+          parent.addSubview(child)
+          let p = child.convert(CGPoint(x: 3, y: 4), to: parent)
+          precondition(p == CGPoint(x: 13, y: 24))
+          print("POCKETGRID_GEOMETRY_OK")
+          SWIFT
+          SDK="$(xcrun --sdk iphonesimulator --show-sdk-path)"
+          xcrun --sdk iphonesimulator swiftc -sdk "$SDK" -target "$(uname -m)-apple-ios17.0-simulator" "$RUNNER_TEMP/probe.swift" -o "$RUNNER_TEMP/probe"
+          xcrun simctl spawn "$UDID" "$RUNNER_TEMP/probe" | tee "$RUNNER_TEMP/probe-result.txt"
+          grep -q POCKETGRID_GEOMETRY_OK "$RUNNER_TEMP/probe-result.txt"
+      - name: Shut down reference device
+        if: always()
+        run: |
+          if [ -n "${UDID:-}" ]; then xcrun simctl shutdown "$UDID" || true; fi
