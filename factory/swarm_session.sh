@@ -120,6 +120,26 @@ while (( SECONDS < deadline )); do
     next_checkpoint=$((SECONDS + 600))
   fi
   last_heads="$heads"
+  # Conservative bounded recovery: preserve worktrees and native Beads assignments.
+  decision="$(python3 "$root/factory/recovery_policy.py" "$evidence/acp" "$evidence/recovery-policy.json")"
+  action="$(jq -er .action <<< "$decision")"
+  if test "$action" = stop; then
+    echo "Recovery stopped: permanent error or retry ceiling; preserving assignments for review"
+    break
+  elif test "$action" = restart; then
+    echo "Bounded controller recovery: $decision"
+    timeout 30 gc stop
+    python3 "$root/factory/recovery_snapshot.py" "$city" "$evidence/recovery"
+    SWARM_PUBLISH_TOKEN="$publish_token" bash "$root/factory/publish_checkpoint.sh" "$city" "$root"
+    sleep 30
+    timeout 90 gc start
+    while read -r role; do
+      curl --fail-with-body --silent --show-error --max-time 15 -X POST \
+        -H 'X-GC-Request: pocketgrid-recovery' -H 'Content-Type: application/json' \
+        -d '{"message":"Resume existing assigned work using gc hook --claim --json. Inspect preserved worktree and test before committing. Do not create a replacement task."}' \
+        "http://127.0.0.1:8372/v0/city/pocketgrid-city/session/$role/submit" || echo "Recovery prompt not accepted; native assignment retained"
+    done < <(jq -r '.roles[]' <<< "$decision")
+  fi
   if python3 "$root/factory/swarm_stall.py" "$evidence/timeline.jsonl"; then
     echo "No observed task or inference activity for 15 intervals; draining"
     break
