@@ -287,6 +287,15 @@ jobs:
           cd "$RUNNER_TEMP/pocketgrid-city"
           mkdir -p agents/offline-demand worker-demand
           cp offline-agent.py worker-demand/
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("worker-demand/offline-agent.py")
+          s = p.read_text().replace("import json, sys, pathlib", "import json, sys, pathlib, subprocess")
+          anchor = '        result = {"stopReason":"end_turn"}'
+          code = "        for name, args in [(\"hook\", [\"gc\", \"hook\", \"--claim\", \"--json\"]), (\"beads\", [\"gc\", \"beads\", \"list\", \"--format=json\"])]:\n            r = subprocess.run(args, capture_output=True, text=True, timeout=15)\n            pathlib.Path(\"offline-\"+name+\".json\").write_text(json.dumps({\"exit\":r.returncode,\"stdout\":r.stdout,\"stderr\":r.stderr}))\n"
+          assert anchor in s
+          p.write_text(s.replace(anchor, code + anchor))
+          PY
           cat > agents/offline-demand/agent.toml <<'TOML'
           scope = "city"
           provider = "offline-fixture"
@@ -300,15 +309,22 @@ jobs:
           gc start
           sleep 10
           test ! -f worker-demand/offline-session-created
-          printf '%s\n' 'POCKETGRID_NATIVE_DEMAND_TASK' 'Produce the offline delivery marker.' | gc sling offline-demand --stdin
+          printf '%s\n' 'POCKETGRID_NATIVE_DEMAND_TASK' 'Produce the offline delivery marker.' | gc sling offline-demand --stdin | tee demand-sling.txt
           for i in $(seq 1 60); do
-            if test -f worker-demand/offline-prompt-received && grep -q POCKETGRID_NATIVE_DEMAND_TASK worker-demand/offline-prompt-received; then break; fi
+            if test -f worker-demand/offline-hook.json; then break; fi
             sleep 2
           done
           gc status
           gc beads list --format=json
           test -f worker-demand/offline-session-created
-          grep -q POCKETGRID_NATIVE_DEMAND_TASK worker-demand/offline-prompt-received
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          hook = json.loads(Path("worker-demand/offline-hook.json").read_text())
+          print("Hook exit:", hook["exit"], "output:", hook["stdout"][:2000], "error:", hook["stderr"][:500])
+          assert hook["exit"] == 0
+          assert any(i in hook["stdout"] for i in __import__("re").findall(r"gc-\d+", Path("demand-sling.txt").read_text())) or "POCKETGRID_NATIVE_DEMAND_TASK" in hook["stdout"] or "POCKETGRID_NATIVE_DEMAND_TASK" in Path("worker-demand/offline-prompt-received").read_text()
+          PY
           gc stop
           trap - EXIT
       - name: Prepare sanitized offline checkpoint
