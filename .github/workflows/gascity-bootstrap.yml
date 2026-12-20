@@ -235,6 +235,52 @@ jobs:
           PY
           gc stop
           trap - EXIT
+      - name: Ten concurrent managed agents
+        timeout-minutes: 5
+        run: |
+          cd "$RUNNER_TEMP/pocketgrid-city"
+          rm -f offline-session-created offline-prompt-received worker-second/offline-session-created worker-second/offline-prompt-received
+          for n in $(seq 3 10); do
+            mkdir -p "agents/offline-$n" "worker-$n"
+            cp offline-agent.py "worker-$n/"
+            printf 'scope = "city"\nprovider = "offline-fixture"\nwork_dir = "worker-%s"\nmin_active_sessions = 1\nmax_active_sessions = 1\n' "$n" > "agents/offline-$n/agent.toml"
+          done
+          trap 'gc stop || true' EXIT
+          gc start
+          names=(offline-fixture offline-second)
+          dirs=(. worker-second)
+          for n in $(seq 3 10); do names+=("offline-$n"); dirs+=("worker-$n"); done
+          for attempt in $(seq 1 45); do
+            ready=0
+            for dir in "${dirs[@]}"; do if test -f "$dir/offline-session-created"; then ready=$((ready+1)); fi; done
+            if test "$ready" = 10; then break; fi
+            sleep 2
+          done
+          gc status
+          test "$ready" = 10
+          pids=()
+          for n in "${!names[@]}"; do
+            curl --fail-with-body --silent --show-error --max-time 30 -X POST -H 'X-GC-Request: pocketgrid-smoke' -H 'Content-Type: application/json' -d "{\"message\":\"POCKETGRID_TEN_TASK_$n\"}" "http://127.0.0.1:8372/v0/city/pocketgrid-city/session/${names[$n]}/submit" > "response-$n.json" &
+            pids+=("$!")
+          done
+          for pid in "${pids[@]}"; do wait "$pid"; done
+          for attempt in $(seq 1 45); do
+            ready=0
+            for dir in "${dirs[@]}"; do if test -f "$dir/offline-prompt-received"; then ready=$((ready+1)); fi; done
+            if test "$ready" = 10; then break; fi
+            sleep 2
+          done
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          dirs = [Path("."), Path("worker-second")] + [Path(f"worker-{n}") for n in range(3,11)]
+          for n, directory in enumerate(dirs):
+              payload = (directory / "offline-prompt-received").read_text()
+              assert re.findall(r"POCKETGRID_TEN_TASK_\d+", payload) == [f"POCKETGRID_TEN_TASK_{n}"], (n, payload)
+          print("TEN_AGENT_DELIVERY_VERIFIED")
+          PY
+          gc stop
+          trap - EXIT
       - name: Prepare sanitized offline checkpoint
         run: |
           mkdir "$RUNNER_TEMP/checkpoint"
