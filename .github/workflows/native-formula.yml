@@ -104,7 +104,7 @@ jobs:
           tar -xzf dolt.tar.gz
           echo "$(dirname "$(find "$RUNNER_TEMP/dolt-linux-amd64" -type f -name dolt -print -quit)")" >> "$GITHUB_PATH"
       - name: Exercise native check runtime without inference
-        timeout-minutes: 4
+        timeout-minutes: 6
         run: |
           export GC_BEADS=bd
           dolt config --global --add user.name 'PocketGrid CI'
@@ -135,5 +135,24 @@ jobs:
           done
           cat "$RUNNER_TEMP/runtime-beads.json"
           test "$found" = true
+          second="$(jq -er '[.[] | select(.metadata["gc.step_ref"]=="pg-check-smoke.implement.iteration.2") | .id] | if length==1 then .[0] else error("expected one retry") end' "$RUNNER_TEMP/runtime-beads.json")"
+          control="$(jq -er '.[] | select(.metadata["gc.step_ref"]=="pg-check-smoke.implement") | .id' "$RUNNER_TEMP/runtime-beads.json")"
+          review="$(jq -er '.[] | select(.metadata["gc.step_ref"]=="pg-check-smoke.review") | .id' "$RUNNER_TEMP/runtime-beads.json")"
+          # Repair the deterministic fixture, then report the second attempt complete.
+          printf '#!/bin/sh\nexit 0\n' > scripts/verify.sh
+          bd close "$second"
+          passed=false
+          for i in $(seq 1 30); do
+            gc beads show "$control" --format=json > "$RUNNER_TEMP/control.json"
+            if jq -e '.status=="closed" and (.metadata["gc.attempt_log"] | fromjson | any(.attempt=="2" and .outcome=="pass"))' "$RUNNER_TEMP/control.json"; then
+              passed=true
+              break
+            fi
+            sleep 3
+          done
+          cat "$RUNNER_TEMP/control.json"
+          test "$passed" = true
+          bd ready --json > "$RUNNER_TEMP/ready.json"
+          jq -e --arg id "$review" 'any(.[]; .id==$id)' "$RUNNER_TEMP/ready.json"
           gc stop
           trap - EXIT
