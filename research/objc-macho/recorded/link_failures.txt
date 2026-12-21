@@ -1,0 +1,15 @@
+$ clang -target arm64-apple-ios17.0 entry.c -o /tmp/link_default
+/usr/bin/ld: unrecognised emulation mode: llvm
+Supported emulations: elf_x86_64 elf32_x86_64 elf_i386 elf_iamcu i386pep i386pe
+clang: error: linker command failed with exit code 1 (use -v to see invocation)
+exit=1
+
+$ clang -target arm64-apple-ios17.0 -fuse-ld=lld entry.c -o /tmp/link_lld
+ld64.lld: error: library not found for -lSystem
+ld64.lld: error: undefined symbol: main
+>>> referenced by the entry point
+
+ld64.lld: error: undefined symbol: host_add
+>>> referenced by /tmp/entry-973ef1.o:(symbol entry+0x10)
+clang: error: linker command failed with exit code 1 (use -v to see invocation)
+exit=1

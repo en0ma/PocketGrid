@@ -1,0 +1,20 @@
+file: research/objc-macho/fixtures/entry.o
+bytes: 568
+section seg=__TEXT name=__text addr=0x0 size=28 relocs=1
+  reloc offset=16 symbol=3(_host_add) pcrel=True width=4 external=True kind=2
+  word off=0 0xa9bf7bfd unsupported(unsupported instruction)
+  word off=4 0x910003fd unsupported(unsupported instruction)
+  word off=8 0x52800500 op=movz rd=0 width=32 imm=40
+  word off=12 0x52800041 op=movz rd=1 width=32 imm=2
+  word off=16 0x94000000 unsupported(unsupported instruction)
+  word off=20 0xa8c17bfd unsupported(unsupported instruction)
+  word off=24 0xd65f03c0 op=ret rd=0 width=0 imm=0
+  data fd7bbfa9fd030091000580524100805200000094fd7bc1a8c0035fd6
+section seg=__LD name=__compact_unwind addr=0x20 size=32 relocs=1
+  reloc offset=0 symbol=1() pcrel=False width=8 external=False kind=0
+  data 00000000000000001c0000000000000400000000000000000000000000000000
+symbols: 4
+sym name=ltmp0 kind=14 section=1 value=0x0
+sym name=ltmp1 kind=14 section=2 value=0x20
+sym name=_entry kind=15 section=1 value=0x0
+sym name=_host_add kind=1 section=0 value=0x0

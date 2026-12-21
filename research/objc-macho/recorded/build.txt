@@ -1,0 +1,9 @@
+greeter.m:1:12: warning: class 'Greeter' defined without specifying a base class [-Wobjc-root-class]
+    1 | @interface Greeter
+      |            ^
+greeter.m:1:19: note: add a super class to fix this problem
+    1 | @interface Greeter
+      |                   ^
+1 warning generated.
+fixtures rebuilt
+exit=0

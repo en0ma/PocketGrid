@@ -1,0 +1,15 @@
+file: research/objc-macho/fixtures/bin/ans_fc bytes=32936 magic=0xfeedfacf cputype=0x100000c cpusubtype=0x0 filetype=2 ncmds=14 sizeofcmds=680 flags=0x200085
+  [0] cmd=LC_SEGMENT_64(0x19) cmdsize=72 segname=__PAGEZERO vmaddr=0x0 vmsize=0x100000000 fileoff=0x0 filesize=0x0 nsects=0
+  [1] cmd=LC_SEGMENT_64(0x19) cmdsize=232 segname=__TEXT vmaddr=0x100000000 vmsize=0x8000 fileoff=0x0 filesize=0x8000 nsects=2
+  [2] cmd=LC_SEGMENT_64(0x19) cmdsize=72 segname=__LINKEDIT vmaddr=0x100008000 vmsize=0xa8 fileoff=0x8000 filesize=0xa8 nsects=0
+  [3] cmd=LC_DYLD_CHAINED_FIXUPS(0x80000034) cmdsize=16 dataoff=0x8000 datalen=0x30
+  [4] cmd=LC_DYLD_EXPORTS_TRIE(0x80000033) cmdsize=16 dataoff=0x8030 datalen=0x30
+  [5] cmd=LC_SYMTAB(0x2) cmdsize=24
+  [6] cmd=LC_DYSYMTAB(0xb) cmdsize=80
+  [7] cmd=LC_ENCRYPTION_INFO_64(0x2c) cmdsize=24 cryptoff=0x4000 cryptsize=0x4000 cryptid=0
+  [8] cmd=LC_LOAD_DYLINKER(0xe) cmdsize=32 path=/lib/dyld
+  [9] cmd=LC_UUID(0x1b) cmdsize=24
+  [10] cmd=LC_BUILD_VERSION(0x32) cmdsize=32 platform=2 minos=0x110000 sdk=0x110000 ntools=1
+  [11] cmd=LC_MAIN(0x80000028) cmdsize=24 entryoff=0x4000 stacksize=0x0
+  [12] cmd=LC_FUNCTION_STARTS(0x26) cmdsize=16 dataoff=0x8060 datalen=0x8
+  [13] cmd=LC_DATA_IN_CODE(0x29) cmdsize=16 dataoff=0x8068 datalen=0x0

@@ -1,0 +1,84 @@
+file: research/objc-macho/fixtures/greeter.o
+bytes: 2400
+section seg=__TEXT name=__text addr=0x0 size=80 relocs=3
+  reloc offset=64 symbol=23(_objc_msgSend) pcrel=True width=4 external=True kind=2
+  reloc offset=56 symbol=2(_OBJC_SELECTOR_REFERENCES_) pcrel=False width=4 external=True kind=4
+  reloc offset=52 symbol=2(_OBJC_SELECTOR_REFERENCES_) pcrel=True width=4 external=True kind=3
+  word off=0 0xd10083ff unsupported(unsupported instruction)
+  word off=4 0xf9000fe0 unsupported(unsupported instruction)
+  word off=8 0xf9000be1 unsupported(unsupported instruction)
+  word off=12 0xb9000fe2 unsupported(unsupported instruction)
+  word off=16 0xb9400fe8 unsupported(unsupported instruction)
+  word off=20 0x11000500 unsupported(unsupported instruction)
+  word off=24 0x910083ff unsupported(unsupported instruction)
+  word off=28 0xd65f03c0 op=ret rd=0 width=0 imm=0
+  word off=32 0xd10083ff unsupported(unsupported instruction)
+  word off=36 0xa9017bfd unsupported(unsupported instruction)
+  word off=40 0x910043fd unsupported(unsupported instruction)
+  word off=44 0xf90007ff unsupported(unsupported instruction)
+  word off=48 0xf94007e0 unsupported(unsupported instruction)
+  word off=52 0x90000008 unsupported(unsupported instruction)
+  word off=56 0xf9400101 unsupported(unsupported instruction)
+  word off=60 0x52800082 op=movz rd=2 width=32 imm=4
+  word off=64 0x94000000 unsupported(unsupported instruction)
+  word off=68 0xa9417bfd unsupported(unsupported instruction)
+  word off=72 0x910083ff unsupported(unsupported instruction)
+  word off=76 0xd65f03c0 op=ret rd=0 width=0 imm=0
+section seg=__DATA name=__objc_data addr=0x50 size=80 relocs=7
+  reloc offset=72 symbol=5(__OBJC_METACLASS_RO_$_Greeter) pcrel=False width=8 external=True kind=0
+  reloc offset=56 symbol=22(__objc_empty_cache) pcrel=False width=8 external=True kind=0
+  reloc offset=48 symbol=19(_OBJC_CLASS_$_Greeter) pcrel=False width=8 external=True kind=0
+  reloc offset=40 symbol=20(_OBJC_METACLASS_$_Greeter) pcrel=False width=8 external=True kind=0
+  reloc offset=32 symbol=4(__OBJC_CLASS_RO_$_Greeter) pcrel=False width=8 external=True kind=0
+  reloc offset=16 symbol=22(__objc_empty_cache) pcrel=False width=8 external=True kind=0
+  reloc offset=0 symbol=20(_OBJC_METACLASS_$_Greeter) pcrel=False width=8 external=True kind=0
+section seg=__TEXT name=__objc_classname addr=0xa0 size=8 relocs=0
+  data 4772656574657200
+section seg=__DATA name=__objc_const addr=0xa8 size=176 relocs=6
+  reloc offset=136 symbol=13(__OBJC_$_INSTANCE_METHODS_Greeter) pcrel=False width=8 external=True kind=0
+  reloc offset=128 symbol=7(l_OBJC_CLASS_NAME_) pcrel=False width=8 external=True kind=0
+  reloc offset=96 symbol=1(-[Greeter greet:]) pcrel=False width=8 external=True kind=0
+  reloc offset=88 symbol=12(l_OBJC_METH_VAR_TYPE_) pcrel=False width=8 external=True kind=0
+  reloc offset=80 symbol=10(l_OBJC_METH_VAR_NAME_) pcrel=False width=8 external=True kind=0
+  reloc offset=24 symbol=7(l_OBJC_CLASS_NAME_) pcrel=False width=8 external=True kind=0
+section seg=__TEXT name=__objc_methname addr=0x158 size=7 relocs=0
+  data 67726565743a00
+section seg=__TEXT name=__objc_methtype addr=0x15f size=11 relocs=0
+  data 69323040303a3869313600
+section seg=__DATA name=__objc_selrefs addr=0x170 size=8 relocs=1
+  reloc offset=0 symbol=10(l_OBJC_METH_VAR_NAME_) pcrel=False width=8 external=True kind=0
+  data 0000000000000000
+section seg=__DATA name=__objc_classlist addr=0x178 size=8 relocs=1
+  reloc offset=0 symbol=19(_OBJC_CLASS_$_Greeter) pcrel=False width=8 external=True kind=0
+  data 0000000000000000
+section seg=__DATA name=__objc_imageinfo addr=0x180 size=8 relocs=0
+  data 0000000040000000
+section seg=__LD name=__compact_unwind addr=0x188 size=64 relocs=2
+  reloc offset=32 symbol=1() pcrel=False width=8 external=False kind=0
+  reloc offset=0 symbol=1() pcrel=False width=8 external=False kind=0
+  data 00000000000000002000000000200002000000000000000000000000000000002000000000000000300000000000000400000000000000000000000000000000
+symbols: 24
+sym name=ltmp0 kind=14 section=1 value=0x0
+sym name=-[Greeter greet:] kind=14 section=1 value=0x0
+sym name=_OBJC_SELECTOR_REFERENCES_ kind=14 section=7 value=0x170
+sym name=ltmp1 kind=14 section=2 value=0x50
+sym name=__OBJC_CLASS_RO_$_Greeter kind=14 section=4 value=0x110
+sym name=__OBJC_METACLASS_RO_$_Greeter kind=14 section=4 value=0xa8
+sym name=ltmp2 kind=14 section=3 value=0xa0
+sym name=l_OBJC_CLASS_NAME_ kind=14 section=3 value=0xa0
+sym name=ltmp3 kind=14 section=4 value=0xa8
+sym name=ltmp4 kind=14 section=5 value=0x158
+sym name=l_OBJC_METH_VAR_NAME_ kind=14 section=5 value=0x158
+sym name=ltmp5 kind=14 section=6 value=0x15f
+sym name=l_OBJC_METH_VAR_TYPE_ kind=14 section=6 value=0x15f
+sym name=__OBJC_$_INSTANCE_METHODS_Greeter kind=14 section=4 value=0xf0
+sym name=ltmp6 kind=14 section=7 value=0x170
+sym name=ltmp7 kind=14 section=8 value=0x178
+sym name=l_OBJC_LABEL_CLASS_$ kind=14 section=8 value=0x178
+sym name=ltmp8 kind=14 section=9 value=0x180
+sym name=ltmp9 kind=14 section=10 value=0x188
+sym name=_OBJC_CLASS_$_Greeter kind=15 section=2 value=0x50
+sym name=_OBJC_METACLASS_$_Greeter kind=15 section=2 value=0x78
+sym name=_use kind=15 section=1 value=0x20
+sym name=__objc_empty_cache kind=1 section=0 value=0x0
+sym name=_objc_msgSend kind=1 section=0 value=0x0

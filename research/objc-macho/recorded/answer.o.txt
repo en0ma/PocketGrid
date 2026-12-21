@@ -1,0 +1,13 @@
+file: research/objc-macho/fixtures/answer.o
+bytes: 512
+section seg=__TEXT name=__text addr=0x0 size=8 relocs=0
+  word off=0 0x52800540 op=movz rd=0 width=32 imm=42
+  word off=4 0xd65f03c0 op=ret rd=0 width=0 imm=0
+  data 40058052c0035fd6
+section seg=__LD name=__compact_unwind addr=0x8 size=32 relocs=1
+  reloc offset=0 symbol=1() pcrel=False width=8 external=False kind=0
+  data 0000000000000000080000000000000200000000000000000000000000000000
+symbols: 3
+sym name=ltmp0 kind=14 section=1 value=0x0
+sym name=ltmp1 kind=14 section=2 value=0x8
+sym name=_answer kind=15 section=1 value=0x0
