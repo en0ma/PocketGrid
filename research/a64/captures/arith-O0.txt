@@ -1,0 +1,245 @@
+
+/tmp/a64res-arith-O0.o:	file format mach-o arm64
+
+Disassembly of section __TEXT,__text:
+
+0000000000000000 <ltmp0>:
+       0: d10043ff     	sub	sp, sp, #0x10
+       4: b9000fe0     	str	w0, [sp, #0xc]
+       8: b9000be1     	str	w1, [sp, #0x8]
+       c: b9400fe8     	ldr	w8, [sp, #0xc]
+      10: b9400be9     	ldr	w9, [sp, #0x8]
+      14: 0b090100     	add	w0, w8, w9
+      18: 910043ff     	add	sp, sp, #0x10
+      1c: d65f03c0     	ret
+
+0000000000000020 <_add_reg64>:
+      20: d10043ff     	sub	sp, sp, #0x10
+      24: f90007e0     	str	x0, [sp, #0x8]
+      28: f90003e1     	str	x1, [sp]
+      2c: f94007e8     	ldr	x8, [sp, #0x8]
+      30: f94003e9     	ldr	x9, [sp]
+      34: 8b090100     	add	x0, x8, x9
+      38: 910043ff     	add	sp, sp, #0x10
+      3c: d65f03c0     	ret
+
+0000000000000040 <_add_imm>:
+      40: d10043ff     	sub	sp, sp, #0x10
+      44: b9000fe0     	str	w0, [sp, #0xc]
+      48: b9400fe8     	ldr	w8, [sp, #0xc]
+      4c: 11001d00     	add	w0, w8, #0x7
+      50: 910043ff     	add	sp, sp, #0x10
+      54: d65f03c0     	ret
+
+0000000000000058 <_add_imm64>:
+      58: d10043ff     	sub	sp, sp, #0x10
+      5c: f90007e0     	str	x0, [sp, #0x8]
+      60: f94007e8     	ldr	x8, [sp, #0x8]
+      64: 91001d00     	add	x0, x8, #0x7
+      68: 910043ff     	add	sp, sp, #0x10
+      6c: d65f03c0     	ret
+
+0000000000000070 <_add_imm_shift>:
+      70: d10043ff     	sub	sp, sp, #0x10
+      74: f90007e0     	str	x0, [sp, #0x8]
+      78: f94007e8     	ldr	x8, [sp, #0x8]
+      7c: 91401508     	add	x8, x8, #0x5, lsl #12   ; =0x5000
+      80: aa0803e0     	mov	x0, x8
+      84: 910043ff     	add	sp, sp, #0x10
+      88: d65f03c0     	ret
+
+000000000000008c <_add_imm_shift64>:
+      8c: d10043ff     	sub	sp, sp, #0x10
+      90: f90007e0     	str	x0, [sp, #0x8]
+      94: f94007e8     	ldr	x8, [sp, #0x8]
+      98: 91448d00     	add	x0, x8, #0x123, lsl #12 ; =0x123000
+      9c: 910043ff     	add	sp, sp, #0x10
+      a0: d65f03c0     	ret
+
+00000000000000a4 <_add_shifted>:
+      a4: d10043ff     	sub	sp, sp, #0x10
+      a8: b9000fe0     	str	w0, [sp, #0xc]
+      ac: b9000be1     	str	w1, [sp, #0x8]
+      b0: b9400fe8     	ldr	w8, [sp, #0xc]
+      b4: b9400be9     	ldr	w9, [sp, #0x8]
+      b8: 0b090d00     	add	w0, w8, w9, lsl #3
+      bc: 910043ff     	add	sp, sp, #0x10
+      c0: d65f03c0     	ret
+
+00000000000000c4 <_add_shifted_lsr>:
+      c4: d10043ff     	sub	sp, sp, #0x10
+      c8: b9000fe0     	str	w0, [sp, #0xc]
+      cc: b9000be1     	str	w1, [sp, #0x8]
+      d0: b9400fe8     	ldr	w8, [sp, #0xc]
+      d4: b9400be9     	ldr	w9, [sp, #0x8]
+      d8: 0b490900     	add	w0, w8, w9, lsr #2
+      dc: 910043ff     	add	sp, sp, #0x10
+      e0: d65f03c0     	ret
+
+00000000000000e4 <_add_shifted_asr>:
+      e4: d10043ff     	sub	sp, sp, #0x10
+      e8: b9000fe0     	str	w0, [sp, #0xc]
+      ec: b9000be1     	str	w1, [sp, #0x8]
+      f0: b9400fe8     	ldr	w8, [sp, #0xc]
+      f4: b9400be9     	ldr	w9, [sp, #0x8]
+      f8: 0b890900     	add	w0, w8, w9, asr #2
+      fc: 910043ff     	add	sp, sp, #0x10
+     100: d65f03c0     	ret
+
+0000000000000104 <_sub_reg>:
+     104: d10043ff     	sub	sp, sp, #0x10
+     108: b9000fe0     	str	w0, [sp, #0xc]
+     10c: b9000be1     	str	w1, [sp, #0x8]
+     110: b9400fe8     	ldr	w8, [sp, #0xc]
+     114: b9400be9     	ldr	w9, [sp, #0x8]
+     118: 6b090100     	subs	w0, w8, w9
+     11c: 910043ff     	add	sp, sp, #0x10
+     120: d65f03c0     	ret
+
+0000000000000124 <_sub_reg64>:
+     124: d10043ff     	sub	sp, sp, #0x10
+     128: f90007e0     	str	x0, [sp, #0x8]
+     12c: f90003e1     	str	x1, [sp]
+     130: f94007e8     	ldr	x8, [sp, #0x8]
+     134: f94003e9     	ldr	x9, [sp]
+     138: eb090100     	subs	x0, x8, x9
+     13c: 910043ff     	add	sp, sp, #0x10
+     140: d65f03c0     	ret
+
+0000000000000144 <_sub_imm>:
+     144: d10043ff     	sub	sp, sp, #0x10
+     148: b9000fe0     	str	w0, [sp, #0xc]
+     14c: b9400fe8     	ldr	w8, [sp, #0xc]
+     150: 71001d00     	subs	w0, w8, #0x7
+     154: 910043ff     	add	sp, sp, #0x10
+     158: d65f03c0     	ret
+
+000000000000015c <_sub_imm64>:
+     15c: d10043ff     	sub	sp, sp, #0x10
+     160: f90007e0     	str	x0, [sp, #0x8]
+     164: f94007e8     	ldr	x8, [sp, #0x8]
+     168: f1001d00     	subs	x0, x8, #0x7
+     16c: 910043ff     	add	sp, sp, #0x10
+     170: d65f03c0     	ret
+
+0000000000000174 <_sub_shifted>:
+     174: d10043ff     	sub	sp, sp, #0x10
+     178: b9000fe0     	str	w0, [sp, #0xc]
+     17c: b9000be1     	str	w1, [sp, #0x8]
+     180: b9400fe8     	ldr	w8, [sp, #0xc]
+     184: b9400be9     	ldr	w9, [sp, #0x8]
+     188: 6b090500     	subs	w0, w8, w9, lsl #1
+     18c: 910043ff     	add	sp, sp, #0x10
+     190: d65f03c0     	ret
+
+0000000000000194 <_adds_flags>:
+     194: d10043ff     	sub	sp, sp, #0x10
+     198: b9000fe0     	str	w0, [sp, #0xc]
+     19c: b9000be1     	str	w1, [sp, #0x8]
+     1a0: f90003e2     	str	x2, [sp]
+     1a4: b9400fe8     	ldr	w8, [sp, #0xc]
+     1a8: b9400bea     	ldr	w10, [sp, #0x8]
+     1ac: f94003e9     	ldr	x9, [sp]
+     1b0: 2b0a0108     	adds	w8, w8, w10
+     1b4: 1a9f77e0     	cset	w0, vs
+     1b8: b9000128     	str	w8, [x9]
+     1bc: 910043ff     	add	sp, sp, #0x10
+     1c0: d65f03c0     	ret
+
+00000000000001c4 <_addu_flags>:
+     1c4: d10043ff     	sub	sp, sp, #0x10
+     1c8: b9000fe0     	str	w0, [sp, #0xc]
+     1cc: b9000be1     	str	w1, [sp, #0x8]
+     1d0: f90003e2     	str	x2, [sp]
+     1d4: b9400fe8     	ldr	w8, [sp, #0xc]
+     1d8: b9400bea     	ldr	w10, [sp, #0x8]
+     1dc: f94003e9     	ldr	x9, [sp]
+     1e0: 2b0a0108     	adds	w8, w8, w10
+     1e4: 1a9f37e0     	cset	w0, hs
+     1e8: b9000128     	str	w8, [x9]
+     1ec: 910043ff     	add	sp, sp, #0x10
+     1f0: d65f03c0     	ret
+
+00000000000001f4 <_subs_flags>:
+     1f4: d10043ff     	sub	sp, sp, #0x10
+     1f8: b9000fe0     	str	w0, [sp, #0xc]
+     1fc: b9000be1     	str	w1, [sp, #0x8]
+     200: f90003e2     	str	x2, [sp]
+     204: b9400fe8     	ldr	w8, [sp, #0xc]
+     208: b9400bea     	ldr	w10, [sp, #0x8]
+     20c: f94003e9     	ldr	x9, [sp]
+     210: 6b0a0108     	subs	w8, w8, w10
+     214: 1a9f77e0     	cset	w0, vs
+     218: b9000128     	str	w8, [x9]
+     21c: 910043ff     	add	sp, sp, #0x10
+     220: d65f03c0     	ret
+
+0000000000000224 <_subu_flags>:
+     224: d10043ff     	sub	sp, sp, #0x10
+     228: b9000fe0     	str	w0, [sp, #0xc]
+     22c: b9000be1     	str	w1, [sp, #0x8]
+     230: f90003e2     	str	x2, [sp]
+     234: b9400fe8     	ldr	w8, [sp, #0xc]
+     238: b9400bea     	ldr	w10, [sp, #0x8]
+     23c: f94003e9     	ldr	x9, [sp]
+     240: 6b0a0108     	subs	w8, w8, w10
+     244: 1a9f27e0     	cset	w0, lo
+     248: b9000128     	str	w8, [x9]
+     24c: 910043ff     	add	sp, sp, #0x10
+     250: d65f03c0     	ret
+
+0000000000000254 <_cmp_eq>:
+     254: d10043ff     	sub	sp, sp, #0x10
+     258: b9000fe0     	str	w0, [sp, #0xc]
+     25c: b9000be1     	str	w1, [sp, #0x8]
+     260: b9400fe8     	ldr	w8, [sp, #0xc]
+     264: b9400be9     	ldr	w9, [sp, #0x8]
+     268: 6b090108     	subs	w8, w8, w9
+     26c: 1a9f17e0     	cset	w0, eq
+     270: 910043ff     	add	sp, sp, #0x10
+     274: d65f03c0     	ret
+
+0000000000000278 <_cmp_imm>:
+     278: d10043ff     	sub	sp, sp, #0x10
+     27c: b9000fe0     	str	w0, [sp, #0xc]
+     280: b9400fe8     	ldr	w8, [sp, #0xc]
+     284: 71019108     	subs	w8, w8, #0x64
+     288: 1a9f17e0     	cset	w0, eq
+     28c: 910043ff     	add	sp, sp, #0x10
+     290: d65f03c0     	ret
+
+0000000000000294 <_cmn_imm>:
+     294: d10043ff     	sub	sp, sp, #0x10
+     298: b9000fe0     	str	w0, [sp, #0xc]
+     29c: b9400fe8     	ldr	w8, [sp, #0xc]
+     2a0: 31019108     	adds	w8, w8, #0x64
+     2a4: 1a9f17e0     	cset	w0, eq
+     2a8: 910043ff     	add	sp, sp, #0x10
+     2ac: d65f03c0     	ret
+
+
+/tmp/a64res-arith-O0.o:	file format mach-o arm64
+
+RELOCATION RECORDS FOR [__compact_unwind]:
+OFFSET           TYPE                     VALUE
+0000000000000280 ARM64_RELOC_UNSIGNED     __text
+0000000000000260 ARM64_RELOC_UNSIGNED     __text
+0000000000000240 ARM64_RELOC_UNSIGNED     __text
+0000000000000220 ARM64_RELOC_UNSIGNED     __text
+0000000000000200 ARM64_RELOC_UNSIGNED     __text
+00000000000001e0 ARM64_RELOC_UNSIGNED     __text
+00000000000001c0 ARM64_RELOC_UNSIGNED     __text
+00000000000001a0 ARM64_RELOC_UNSIGNED     __text
+0000000000000180 ARM64_RELOC_UNSIGNED     __text
+0000000000000160 ARM64_RELOC_UNSIGNED     __text
+0000000000000140 ARM64_RELOC_UNSIGNED     __text
+0000000000000120 ARM64_RELOC_UNSIGNED     __text
+0000000000000100 ARM64_RELOC_UNSIGNED     __text
+00000000000000e0 ARM64_RELOC_UNSIGNED     __text
+00000000000000c0 ARM64_RELOC_UNSIGNED     __text
+00000000000000a0 ARM64_RELOC_UNSIGNED     __text
+0000000000000080 ARM64_RELOC_UNSIGNED     __text
+0000000000000060 ARM64_RELOC_UNSIGNED     __text
+0000000000000040 ARM64_RELOC_UNSIGNED     __text
+0000000000000020 ARM64_RELOC_UNSIGNED     __text
+0000000000000000 ARM64_RELOC_UNSIGNED     __text

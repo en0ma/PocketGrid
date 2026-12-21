@@ -1,0 +1,4 @@
+URL: https://developer.arm.com/documentation/ddi0487/latest
+Fetched: 2026-12-21 by research-1 (OpenCode webfetch tool, format text)
+Raw result (page title line only; landing page is JS-rendered, body empty via markdown):
+Arm Architecture Reference Manual for A-profile architecture

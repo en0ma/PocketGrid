@@ -1,0 +1,54 @@
+
+/tmp/a64res-call-O1.o:	file format mach-o arm64
+
+Disassembly of section __TEXT,__text:
+
+0000000000000000 <ltmp0>:
+       0: 14000000     	b	0x0 <ltmp0>
+
+0000000000000004 <_call_indirect>:
+       4: aa0003e3     	mov	x3, x0
+       8: aa0103e0     	mov	x0, x1
+       c: aa0203e1     	mov	x1, x2
+      10: d61f0060     	br	x3
+
+0000000000000014 <_call_tail>:
+      14: 11000400     	add	w0, w0, #0x1
+      18: 14000000     	b	0x18 <_call_tail+0x4>
+
+000000000000001c <_ret_void>:
+      1c: 52800920     	mov	w0, #0x49               ; =73
+      20: d65f03c0     	ret
+
+0000000000000024 <_call_two>:
+      24: a9be4ff4     	stp	x20, x19, [sp, #-0x20]!
+      28: a9017bfd     	stp	x29, x30, [sp, #0x10]
+      2c: 910043fd     	add	x29, sp, #0x10
+      30: aa0103f3     	mov	x19, x1
+      34: aa0003e8     	mov	x8, x0
+      38: aa0103e0     	mov	x0, x1
+      3c: d63f0100     	blr	x8
+      40: aa0003f4     	mov	x20, x0
+      44: aa1303e0     	mov	x0, x19
+      48: 94000000     	bl	0x48 <_call_two+0x24>
+      4c: 0b140000     	add	w0, w0, w20
+      50: a9417bfd     	ldp	x29, x30, [sp, #0x10]
+      54: a8c24ff4     	ldp	x20, x19, [sp], #0x20
+      58: d65f03c0     	ret
+
+
+/tmp/a64res-call-O1.o:	file format mach-o arm64
+
+RELOCATION RECORDS FOR [__text]:
+OFFSET           TYPE                     VALUE
+0000000000000048 ARM64_RELOC_BRANCH26     _direct
+0000000000000018 ARM64_RELOC_BRANCH26     _direct
+0000000000000000 ARM64_RELOC_BRANCH26     _direct
+
+RELOCATION RECORDS FOR [__compact_unwind]:
+OFFSET           TYPE                     VALUE
+0000000000000080 ARM64_RELOC_UNSIGNED     __text
+0000000000000060 ARM64_RELOC_UNSIGNED     __text
+0000000000000040 ARM64_RELOC_UNSIGNED     __text
+0000000000000020 ARM64_RELOC_UNSIGNED     __text
+0000000000000000 ARM64_RELOC_UNSIGNED     __text

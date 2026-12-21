@@ -1,0 +1,126 @@
+
+/tmp/a64res-arith-O1.o:	file format mach-o arm64
+
+Disassembly of section __TEXT,__text:
+
+0000000000000000 <ltmp0>:
+       0: 0b000020     	add	w0, w1, w0
+       4: d65f03c0     	ret
+
+0000000000000008 <_add_reg64>:
+       8: 8b000020     	add	x0, x1, x0
+       c: d65f03c0     	ret
+
+0000000000000010 <_add_imm>:
+      10: 11001c00     	add	w0, w0, #0x7
+      14: d65f03c0     	ret
+
+0000000000000018 <_add_imm64>:
+      18: 91001c00     	add	x0, x0, #0x7
+      1c: d65f03c0     	ret
+
+0000000000000020 <_add_imm_shift>:
+      20: 11401400     	add	w0, w0, #0x5, lsl #12   ; =0x5000
+      24: d65f03c0     	ret
+
+0000000000000028 <_add_imm_shift64>:
+      28: 91448c00     	add	x0, x0, #0x123, lsl #12 ; =0x123000
+      2c: d65f03c0     	ret
+
+0000000000000030 <_add_shifted>:
+      30: 0b010c00     	add	w0, w0, w1, lsl #3
+      34: d65f03c0     	ret
+
+0000000000000038 <_add_shifted_lsr>:
+      38: 0b410800     	add	w0, w0, w1, lsr #2
+      3c: d65f03c0     	ret
+
+0000000000000040 <_add_shifted_asr>:
+      40: 0b810800     	add	w0, w0, w1, asr #2
+      44: d65f03c0     	ret
+
+0000000000000048 <_sub_reg>:
+      48: 4b010000     	sub	w0, w0, w1
+      4c: d65f03c0     	ret
+
+0000000000000050 <_sub_reg64>:
+      50: cb010000     	sub	x0, x0, x1
+      54: d65f03c0     	ret
+
+0000000000000058 <_sub_imm>:
+      58: 51001c00     	sub	w0, w0, #0x7
+      5c: d65f03c0     	ret
+
+0000000000000060 <_sub_imm64>:
+      60: d1001c00     	sub	x0, x0, #0x7
+      64: d65f03c0     	ret
+
+0000000000000068 <_sub_shifted>:
+      68: 4b010400     	sub	w0, w0, w1, lsl #1
+      6c: d65f03c0     	ret
+
+0000000000000070 <_adds_flags>:
+      70: 2b010008     	adds	w8, w0, w1
+      74: 1a9f77e0     	cset	w0, vs
+      78: b9000048     	str	w8, [x2]
+      7c: d65f03c0     	ret
+
+0000000000000080 <_addu_flags>:
+      80: 2b010008     	adds	w8, w0, w1
+      84: 1a9f37e0     	cset	w0, hs
+      88: b9000048     	str	w8, [x2]
+      8c: d65f03c0     	ret
+
+0000000000000090 <_subs_flags>:
+      90: 6b010008     	subs	w8, w0, w1
+      94: 1a9f77e0     	cset	w0, vs
+      98: b9000048     	str	w8, [x2]
+      9c: d65f03c0     	ret
+
+00000000000000a0 <_subu_flags>:
+      a0: 6b010008     	subs	w8, w0, w1
+      a4: 1a9f27e0     	cset	w0, lo
+      a8: b9000048     	str	w8, [x2]
+      ac: d65f03c0     	ret
+
+00000000000000b0 <_cmp_eq>:
+      b0: 6b01001f     	cmp	w0, w1
+      b4: 1a9f17e0     	cset	w0, eq
+      b8: d65f03c0     	ret
+
+00000000000000bc <_cmp_imm>:
+      bc: 7101901f     	cmp	w0, #0x64
+      c0: 1a9f17e0     	cset	w0, eq
+      c4: d65f03c0     	ret
+
+00000000000000c8 <_cmn_imm>:
+      c8: 3101901f     	cmn	w0, #0x64
+      cc: 1a9f17e0     	cset	w0, eq
+      d0: d65f03c0     	ret
+
+
+/tmp/a64res-arith-O1.o:	file format mach-o arm64
+
+RELOCATION RECORDS FOR [__compact_unwind]:
+OFFSET           TYPE                     VALUE
+0000000000000280 ARM64_RELOC_UNSIGNED     __text
+0000000000000260 ARM64_RELOC_UNSIGNED     __text
+0000000000000240 ARM64_RELOC_UNSIGNED     __text
+0000000000000220 ARM64_RELOC_UNSIGNED     __text
+0000000000000200 ARM64_RELOC_UNSIGNED     __text
+00000000000001e0 ARM64_RELOC_UNSIGNED     __text
+00000000000001c0 ARM64_RELOC_UNSIGNED     __text
+00000000000001a0 ARM64_RELOC_UNSIGNED     __text
+0000000000000180 ARM64_RELOC_UNSIGNED     __text
+0000000000000160 ARM64_RELOC_UNSIGNED     __text
+0000000000000140 ARM64_RELOC_UNSIGNED     __text
+0000000000000120 ARM64_RELOC_UNSIGNED     __text
+0000000000000100 ARM64_RELOC_UNSIGNED     __text
+00000000000000e0 ARM64_RELOC_UNSIGNED     __text
+00000000000000c0 ARM64_RELOC_UNSIGNED     __text
+00000000000000a0 ARM64_RELOC_UNSIGNED     __text
+0000000000000080 ARM64_RELOC_UNSIGNED     __text
+0000000000000060 ARM64_RELOC_UNSIGNED     __text
+0000000000000040 ARM64_RELOC_UNSIGNED     __text
+0000000000000020 ARM64_RELOC_UNSIGNED     __text
+0000000000000000 ARM64_RELOC_UNSIGNED     __text

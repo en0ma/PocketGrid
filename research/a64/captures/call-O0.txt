@@ -1,0 +1,83 @@
+
+/tmp/a64res-call-O0.o:	file format mach-o arm64
+
+Disassembly of section __TEXT,__text:
+
+0000000000000000 <ltmp0>:
+       0: d10083ff     	sub	sp, sp, #0x20
+       4: a9017bfd     	stp	x29, x30, [sp, #0x10]
+       8: 910043fd     	add	x29, sp, #0x10
+       c: b81fc3a0     	stur	w0, [x29, #-0x4]
+      10: b85fc3a0     	ldur	w0, [x29, #-0x4]
+      14: 94000000     	bl	0x14 <ltmp0+0x14>
+      18: a9417bfd     	ldp	x29, x30, [sp, #0x10]
+      1c: 910083ff     	add	sp, sp, #0x20
+      20: d65f03c0     	ret
+
+0000000000000024 <_call_indirect>:
+      24: d10083ff     	sub	sp, sp, #0x20
+      28: a9017bfd     	stp	x29, x30, [sp, #0x10]
+      2c: 910043fd     	add	x29, sp, #0x10
+      30: f90007e0     	str	x0, [sp, #0x8]
+      34: b90007e1     	str	w1, [sp, #0x4]
+      38: b90003e2     	str	w2, [sp]
+      3c: f94007e8     	ldr	x8, [sp, #0x8]
+      40: b94007e0     	ldr	w0, [sp, #0x4]
+      44: b94003e1     	ldr	w1, [sp]
+      48: d63f0100     	blr	x8
+      4c: a9417bfd     	ldp	x29, x30, [sp, #0x10]
+      50: 910083ff     	add	sp, sp, #0x20
+      54: d65f03c0     	ret
+
+0000000000000058 <_call_tail>:
+      58: d10083ff     	sub	sp, sp, #0x20
+      5c: a9017bfd     	stp	x29, x30, [sp, #0x10]
+      60: 910043fd     	add	x29, sp, #0x10
+      64: b81fc3a0     	stur	w0, [x29, #-0x4]
+      68: b85fc3a8     	ldur	w8, [x29, #-0x4]
+      6c: 11000500     	add	w0, w8, #0x1
+      70: 94000000     	bl	0x70 <_call_tail+0x18>
+      74: a9417bfd     	ldp	x29, x30, [sp, #0x10]
+      78: 910083ff     	add	sp, sp, #0x20
+      7c: d65f03c0     	ret
+
+0000000000000080 <_ret_void>:
+      80: 52800920     	mov	w0, #0x49               ; =73
+      84: d65f03c0     	ret
+
+0000000000000088 <_call_two>:
+      88: d10083ff     	sub	sp, sp, #0x20
+      8c: a9017bfd     	stp	x29, x30, [sp, #0x10]
+      90: 910043fd     	add	x29, sp, #0x10
+      94: f90007e0     	str	x0, [sp, #0x8]
+      98: b90007e1     	str	w1, [sp, #0x4]
+      9c: f94007e8     	ldr	x8, [sp, #0x8]
+      a0: b94007e0     	ldr	w0, [sp, #0x4]
+      a4: b94007e1     	ldr	w1, [sp, #0x4]
+      a8: d63f0100     	blr	x8
+      ac: b90003e0     	str	w0, [sp]
+      b0: b94007e0     	ldr	w0, [sp, #0x4]
+      b4: 94000000     	bl	0xb4 <_call_two+0x2c>
+      b8: aa0003e8     	mov	x8, x0
+      bc: b94003e0     	ldr	w0, [sp]
+      c0: 0b080000     	add	w0, w0, w8
+      c4: a9417bfd     	ldp	x29, x30, [sp, #0x10]
+      c8: 910083ff     	add	sp, sp, #0x20
+      cc: d65f03c0     	ret
+
+
+/tmp/a64res-call-O0.o:	file format mach-o arm64
+
+RELOCATION RECORDS FOR [__text]:
+OFFSET           TYPE                     VALUE
+00000000000000b4 ARM64_RELOC_BRANCH26     _direct
+0000000000000070 ARM64_RELOC_BRANCH26     _direct
+0000000000000014 ARM64_RELOC_BRANCH26     _direct
+
+RELOCATION RECORDS FOR [__compact_unwind]:
+OFFSET           TYPE                     VALUE
+0000000000000080 ARM64_RELOC_UNSIGNED     __text
+0000000000000060 ARM64_RELOC_UNSIGNED     __text
+0000000000000040 ARM64_RELOC_UNSIGNED     __text
+0000000000000020 ARM64_RELOC_UNSIGNED     __text
+0000000000000000 ARM64_RELOC_UNSIGNED     __text

@@ -1,0 +1,11 @@
+URL: https://developer.arm.com/documentation/ddi0602/latest/Base-Instructions/AND--shifted-register-
+Fetched: 2026-12-21 by research-1 (curl with browser User-Agent)
+HTTP 403 Access Denied (Akamai CDN); response body recorded below verbatim.
+Observation: developer.arm.com Base-Instructions pages deny automated fetch from this environment;
+citation URLs are vendor-reported page paths, titles unverified per page.
+
+<HTML><HEAD>
+<TITLE>Access Denied</TITLE>
+</HEAD><BODY>
+<H1>Access Denied</H1>
+You don't have permission to access "http&#58;&#47;&#47;developer&#46;arm&#46;com&#47;documentation&#47;ddi0602&#47;latest&#47;Base&#45;Instructions&#47;AND&#45;&#45;shifted&#45;register&#45;" on this server.<P>
