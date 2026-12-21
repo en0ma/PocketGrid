@@ -1,0 +1,20 @@
+formula = "pg-implement"
+description = "Bounded implementation with independent review"
+[requires]
+formula_compiler = ">=2.0.0"
+[vars.feature]
+required = true
+[[steps]]
+id = "research"
+title = "Research {{feature}}"
+description = "Record public evidence and acceptance criteria."
+[[steps]]
+id = "implement"
+title = "Implement {{feature}}"
+needs = ["research"]
+description = "Implement and commit focused tests and source. Record exact candidate SHA."
+[[steps]]
+id = "review"
+title = "Review {{feature}}"
+needs = ["implement"]
+description = "Independently inspect candidate SHA and reproduce tests. Do not accept your own implementation."
