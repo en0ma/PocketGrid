@@ -1,0 +1,26 @@
+$ /usr/lib/llvm-18/bin/llvm-objdump --macho --disassemble --reloc research/multi-function/fixtures/multi.o
+research/multi-function/fixtures/multi.o:
+(__TEXT,__text) section
+_helper:
+       0:	00 1c 00 91	add	x0, x0, #0x7
+       4:	c0 03 5f d6	ret
+_entry:
+       8:	fd 7b bf a9	stp	x29, x30, [sp, #-0x10]!
+       c:	fd 03 00 91	mov	x29, sp
+      10:	00 00 00 94	bl	_helper
+      14:	00 f8 7f d3	lsl	x0, x0, #1
+      18:	fd 7b c1 a8	ldp	x29, x30, [sp], #0x10
+      1c:	c0 03 5f d6	ret
+Relocation information (__TEXT,__text) 1 entries
+address  pcrel length extern type    scattered symbolnum/value
+00000010 True  long   True   BR26    False     _helper
+Relocation information (__LD,__compact_unwind) 2 entries
+address  pcrel length extern type    scattered symbolnum/value
+00000020 False ?( 3)  False  UNSIGND False     1 (__TEXT,__text)
+00000000 False ?( 3)  False  UNSIGND False     1 (__TEXT,__text)
+
+$ /usr/lib/llvm-18/bin/llvm-nm research/multi-function/fixtures/multi.o
+0000000000000008 T _entry
+0000000000000000 T _helper
+0000000000000000 t ltmp0
+0000000000000020 s ltmp1

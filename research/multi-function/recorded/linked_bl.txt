@@ -1,0 +1,25 @@
+$ cd /tmp/opencode/r2-multi && cp <worktree>/research/multi-function/fixtures/multi.c .
+$ clang -target arm64-apple-ios17.0 -O1 -c multi.c -o multi_link.o
+exit=0
+$ /usr/lib/llvm-18/bin/ld64.lld -arch arm64 -platform_version ios 17.0 0 -e _entry -o linked multi_link.o
+exit=0
+$ /usr/lib/llvm-18/bin/llvm-objdump --macho --disassemble linked
+linked:
+(__TEXT,__text) section
+_helper:
+100004000:	00 1c 00 91	add	x0, x0, #0x7
+100004004:	c0 03 5f d6	ret
+_entry:
+100004008:	fd 7b bf a9	stp	x29, x30, [sp, #-0x10]!
+10000400c:	fd 03 00 91	mov	x29, sp
+100004010:	fc ff ff 97	bl	_helper
+100004014:	00 f8 7f d3	lsl	x0, x0, #1
+100004018:	fd 7b c1 a8	ldp	x29, x30, [sp], #0x10
+10000401c:	c0 03 5f d6	ret
+$ /usr/lib/llvm-18/bin/llvm-nm linked
+0000000100000000 T __mh_execute_header
+0000000100004008 T _entry
+0000000100004000 T _helper
+$ python3 blword.py (section __text fileoff + bl section offset 0x10)
+__text vmaddr=0x100004000 fileoff=16384 bl section offset 0x10 -> word 0x97fffffc bytes fcffff97
+bl insn guest addr 0x100004010 ; _helper guest addr 0x100004000 ; imm26=(0x100004000-0x100004010)/4=-4

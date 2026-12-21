@@ -1,0 +1,4 @@
+$ python3 - <<PY (current committed runtime, read-only)
+research/multi-function/fixtures/multi.o (canonical -O1 noinline) -> ValueError unapproved host symbol
+/tmp/opencode/r2-multi/multi_O0.o (-O0 variant) -> ValueError unapproved host symbol
+/tmp/opencode/r2-multi/epic_O1.o (epic probe multi.c -O1, inlined) -> ValueError unsupported instruction

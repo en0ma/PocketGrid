@@ -1,0 +1,7 @@
+$ bash research/multi-function/probes/build_fixtures.sh; echo exit=$?
+fixtures rebuilt
+exit=0
+
+$ sha256sum research/multi-function/fixtures/multi.c research/multi-function/fixtures/multi.o
+fabbb294fd01618375ad67b63ff70df0597212c67173b982d6c974589efa3a6e  research/multi-function/fixtures/multi.c
+95c10153b671ce195a0ac15c844a497603fba1bf290dd11c0dd0d7337adca61e  research/multi-function/fixtures/multi.o

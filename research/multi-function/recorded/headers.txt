@@ -1,0 +1,78 @@
+$ /usr/lib/llvm-18/bin/llvm-objdump --macho --private-headers research/multi-function/fixtures/multi.o
+research/multi-function/fixtures/multi.o:
+Mach header
+      magic cputype cpusubtype  caps    filetype ncmds sizeofcmds      flags
+MH_MAGIC_64   ARM64        ALL  0x00      OBJECT     4        360 SUBSECTIONS_VIA_SYMBOLS
+Load command 0
+      cmd LC_SEGMENT_64
+  cmdsize 232
+  segname 
+   vmaddr 0x0000000000000000
+   vmsize 0x0000000000000060
+  fileoff 392
+ filesize 96
+  maxprot rwx
+ initprot rwx
+   nsects 2
+    flags (none)
+Section
+  sectname __text
+   segname __TEXT
+      addr 0x0000000000000000
+      size 0x0000000000000020
+    offset 392
+     align 2^2 (4)
+    reloff 488
+    nreloc 1
+      type S_REGULAR
+attributes PURE_INSTRUCTIONS SOME_INSTRUCTIONS
+ reserved1 0
+ reserved2 0
+Section
+  sectname __compact_unwind
+   segname __LD
+      addr 0x0000000000000020
+      size 0x0000000000000040
+    offset 424
+     align 2^3 (8)
+    reloff 496
+    nreloc 2
+      type S_REGULAR
+attributes DEBUG
+ reserved1 0
+ reserved2 0
+Load command 1
+       cmd LC_BUILD_VERSION
+   cmdsize 24
+  platform ios
+       sdk n/a
+     minos 17.0
+    ntools 0
+Load command 2
+     cmd LC_SYMTAB
+ cmdsize 24
+  symoff 512
+   nsyms 4
+  stroff 576
+ strsize 32
+Load command 3
+            cmd LC_DYSYMTAB
+        cmdsize 80
+      ilocalsym 0
+      nlocalsym 2
+     iextdefsym 2
+     nextdefsym 2
+      iundefsym 4
+      nundefsym 0
+         tocoff 0
+           ntoc 0
+      modtaboff 0
+        nmodtab 0
+   extrefsymoff 0
+    nextrefsyms 0
+ indirectsymoff 0
+  nindirectsyms 0
+      extreloff 0
+        nextrel 0
+      locreloff 0
+        nlocrel 0

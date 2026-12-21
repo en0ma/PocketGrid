@@ -1,0 +1,26 @@
+file: research/multi-function/fixtures/multi.o
+bytes: 608
+magic=0xfeedfacf cputype=0x100000c cpusubtype=0x0 filetype=1 ncmds=4 sizeofcmds=360 flags=0x2000
+cmd LC_SEGMENT_64 cmdsize=232 fields=fileoff=392,filesize=96,nsects=2,segname=,vmaddr=0,vmsize=96
+cmd LC_BUILD_VERSION cmdsize=24 fields=ntools=0,platform=2
+cmd LC_SYMTAB cmdsize=24 fields=nsyms=4,stroff=576,strsize=32,symoff=512
+cmd LC_DYSYMTAB cmdsize=80
+section seg=__TEXT name=__text addr=0x0 size=32 relocs=1
+  reloc offset=16 symbol=3(_helper) pcrel=True width=4 external=True kind=2(ARM64_RELOC_BRANCH26)
+  word off=0 0x91001c00 unsupported(unsupported instruction)
+  word off=4 0xd65f03c0 op=ret rd=0 width=0 imm=0
+  word off=8 0xa9bf7bfd unsupported(unsupported instruction)
+  word off=12 0x910003fd unsupported(unsupported instruction)
+  word off=16 0x94000000 unsupported(unsupported instruction)
+  word off=20 0xd37ff800 unsupported(unsupported instruction)
+  word off=24 0xa8c17bfd unsupported(unsupported instruction)
+  word off=28 0xd65f03c0 op=ret rd=0 width=0 imm=0
+  text 001c0091c0035fd6fd7bbfa9fd0300910000009400f87fd3fd7bc1a8c0035fd6
+section seg=__LD name=__compact_unwind addr=0x20 size=64 relocs=2
+  reloc offset=32 symbol=1() pcrel=False width=8 external=False kind=0(ARM64_RELOC_UNSIGNED)
+  reloc offset=0 symbol=1() pcrel=False width=8 external=False kind=0(ARM64_RELOC_UNSIGNED)
+symbols: 4
+sym name=ltmp0 kind=0xe section=1 value=0x0
+sym name=ltmp1 kind=0xe section=2 value=0x20
+sym name=_entry kind=0xf section=1 value=0x8
+sym name=_helper kind=0xf section=1 value=0x0
