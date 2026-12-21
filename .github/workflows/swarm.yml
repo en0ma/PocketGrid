@@ -7,6 +7,10 @@ on:
         required: false
         type: string
         default: ''
+      release_reconciled:
+        description: Release workers from a reviewed sealed reconciliation checkpoint
+        type: boolean
+        default: false
       native_pilot:
         description: Run two-agent diagnostic pilot instead of full product swarm
         type: boolean
@@ -90,6 +94,7 @@ jobs:
         env:
           SWARM_PUBLISH_TOKEN: ${{ github.token }}
           RESUME_RUN_ID: ${{ inputs.resume_run_id }}
+          RELEASE_RECONCILED: ${{ inputs.release_reconciled }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: bash factory/swarm_session.sh
       - uses: actions/upload-artifact@v4
