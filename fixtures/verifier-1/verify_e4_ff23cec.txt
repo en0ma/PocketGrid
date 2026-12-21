@@ -1,0 +1,34 @@
+=== E4 candidate ff23cec verification (verifier-1) ===
+worktree /tmp/opencode/vf-e4-ff23cec detached at ff23cec (base 6d82a09)
+
+--- diff base..candidate ---
+ conformance/compare_foundation.py   |  44 +++++++++
+ factory/test_foundation_behavior.py |  87 ++++++++++++++++
+ runtime/foundation.py               | 192 ++++++++++++++++++++++++++++++++++++
+ 3 files changed, 323 insertions(+)
+
+--- capture digest candidate ---
+863fc3b1384dc48bf43e9af7b7330299c341698fce2477953d33dc13186c8dd9  conformance/reference/captures/50641221348/foundation.json
+bead digest 863fc3b1384dc48bf43e9af7b7330299c341698fce2477953d33dc13186c8dd9
+
+--- adopted files vs prior-art 7613bed per-file sha256 ---
+57e5d6b28d1cf0d71bb57a03db8d2fdbe1d5c977aced7d0acf67fabf20418f42  runtime/foundation.py
+ec4cdded10d74ff046bdaaa11d7a7075d07ce62af8f2ba751eb9789b76b2a1a7  conformance/compare_foundation.py
+7a71167bd26d41e68538bdd32c8f5ac0552ee38d4ab09fa21b528b1b9ae317bc  factory/test_foundation_behavior.py
+
+--- python3 -m unittest factory.test_foundation_behavior -v ---
+Ran 15 tests in 0.002s
+OK
+
+--- python3 conformance/compare_foundation.py capture ---
+Foundation matches: 6
+
+--- full suite discover -s factory -p test_*.py ---
+Ran 137 tests in 1.201s
+OK
+
+=== prior-art 7613bed independent reproduction (verifier-1, /tmp/opencode/prior-art-7613bed detached 7613bedb5dde0e2498e9eec38896ec725dfdf0e6) ===
+capture sha256 863fc3b1384dc48bf43e9af7b7330299c341698fce2477953d33dc13186c8dd9 (equal bead digest, unmodified)
+python3 -m unittest factory.test_foundation_behavior -v -> Ran 15 tests OK
+python3 conformance/compare_foundation.py .../foundation.json -> Foundation matches: 6
+python3 -m unittest discover -s factory -p 'test_*.py' -> Ran 77 tests OK
