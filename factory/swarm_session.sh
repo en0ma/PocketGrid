@@ -103,6 +103,7 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 # Do not intentionally pass the publishing token to Gas City agents.
 publish_token="${SWARM_PUBLISH_TOKEN:-}"
+export POCKETGRID_SESSION_BASE="${base:-$(git -C "$root" rev-parse HEAD)}"
 unset SWARM_PUBLISH_TOKEN
 gc start
 gc status
@@ -148,6 +149,9 @@ while (( SECONDS < deadline )); do
   heads="$(for role in "${roles[@]:0:max}"; do git -C "$city/work-$role" rev-parse HEAD; done)"
   if (( SECONDS >= next_checkpoint )) || { test -n "$last_heads" && test "$heads" != "$last_heads"; }; then
     bash "$root/factory/artifact_checkpoint.sh" "$city" "$root" "$evidence" || echo "Checkpoint publication failed"
+    if test -n "$publish_token"; then
+      SWARM_PUBLISH_TOKEN="$publish_token" timeout 90 bash "$root/factory/publish_candidates.sh" "$city" "$root" || echo "Candidate publication incomplete; local checkpoint retained"
+    fi
     next_checkpoint=$((SECONDS + 600))
   fi
   last_heads="$heads"
@@ -190,5 +194,8 @@ timeout 15 gc beads list --format=json | python3 "$root/factory/bead_diagnostics
 gc stop
 python3 "$root/factory/recovery_snapshot.py" "$city" "$evidence/recovery" || true
 SWARM_PUBLISH_TOKEN="$publish_token" bash "$root/factory/artifact_checkpoint.sh" "$city" "$root" "$evidence"
+if test -n "$publish_token"; then
+  SWARM_PUBLISH_TOKEN="$publish_token" timeout 90 bash "$root/factory/publish_candidates.sh" "$city" "$root" || echo "Final candidate publication incomplete"
+fi
 trap - EXIT
 unset OPENROUTER_API_KEY OPENCODE_CONFIG_CONTENT
