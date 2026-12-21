@@ -48,18 +48,26 @@ Raw result digests: `recorded/digests.txt` (sha256 of every recorded output and 
 ## Probe commands (reproducible)
 
 ```bash
-bash research/objc-macho/probes/build_fixtures.sh          # -> recorded/build.txt
+bash research/objc-macho/probes/build_fixtures.sh; echo exit=$?   # -> recorded/build.txt byte-exact
 python3 research/objc-macho/probes/dump_records.py research/objc-macho/fixtures/answer.o
 python3 research/objc-macho/probes/dump_records.py research/objc-macho/fixtures/entry.o
 python3 research/objc-macho/probes/dump_records.py research/objc-macho/fixtures/greeter.o
 python3 research/objc-macho/probes/dump_exec_commands.py research/objc-macho/fixtures/bin/ans_ns
 python3 research/objc-macho/probes/dump_exec_commands.py research/objc-macho/fixtures/bin/ans_fc
-# failed default/iOS-SDK linking (recorded/link_failures.txt; run inside research/objc-macho/fixtures):
-clang -target arm64-apple-ios17.0 entry.c -o /tmp/link_default          # /usr/bin/ld: unrecognised emulation mode
-clang -target arm64-apple-ios17.0 -fuse-ld=lld entry.c -o /tmp/link_lld # ld64.lld: library not found for -lSystem
-# note: clang names its temporary object with a random suffix, so the
-# `>>> referenced by /tmp/entry-<random>.o:` line's hash differs per run;
-# all other lines reproduce byte-exact (verified twice: 9bbdda, bd2859).
+# failed default/iOS-SDK linking; recorded/link_failures.txt is the byte-exact
+# capture of this block (run inside research/objc-macho/fixtures); clang names
+# its temporary object with a random suffix, so the
+# `>>> referenced by /tmp/entry-<random>.o:` line's hash differs per run; all
+# other lines reproduce byte-exact (re-verified 2026-12-21 re-dispatch):
+{
+  echo '$ clang -target arm64-apple-ios17.0 entry.c -o /tmp/link_default'
+  clang -target arm64-apple-ios17.0 entry.c -o /tmp/link_default 2>&1
+  echo "exit=$?"
+  echo
+  echo '$ clang -target arm64-apple-ios17.0 -fuse-ld=lld entry.c -o /tmp/link_lld'
+  clang -target arm64-apple-ios17.0 -fuse-ld=lld entry.c -o /tmp/link_lld 2>&1
+  echo "exit=$?"
+}
 
 # read-only runtime validations on owned objects (recorded/object_execution_*.txt,
 # recorded/runtime_reject_exec.txt):
