@@ -1,0 +1,3 @@
+Guest result: 42
+Direct guest result: 73
+BASELINES-42-73-OK-POSTFOLD-FRESH

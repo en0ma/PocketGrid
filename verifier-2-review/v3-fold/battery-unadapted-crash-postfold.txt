@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/home/runner/work/_temp/pocketgrid-city/work-verifier-2/verifier-2-review/v2-malformed-input/probe_v2_malformed.py", line 171, in <module>
+    branch_link(regsb2, -5)
+  File "/home/runner/work/_temp/pocketgrid-city/work-verifier-2/runtime/arm64_calls.py", line 180, in branch_link
+    raise ValueError("invalid return address")
+ValueError: invalid return address
