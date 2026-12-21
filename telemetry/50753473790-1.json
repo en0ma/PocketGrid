@@ -1,21 +1,21 @@
 {
-  "timestamp": "2026-12-21T07:44:12.048167+00:00",
+  "timestamp": "2026-12-21T07:45:14.551703+00:00",
   "beads": {
     "statuses": {
-      "open": 3,
-      "in_progress": 1
+      "in_progress": 1,
+      "open": 2
     },
     "assigned_by_role": {
       "coordinator": {
         "in_progress": 1
       }
     },
-    "total": 4
+    "total": 3
   },
   "key_usage": {
-    "usage": 4.010422735,
+    "usage": 4.021010515,
     "limit": 5,
-    "limit_remaining": 0.9895772650000003
+    "limit_remaining": 0.9789894849999996
   },
   "run_id": "50753473790",
   "attempt": "1"
