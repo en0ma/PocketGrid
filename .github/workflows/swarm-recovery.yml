@@ -1,0 +1,62 @@
+name: PocketGrid offline recovery
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: pocketgrid-swarm
+  cancel-in-progress: false
+jobs:
+  recover:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: swarm-evidence
+          run-id: '50753473790'
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/old-recovery
+      - uses: actions/download-artifact@v4
+        with:
+          name: swarm-evidence
+          run-id: '50804973666'
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/recent-recovery
+      - name: Test trusted infrastructure
+        run: |
+          bash -n factory/artifact_checkpoint.sh factory/publish_candidates.sh factory/swarm_session.sh
+          python3 -m unittest discover -s factory -p 'test_*.py'
+      - name: Reconstruct exact worktrees
+        run: |
+          python3 factory/reconstruct_recovery.py "$GITHUB_WORKSPACE" "$RUNNER_TEMP/old-recovery" "$RUNNER_TEMP/recent-recovery" "$RUNNER_TEMP/swarm-evidence" "$RUNNER_TEMP/recovered-worktrees"
+      - name: Validate restore in separate clone
+        run: |
+          git clone --no-local --no-hardlinks "$GITHUB_WORKSPACE" "$RUNNER_TEMP/restore-check"
+          checkpoint="$(python3 factory/select_checkpoint.py "$RUNNER_TEMP/swarm-evidence/checkpoints")"
+          for file in "$checkpoint"/*.head; do
+            role="$(basename "$file" .head)"
+            head="$(cat "$file")"
+            if test -f "$checkpoint/$role.bundle"; then
+              git -C "$RUNNER_TEMP/restore-check" bundle verify "$checkpoint/$role.bundle"
+              git -C "$RUNNER_TEMP/restore-check" fetch "$checkpoint/$role.bundle" HEAD
+            fi
+            git -C "$RUNNER_TEMP/restore-check" worktree add --detach "$RUNNER_TEMP/verify-$role" "$head"
+            patch="$checkpoint/recovery/work-$role.patch"
+            if test -s "$patch"; then
+              test "$(cat "$checkpoint/recovery/work-$role.base")" = "$head"
+              git -C "$RUNNER_TEMP/verify-$role" apply --check "$patch"
+              git -C "$RUNNER_TEMP/verify-$role" apply "$patch"
+            fi
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: swarm-evidence
+          path: ${{ runner.temp }}/swarm-evidence/
+          if-no-files-found: error
+          retention-days: 7
