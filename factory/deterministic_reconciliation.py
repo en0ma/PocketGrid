@@ -40,6 +40,7 @@ def reconcile(rows):
         if row.get("issue_type") in {"session","convoy","message"} or row["id"] in operational_ids:
             row["status"]="blocked"
             row.pop("assignee",None)
+            meta.pop("gc.routed_to",None)
             for key in LEASES:
                 row.pop(key,None)
             for key in CLAIMS:
