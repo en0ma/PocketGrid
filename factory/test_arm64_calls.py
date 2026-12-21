@@ -347,6 +347,93 @@ class SupportedKindsContractTests(unittest.TestCase):
         self.assertEqual(resolved, {4: 12})
 
 
+class SiteWindowFailClosedTests(unittest.TestCase):
+    """E5 F1/F2: relocation site window validated fail-closed before resolving."""
+
+    def setUp(self):
+        self.text = text_section(b"\x00" * 64, address=0x1000)
+        self.sections = (self.text, Section(b"__data", b"__DATA", 0x2000, b"\x00" * 8, ()))
+        self.symbols = (Symbol(b"_callee", 15, 1, 0x1008),)
+
+    def reloc(self, offset, symbol=0, external=True):
+        return Relocation(offset, symbol, True, 4, external, 2)
+
+    def test_negative_aligned_offset_rejected(self):
+        for off in (-4, -8, -4096):
+            with self.assertRaises(ValueError):
+                resolve_relocation(self.reloc(off), self.text, self.sections, self.symbols)
+
+    def test_negative_offset_section_relative_rejected(self):
+        with self.assertRaises(ValueError):
+            resolve_relocation(self.reloc(-4, symbol=1, external=False), self.text, self.sections, self.symbols)
+
+    def test_offset_at_section_end_rejected(self):
+        with self.assertRaises(ValueError):
+            resolve_relocation(self.reloc(64), self.text, self.sections, self.symbols)
+
+    def test_offset_past_section_end_rejected(self):
+        for off in (68, 4096, 1 << 20):
+            with self.assertRaises(ValueError):
+                resolve_relocation(self.reloc(off), self.text, self.sections, self.symbols)
+
+    def test_last_instruction_site_still_accepted(self):
+        target = resolve_relocation(self.reloc(60), self.text, self.sections, self.symbols)
+        self.assertEqual(target, 0x1008)
+
+
+class BranchLinkRangeFailClosedTests(unittest.TestCase):
+    """E5 F3: branch_link range-checks the return address like return_address."""
+
+    def test_out_of_range_return_address_rejected(self):
+        regs = [0] * 32
+        for bad in (-1, -5, -(1 << 63), 1 << 64, (1 << 64) + 7, 1 << 70):
+            with self.assertRaises(ValueError):
+                branch_link(regs, bad)
+        self.assertEqual(regs[30], 0)
+
+    def test_boundary_values_accepted(self):
+        regs = [0] * 32
+        branch_link(regs, 0)
+        self.assertEqual(regs[30], 0)
+        branch_link(regs, (1 << 64) - 1)
+        self.assertEqual(regs[30], (1 << 64) - 1)
+        branch_link(regs, 0x1004)
+        self.assertEqual(regs[30], 0x1004)
+
+
+class RegisterGuardFailClosedTests(unittest.TestCase):
+    """E5 F4: short registers raise ValueError before consuming or saving."""
+
+    def test_save_link_short_registers_fail_closed_without_saving(self):
+        save = LinkSave(4)
+        save.save(5)
+        for short in ([0] * 30, [], (0,) * 30, [0] * 3):
+            with self.assertRaises(ValueError):
+                save_link(save, short)
+        self.assertEqual(len(save), 1)
+
+    def test_restore_link_short_registers_fail_closed_before_consuming(self):
+        save = LinkSave(4)
+        save.save(99)
+        for short in ([0] * 30, [], (0,) * 30):
+            with self.assertRaises(ValueError):
+                restore_link(save, short)
+        regs = [0] * 31
+        restore_link(save, regs)
+        self.assertEqual(regs[30], 99)
+        self.assertEqual(len(save), 0)
+
+    def test_full_register_sequences_still_round_trip(self):
+        save = LinkSave(4)
+        regs = [0] * 31
+        regs[30] = 0x900
+        save_link(save, regs)
+        branch_link(regs, return_address(0x1000))
+        self.assertEqual(regs[30], 0x1004)
+        restore_link(save, regs)
+        self.assertEqual(regs[30], 0x900)
+
+
 def build_internal_call_object():
     header = struct.pack("<8I", 0xFEEDFACF, 0x100000C, 0, 1, 2, 176, 0, 0)
     segment = struct.pack("<II16sQQQQiiII", 25, 152, b"", 0, 20, 208, 20, 7, 7, 1, 0)
