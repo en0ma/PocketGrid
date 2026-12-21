@@ -38,6 +38,32 @@ def execute_object(image, *, max_steps=64, entry=b"_entry"):
             if ins.rd != 31:
                 registers[ins.rd] = ins.immediate
             pc += 4
+        elif ins.op in ("add", "sub", "and", "orr", "eor"):
+            if ins.operand == "immediate" and (ins.rn == 31 or ins.rd == 31):
+                raise ValueError("stack pointer arithmetic not yet supported")
+            mask = (1 << ins.width) - 1
+            a = (0 if ins.rn == 31 else registers[ins.rn]) & mask
+            if ins.operand == "immediate":
+                b = ins.immediate
+            elif ins.operand == "register":
+                b = (0 if ins.rm == 31 else registers[ins.rm]) & mask
+                n = ins.shift
+                if ins.shift_kind == 0:
+                    b = (b << n) & mask
+                elif ins.shift_kind == 1:
+                    b >>= n
+                elif ins.shift_kind == 2:
+                    b = ((b - (1 << ins.width) if b >> (ins.width - 1) else b) >> n) & mask
+                else:
+                    b = ((b >> n) | (b << (ins.width - n))) & mask
+            else:
+                raise ValueError("unsupported operand")
+            result = {"add": lambda: a+b, "sub": lambda: a-b,
+                      "and": lambda: a&b, "orr": lambda: a|b,
+                      "eor": lambda: a^b}[ins.op]() & mask
+            if ins.rd != 31:
+                registers[ins.rd] = result
+            pc += 4
         elif ins.op == "ret":
             return registers[0]
         elif ins.op == "b":
