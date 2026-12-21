@@ -1,0 +1,12 @@
+OK arith-add-imm 24
+OK logical-orr-reg 255
+OK logical-and-reg 15
+OK logical-eor-reg 240
+OK arith-sub-reg 93
+OK arith-add-lsl1 114
+OK arith-add-lsr2 101
+OK internal-bl-leaf 8
+OK internal-bl-nested 8
+OK mem-str-ldr-roundtrip 78
+OK reloc-section-relative-branch 7
+ALL-E2E-OK
