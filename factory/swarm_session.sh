@@ -54,7 +54,8 @@ dolt config --global --add user.email '41898282+github-actions[bot]@users.norepl
 gc init "$city" --file "$RUNNER_TEMP/pocketgrid.toml" --no-start
 cd "$city"
 if test -n "${RESUME_RUN_ID:-}"; then
-  bash "$root/factory/restore_checkpoint.sh" "$root" "$city" "$RESUME_RUN_ID"
+  echo "Artifact restore requires a validated downloaded checkpoint; legacy branch resume disabled" >&2
+  exit 1
 fi
 roles=(coordinator research-1 research-2 engineer-1 engineer-2 engineer-3 engineer-4 verifier-1 verifier-2 infrastructure)
 for role in "${roles[@]:0:max}"; do
@@ -86,8 +87,8 @@ shutdown() {
   trap - EXIT INT TERM
   timeout 30 gc stop >/dev/null 2>&1 || true
   python3 "$root/factory/recovery_snapshot.py" "$city" "$evidence/recovery" || true
-  if test -n "${publish_token:-}"; then
-    SWARM_PUBLISH_TOKEN="$publish_token" timeout 60 bash "$root/factory/publish_checkpoint.sh" "$city" "$root" || echo "Shutdown checkpoint failed"
+  if test -d "$city"; then
+    timeout 60 bash "$root/factory/artifact_checkpoint.sh" "$city" "$root" "$evidence" || echo "Shutdown checkpoint failed"
   fi
 }
 trap shutdown EXIT
@@ -139,7 +140,7 @@ while (( SECONDS < deadline )); do
   fi
   heads="$(for role in "${roles[@]:0:max}"; do git -C "$city/work-$role" rev-parse HEAD; done)"
   if (( SECONDS >= next_checkpoint )) || { test -n "$last_heads" && test "$heads" != "$last_heads"; }; then
-    SWARM_PUBLISH_TOKEN="$publish_token" bash "$root/factory/publish_checkpoint.sh" "$city" "$root" || echo "Checkpoint publication failed"
+    bash "$root/factory/artifact_checkpoint.sh" "$city" "$root" "$evidence" || echo "Checkpoint publication failed"
     next_checkpoint=$((SECONDS + 600))
   fi
   last_heads="$heads"
@@ -157,7 +158,7 @@ while (( SECONDS < deadline )); do
     echo "Bounded controller recovery: $decision"
     timeout 30 gc stop
     python3 "$root/factory/recovery_snapshot.py" "$city" "$evidence/recovery"
-    SWARM_PUBLISH_TOKEN="$publish_token" bash "$root/factory/publish_checkpoint.sh" "$city" "$root"
+    SWARM_PUBLISH_TOKEN="$publish_token" bash "$root/factory/artifact_checkpoint.sh" "$city" "$root" "$evidence"
     sleep 30
     timeout 90 gc start
     while read -r role; do
@@ -181,6 +182,6 @@ timeout 15 gc session --help > "$evidence/native/session-help.txt" 2>&1 || true
 timeout 15 gc beads list --format=json | python3 "$root/factory/bead_diagnostics.py" > "$evidence/native/beads-summary.json" || true
 gc stop
 python3 "$root/factory/recovery_snapshot.py" "$city" "$evidence/recovery" || true
-SWARM_PUBLISH_TOKEN="$publish_token" bash "$root/factory/publish_checkpoint.sh" "$city" "$root"
+SWARM_PUBLISH_TOKEN="$publish_token" bash "$root/factory/artifact_checkpoint.sh" "$city" "$root" "$evidence"
 trap - EXIT
 unset OPENROUTER_API_KEY OPENCODE_CONFIG_CONTENT

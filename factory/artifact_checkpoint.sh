@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Local checkpoint only; trusted workflow uploads evidence as an artifact.
+set -euo pipefail
+city="$1"
+root="$2"
+evidence="$3"
+mkdir -p "$evidence/checkpoints"
+stage="$(mktemp -d "$evidence/checkpoints/.partial.XXXXXX")"
+trap 'rm -rf "$stage"' EXIT
+base="$(git -C "$root" rev-parse HEAD)"
+printf '%s\n' "$base" > "$stage/base"
+(cd "$city" && bd export --output "$stage/beads.jsonl")
+PYTHONPATH="$root/factory" python3 - "$stage/beads.jsonl" <<'PY'
+import json,sys
+from pathlib import Path
+from recovery_snapshot import SECRET
+raw=Path(sys.argv[1]).read_bytes()
+assert not SECRET.search(raw), "Potential credential in task state"
+assert all(json.loads(x).get("id") for x in raw.splitlines() if x.strip())
+PY
+for work in "$city"/work-*; do
+  test -d "$work" || continue
+  role="${work##*/work-}"
+  [[ "$role" =~ ^(coordinator|research-[12]|engineer-[1-4]|verifier-[12]|infrastructure)$ ]] || continue
+  head="$(git -C "$work" rev-parse HEAD)"
+  printf '%s\n' "$head" > "$stage/$role.head"
+  if [[ "$head" != "$base" ]]; then
+    git -C "$work" merge-base --is-ancestor "$base" "$head"
+    git -C "$work" log --format= --patch --no-ext-diff "$base..$head" > "$stage/$role.scan"
+    PYTHONPATH="$root/factory" python3 - "$stage/$role.scan" <<'PY'
+import sys
+from pathlib import Path
+from recovery_snapshot import SECRET
+assert not SECRET.search(Path(sys.argv[1]).read_bytes()), "Potential credential in candidate"
+PY
+    rm "$stage/$role.scan"
+    git -C "$work" bundle create "$stage/$role.bundle" "$base..HEAD"
+    git -C "$work" bundle verify "$stage/$role.bundle"
+  fi
+done
+python3 "$root/factory/recovery_snapshot.py" "$city" "$stage/recovery"
+(cd "$stage" && find . -type f -print0 | sort -z | xargs -0 sha256sum > "$stage/../.manifest-$$")
+mv "$stage/../.manifest-$$" "$stage/SHA256SUMS"
+dest="$evidence/checkpoints/$(date -u +%Y%m%dT%H%M%S)-$$"
+mv "$stage" "$dest"
+echo "Local artifact checkpoint complete: $dest"
