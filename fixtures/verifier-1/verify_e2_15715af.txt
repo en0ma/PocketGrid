@@ -1,0 +1,43 @@
+=== E2 candidate 15715af verification (verifier-1) ===
+worktree: /tmp/opencode/vf-e2-15715af detached at 15715af (base 6d82a09)
+
+--- git diff --stat base..candidate ---
+ factory/test_arm64_memory.py | 297 +++++++++++++++++++++++++++++++++++++++++++
+ runtime/arm64_memory.py      | 175 +++++++++++++++++++++++++
+ 2 files changed, 472 insertions(+)
+
+--- python3 -m unittest factory.test_arm64_memory -v (tail) ---
+----------------------------------------------------------------------
+Ran 29 tests in 0.010s
+
+OK
+
+--- discover test_arm64_decode.py ---
+Ran 4 tests in 0.000s
+
+OK
+
+--- discover test_object_execution.py ---
+Ran 4 tests in 0.001s
+
+OK
+
+--- full suite discover -s factory -p test_*.py ---
+----------------------------------------------------------------------
+Ran 151 tests in 1.467s
+
+OK
+
+--- exact: python3 -m unittest factory.test_arm64_decode -v ---
+Ran 4 tests in 0.002s
+OK
+--- exact: python3 -m unittest factory.test_arm64_memory -v ---
+Ran 29 tests in 0.003s
+OK
+
+Invocation note: direct `python3 -m unittest factory.test_object_execution` from
+repo root errors pre-existing at base 6d82a09 (ModuleNotFoundError
+test_macho_records via `from test_macho_records import fixture` import pattern;
+reproduced at base in work-verifier-1). Engine tests green via
+`python3 -m unittest discover -s factory -p 'test_object_execution.py'` (4 OK)
+and full-suite discover. Not a candidate regression.
