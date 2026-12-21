@@ -14,10 +14,10 @@ LEASES={"lease_expires_at","heartbeat_at","started_at"}
 EVIDENCE={
  "pc-5tj.1": ["0db7d3727d8d548c8396dec6420519031415b745"],
  "pc-5tj.2": ["3be99dd6b3735ca72ea721f81a792343542fb252"],
- "pc-5tj.3": ["15715af7a351215c73b93314bb961e0ec1102af8","a51ea2dbf0c1d0ef06470668ba4bf2d273f66212"],
+ "pc-5tj.3": ["15715af7a351215c73b93314bb961e0ec1102af8","91ee25566594341f3fba8d3f0690717007c05e12"],
  "pc-5tj.4": ["444c59522d2788f3cacd0ffac1b44e4382941674","45535d8f17ff578bf0ac1e33ae4eb4a6be25abff"],
  "pc-5tj.5": ["a51ea2dbf0c1d0ef06470668ba4bf2d273f66212"],
- "pc-5tj.6": ["d69b9c69842c45275e9f51e403a465414053e88c"],
+ "pc-5tj.6": ["d69b9c69842c45275e9f51e403a465414053e88c","91ee25566594341f3fba8d3f0690717007c05e12"],
  "pc-730.1": ["ff23cece81ffbb5cdf1014ccc421032c657e9a0b"],
  "pc-j37": ["301f1525547aed6729b42cb45cf40a5f5abbaeee"],
 }
@@ -36,7 +36,10 @@ def reconcile(rows):
         meta=row.get("metadata") or {}
         if not isinstance(meta,dict):
             raise ValueError("Invalid metadata")
-        if row.get("status")=="in_progress":
+        if row.get("issue_type")=="session" or row["id"] in {"pc-39u","pc-mof","pc-sj7","pc-3f4","pc-b8r","pc-umj","pc-710","pc-3zg","pc-77r","pc-40y","pc-ibz","pc-98n","pc-orc"}:
+            decisions.append({"id":row["id"],"action":"quarantine_operational_record","review_required":True})
+            continue
+        if row.get("status")=="in_progress" or any(key in meta for key in CLAIMS):
             row["status"]="open"
             for key in LEASES:
                 row.pop(key,None)
