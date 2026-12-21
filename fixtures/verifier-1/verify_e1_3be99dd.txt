@@ -1,0 +1,48 @@
+=== E1 candidate 3be99dd verification (verifier-1, bead pc-5tj.5) ===
+candidate 3be99dd6b3735ca72ea721f81a792343542fb252 in work-engineer-1 (detached, base 6d82a09)
+isolated worktree /tmp/opencode/vf-e1-3be99dd exact SHA checked out detached; working tree clean.
+
+SCOPE diff git diff --name-status 6d82a09..3be99dd:
+ M factory/test_arm64_decode.py
+ A fixtures/engineer-1/README.md
+ A fixtures/engineer-1/SHA256SUMS
+ A fixtures/engineer-1/dis/arith_logic_O1.txt
+ A fixtures/engineer-1/obj/arith_logic_O1.o
+ A fixtures/engineer-1/src/arith_logic.c
+ M runtime/arm64_decode.py
+Only engineer-1 owned files (runtime/arm64_decode.py + factory/test_arm64_decode.py + fixtures/engineer-1/).
+NO edits to runtime/object_execution.py, runtime/arm64_memory.py, runtime/arm64_calls.py or other roles' files.
+
+baseline test preservation: git diff 6d82a09..3be99dd factory/test_arm64_decode.py adds after line 19 only;
+DecodeTests baseline 4 (test_branch_sign/test_fixture/test_reject/test_shift) present unmodified and green.
+
+--- python3 -m unittest factory.test_arm64_decode -v ---
+Ran 22 tests in 0.001s
+OK   (4 baseline DecodeTests + 18 new: ArithmeticDecodeTests 4, LogicalDecodeTests 4,
+      BitmaskImmediateTests 2, RejectDecodeTests 8 - counts match handoff note)
+
+--- full suite python3 -m unittest discover -s factory -p 'test_*.py' ---
+Ran 140 tests in 0.750s
+OK   (baseline 122 OK reproduced at base 6d82a09 in isolated /tmp/opencode/vf-base-6d82a09 before change;
+      140 = 122 baseline + 18 new, no baseline regressions)
+
+--- engine discover python3 -m unittest discover -s factory -p 'test_object_execution.py' -v ---
+Ran 4 tests in 0.001s
+OK
+
+per-test-file direct module runs: factory.test_arm64_decode 22 OK; factory.test_guest_memory 11 OK;
+factory.test_macho_object 29 OK; factory.test_macho_records 3 OK; factory.test_native_reference 3 OK;
+factory.test_runtime_geometry 6 OK; factory.test_scroll_properties 4 OK; single-test smoke modules
+FAILED errors=1 (import pattern, e.g. ModuleNotFoundError acp_trace) - full per-file OK/FAILED status set
+diffed base 6d82a09 vs candidate 3be99dd over every factory/test_*.py direct module run: IDENTICAL, empty
+diff - pre-existing, not candidate-caused; discover green 140 covers them.
+
+independent cross-check verifier-1 fixtures dis (fixtures/verifier-1/dis + probe words) through candidate
+decoder, fields vs llvm-objdump operands all exact: 0x0b090100 add w0,w8,w9 -> add rd0 w32 rn8 rm9;
+0x8b090100 x form width64; 0x4b090100/0xcb090100 sub; 0x11001d00 add w0,w8,#7 immediate=7 rn8;
+0x91401508 add x8,x8,#0x5,lsl#12 ; =0x5000 immediate=20480 scaled rn8 rd8; 0x0b090d00 lsl#3 shift=0 amount=3;
+0x0b420820 lsr#2 shift=1 amount=2 rn1 rm2; 0x0ac27c20 and ror#31 shift=3 amount=31 (ROR allocated logical,
+matches research-1 logical.md note 8); 0x8ac2fc20 ror#63 width64; 0x121c1d00 and #0xff0 immediate=4080
+expanded bitmask; 0x32001d00 orr #0xff 255; 0xd10043ff sub sp,sp,#16 rd31 rn31 width64 immediate=16 register31
+verbatim per interface; flag forms fail closed: 0x6b090500 subs ValueError(unsupported instruction),
+0x6b01001f cmp alias ValueError(unsupported) - no silent defaults, contract fail-closed honored.
