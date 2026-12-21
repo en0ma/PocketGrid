@@ -13,8 +13,8 @@ from decimal import Decimal
 req=urllib.request.Request("https://openrouter.ai/api/v1/key",headers={"Authorization":"Bearer "+os.environ["OPENROUTER_API_KEY"]})
 with urllib.request.urlopen(req,timeout=30) as r: data=json.load(r)["data"]
 remaining=data.get("limit_remaining")
-if remaining is None or not Decimal(0)<Decimal(str(remaining))<=Decimal(5):
-    raise SystemExit("Dedicated key must have a positive remaining allowance of at most $5")
+if remaining is None or not Decimal(0)<Decimal(str(remaining))<=Decimal(50):
+    raise SystemExit("Dedicated key must have a positive remaining allowance of at most $50")
 PY
 model="$(PYTHONPATH="$root/factory" python3 - <<'PY'
 import json,urllib.request
@@ -29,7 +29,8 @@ for m in catalog:
 print(choose_curated(eligible,0.05)[0])
 PY
 )"
-printf '%s\n' "$model" > "$evidence/model.txt"
+printf '%s
+' "$model" > "$evidence/model.txt"
 export OPENCODE_CONFIG_CONTENT="$(python3 - "$model" <<'PY'
 import json,sys
 print(json.dumps({"model":"openrouter/"+sys.argv[1],"permission":{"*":"allow"},"share":"disabled"}))
@@ -112,21 +113,21 @@ gc beads --help
 gc hook --help
 # Coordinator exclusively owns product task creation and delegation.
 if test -z "${RESUME_RUN_ID:-}"; then
- { printf "%s\n" "Execute PocketGrid product mission"; cat "$root/factory/gascity/coordinator-prompt.md"; printf "\n"; cat "$root/factory/mission.md"; } | gc sling coordinator --stdin
+ { printf "%s
+" "Execute PocketGrid product mission"; cat "$root/factory/gascity/coordinator-prompt.md"; printf "
+"; cat "$root/factory/mission.md"; } | gc sling coordinator --stdin
 else
   # Restore is not delivery: wake the coordinator with the existing mission.
   # A native sling provides a durable wake-up task without replacing product assignments.
-  printf '%s\n' "Resume checkpoint $RESUME_RUN_ID. Inspect existing Beads assignments and preserved worktrees. Resume unfinished product tasks, do not duplicate them. Verify worker delivery and independently review candidates." | gc sling coordinator --stdin
+  printf '%s
+' "Resume checkpoint $RESUME_RUN_ID. Inspect existing Beads assignments and preserved worktrees. Resume unfinished product tasks, do not duplicate them. Verify worker delivery and independently review candidates." | gc sling coordinator --stdin
   # Existing assigned workers may already have sessions; explicitly request continuation.
   bd list --status in_progress --json > "$evidence/resume-assignments.json"
   while read -r role; do
     case "$role" in research-[12]|engineer-[1-4]|verifier-[12]|infrastructure) ;; *) continue ;; esac
     accepted=false
     for attempt in 1 2 3; do
-      if curl --fail-with-body --silent --show-error --max-time 15 -X POST \
-        -H 'X-GC-Request: pocketgrid-resume' -H 'Content-Type: application/json' \
-        -d '{"message":"Resume your existing assigned product task using gc hook --claim --json. Inspect the preserved worktree, implement and test. Do not duplicate the assignment."}' \
-        "http://127.0.0.1:8372/v0/city/pocketgrid-city/session/$role/submit" > "$evidence/resume-$role.json"; then
+      if curl --fail-with-body --silent --show-error --max-time 15 -X POST         -H 'X-GC-Request: pocketgrid-resume' -H 'Content-Type: application/json'         -d '{"message":"Resume your existing assigned product task using gc hook --claim --json. Inspect the preserved worktree, implement and test. Do not duplicate the assignment."}'         "http://127.0.0.1:8372/v0/city/pocketgrid-city/session/$role/submit" > "$evidence/resume-$role.json"; then
         accepted=true
         break
       fi
@@ -161,7 +162,8 @@ while (( SECONDS < deadline )); do
   action="$(jq -er .action <<< "$decision")"
   if test "$action" = stop; then
     echo "Recovery stopped: $decision"
-    printf '%s\n' "$decision" > "$evidence/recovery-escalation.json"
+    printf '%s
+' "$decision" > "$evidence/recovery-escalation.json"
     # Persist a native coordinator task without requesting further inference.
     timeout 20 bd create "Review halted swarm recovery" --assignee coordinator --description "$decision" --json > "$evidence/recovery-escalation-bead.json" || echo "Escalation bead creation failed; artifact retained"
     break
@@ -173,10 +175,7 @@ while (( SECONDS < deadline )); do
     sleep 30
     timeout 90 gc start
     while read -r role; do
-      curl --fail-with-body --silent --show-error --max-time 15 -X POST \
-        -H 'X-GC-Request: pocketgrid-recovery' -H 'Content-Type: application/json' \
-        -d '{"message":"Resume existing assigned work using gc hook --claim --json. Inspect preserved worktree and test before committing. Do not create a replacement task."}' \
-        "http://127.0.0.1:8372/v0/city/pocketgrid-city/session/$role/submit" || echo "Recovery prompt not accepted; native assignment retained"
+      curl --fail-with-body --silent --show-error --max-time 15 -X POST         -H 'X-GC-Request: pocketgrid-recovery' -H 'Content-Type: application/json'         -d '{"message":"Resume existing assigned work using gc hook --claim --json. Inspect preserved worktree and test before committing. Do not create a replacement task."}'         "http://127.0.0.1:8372/v0/city/pocketgrid-city/session/$role/submit" || echo "Recovery prompt not accepted; native assignment retained"
     done < <(jq -r '.roles[]' <<< "$decision")
   fi
   timeout 15 gc status > "$evidence/live-status.txt" 2>&1 || true
