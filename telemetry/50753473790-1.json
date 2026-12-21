@@ -1,9 +1,9 @@
 {
-  "timestamp": "2026-12-21T07:52:47.811475+00:00",
+  "timestamp": "2026-12-21T07:54:01.501211+00:00",
   "beads": {
     "statuses": {
       "open": 32,
-      "in_progress": 9
+      "in_progress": 10
     },
     "assigned_by_role": {
       "research-2": {
@@ -26,7 +26,7 @@
       },
       "coordinator": {
         "in_progress": 1,
-        "open": 2
+        "open": 6
       },
       "engineer-4": {
         "in_progress": 1
@@ -35,15 +35,15 @@
         "in_progress": 1
       },
       "verifier-2": {
-        "open": 1
+        "in_progress": 1
       }
     },
-    "total": 41
+    "total": 42
   },
   "key_usage": {
-    "usage": 4.624025135,
+    "usage": 4.799520235,
     "limit": 5,
-    "limit_remaining": 0.3759748649999999
+    "limit_remaining": 0.20047976499999987
   },
   "run_id": "50753473790",
   "attempt": "1"
