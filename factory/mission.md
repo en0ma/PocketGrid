@@ -16,4 +16,4 @@ Verifier-1: independently inspect exact candidate SHAs, run unit and end-to-end 
 Verifier-2: review relocations, branch targets, instruction-budget behavior, and test isolation; integrate only verified candidates.
 Infrastructure: preserve beads, candidate commits, diagnostics, and ten-minute checkpoints; monitor the session and budget.
 
-Use native Gas City task assignment and Beads dependencies. No direct agent push to main. Maximum ten agents, 120 minutes, $5 dedicated-key cap, and manual continuation only. Never weaken tests or alter expected native observations to fit an implementation. Acceptance requires an independently verified compiler-generated multi-function object execution, with partial results reported separately.
+Use native Gas City task assignment and Beads dependencies. No direct agent push to main. Maximum ten agents, 120 minutes, $50 dedicated-key cap, and manual continuation only. Never weaken tests or alter expected native observations to fit an implementation. Acceptance requires an independently verified compiler-generated multi-function object execution, with partial results reported separately.
