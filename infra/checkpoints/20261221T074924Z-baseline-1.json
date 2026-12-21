@@ -1,0 +1,2630 @@
+{
+ "captured_at": "20261221T074924Z",
+ "label": "baseline-1",
+ "worktrees": {
+  "coordinator": {
+   "head": "6d82a09591cb0f1e7ed1a2e7a7e3ed6c61f07fec",
+   "branch": "detached",
+   "dirty_entries": []
+  },
+  "engineer-1": {
+   "head": "6d82a09591cb0f1e7ed1a2e7a7e3ed6c61f07fec",
+   "branch": "detached",
+   "dirty_entries": []
+  },
+  "engineer-2": {
+   "head": "6d82a09591cb0f1e7ed1a2e7a7e3ed6c61f07fec",
+   "branch": "detached",
+   "dirty_entries": [
+    "?? runtime/arm64_memory.py"
+   ]
+  },
+  "engineer-3": {
+   "head": "6d82a09591cb0f1e7ed1a2e7a7e3ed6c61f07fec",
+   "branch": "detached",
+   "dirty_entries": []
+  },
+  "engineer-4": {
+   "head": "6d82a09591cb0f1e7ed1a2e7a7e3ed6c61f07fec",
+   "branch": "detached",
+   "dirty_entries": []
+  },
+  "research-1": {
+   "head": "6d82a09591cb0f1e7ed1a2e7a7e3ed6c61f07fec",
+   "branch": "detached",
+   "dirty_entries": []
+  },
+  "research-2": {
+   "head": "6d82a09591cb0f1e7ed1a2e7a7e3ed6c61f07fec",
+   "branch": "detached",
+   "dirty_entries": []
+  },
+  "verifier-1": {
+   "head": "6d82a09591cb0f1e7ed1a2e7a7e3ed6c61f07fec",
+   "branch": "detached",
+   "dirty_entries": []
+  },
+  "verifier-2": {
+   "head": "6d82a09591cb0f1e7ed1a2e7a7e3ed6c61f07fec",
+   "branch": "detached",
+   "dirty_entries": []
+  },
+  "infrastructure": {
+   "head": "6d82a09591cb0f1e7ed1a2e7a7e3ed6c61f07fec",
+   "branch": "detached",
+   "dirty_entries": [
+    "?? infra/"
+   ]
+  }
+ },
+ "beads": [
+  {
+   "id": "pc-3tk",
+   "title": "PG-08 Objective-C runtime and Swift ABI",
+   "status": "open",
+   "issue_type": "epic",
+   "priority": 1,
+   "created_at": "2026-12-21T07:45:53Z",
+   "updated_at": "2026-12-21T07:45:53Z",
+   "description": "Product epic: public-source inventory of the Objective-C ABI and Mach-O executable loading requirements ahead of PG-08/PG-07 implementation work. Evidence: ROADMAP.md PG-08 depends PG-06; PG-07 depends PG-05,PG-06; conformance/reference/README.md native reference corpus policy; research/README.md evidence index rules (record source URL, date, probe commit, environment, raw result digest; never invent evidence)."
+  },
+  {
+   "id": "pc-3tk.1",
+   "title": "R2 Objective-C ABI and Mach-O executable loading inventory",
+   "status": "in_progress",
+   "issue_type": "spike",
+   "priority": 1,
+   "created_at": "2026-12-21T07:46:33Z",
+   "updated_at": "2026-12-21T07:47:32Z",
+   "assignee": "research-2",
+   "parent": "pc-3tk",
+   "description": "SCOPE (research-2 owned): Inventory Objective-C ABI and Mach-O executable loading requirements from public sources and owned fixtures. Owned files under research/objc-macho/ (create dir). Objective-C ABI: message-send conventions, isa/metaclass basics, method list encoding from public sources (developer.apple.com, clang/llvm public docs) - forward inventory for PG-08, no implementation. Mach-O executable loading requirements: LC_ load commands needed to load an executable (segment mapping, entry point LC_MAIN, dyld chained fixups public overview), from public sources; validate against owned fixtures: disassemble/parse owned compiled objects (clang -target arm64-apple-ios17.0) with existing runtime/macho_records.py read-only. Follow research/README.md evidence rules: record source URL, date, probe commit, environment, raw result digest; distinguish observed/vendor-reported/inferred/unverified; never invent evidence; request missing native probes instead of guessing. No runtime source changes.\\n\\nACCEPTANCE: research/objc-macho/*.md inventory with per-item citations (URL+date), owned-fixture probe commands with recorded outputs, unverified items explicitly labeled unverified.\\n\\nHANDOFF: doc paths, citation list, probe commands + outputs, commit SHA in work-research-2 worktree. Cite evidence inside bead notes when closing.",
+   "metadata": {
+    "gc.claimed_at": "2026-12-21T07:47:32Z",
+    "gc.routed_to": "research-2",
+    "gc.session_id": "pc-wisp-a6p",
+    "gc.session_name": "research-2-pc-wisp-a6p"
+   },
+   "dependencies": [
+    {
+     "issue_id": "pc-3tk.1",
+     "depends_on_id": "pc-3tk",
+     "type": "parent-child"
+    }
+   ]
+  },
+  {
+   "id": "pc-3zg",
+   "title": "sling-pc-5tj.4",
+   "status": "open",
+   "issue_type": "convoy",
+   "priority": 2,
+   "created_at": "2026-12-21T07:47:02Z",
+   "updated_at": "2026-12-21T07:47:02Z",
+   "dependencies": [
+    {
+     "issue_id": "pc-3zg",
+     "depends_on_id": "pc-5tj.4",
+     "type": "tracks"
+    }
+   ]
+  },
+  {
+   "id": "pc-40y",
+   "title": "sling-pc-5tj.2",
+   "status": "open",
+   "issue_type": "convoy",
+   "priority": 2,
+   "created_at": "2026-12-21T07:46:55Z",
+   "updated_at": "2026-12-21T07:46:55Z",
+   "dependencies": [
+    {
+     "issue_id": "pc-40y",
+     "depends_on_id": "pc-5tj.2",
+     "type": "tracks"
+    }
+   ]
+  },
+  {
+   "id": "pc-5tj",
+   "title": "PG-06 ARM64 Mach-O execution",
+   "status": "open",
+   "issue_type": "epic",
+   "priority": 1,
+   "created_at": "2026-12-21T07:45:50Z",
+   "updated_at": "2026-12-21T07:45:50Z",
+   "description": "Product epic: expand verified ARM64 Mach-O object execution beyond MOVZ/B/ret baseline. Children: A64 arithmetic/logical decoder extension, guest stack and bounded load/store helpers, internal call/return and relocation helpers, compiler-generated fixtures, independent verification and execution-engine integration. Evidence: ROADMAP.md PG-06 depends PG-04; ARCHITECTURE.md initial milestone owned ARM64 object relocation and host call returning 42 (baseline run 50741225107 reproduced locally, guest result 42); .github/workflows/compiled-guest.yml fixtures host_add(19,23)->42 and direct return 73."
+  },
+  {
+   "id": "pc-5tj.1",
+   "title": "R1 A64 arithmetic logical stack call encodings documentation",
+   "status": "in_progress",
+   "issue_type": "spike",
+   "priority": 1,
+   "created_at": "2026-12-21T07:46:09Z",
+   "updated_at": "2026-12-21T07:47:08Z",
+   "assignee": "research-1",
+   "parent": "pc-5tj",
+   "description": "SCOPE (research-1 owned): Document public A64 arithmetic, logical, stack and call encodings with compiler-generated examples and citations. Owned files under research/a64/ (create dir; owned by research-1 only). Cover arithmetic (ADD/SUB and signed/unsigned variants, register/immediate/shifted forms), logical (AND/ORR/EOR/ANDS immediate/register/shifted), stack (stack-pointer adjust and push/pop pairing encodings) and call (BL/BLR/RET unconditional branch-link) encodings. For each: bit layout, assembler syntax, compiler-generated example produced by clang -target arm64-apple-ios17.0 -O0 and -O1 on owned C fixtures disassembled with llvm-objdump, and a public citation (ARM Architecture Reference Manual DDI 0487 or developer.apple.com) with URL. Follow research/README.md evidence rules: record source URL, date, probe commit, environment, raw result digest; distinguish observed/vendor-reported/inferred/unverified; never invent evidence. No runtime source changes.\\n\\nACCEPTANCE: research/a64/*.md documents each encoding family with bit masks, >=1 compiler-generated example per family with exact disassembly line recorded, citation per family, fail-closed notes for reserved/unallocated encodings. Reproduce command recorded for every example.\\n\\nHANDOFF: file paths, example encoding table, exact reproduce commands, commit SHA in work-research-1 worktree. Cite evidence inside the bead notes when closing.",
+   "metadata": {
+    "gc.claimed_at": "2026-12-21T07:47:07Z",
+    "gc.routed_to": "research-1",
+    "gc.session_id": "pc-wisp-8b7",
+    "gc.session_name": "research-1-pc-wisp-8b7"
+   },
+   "dependencies": [
+    {
+     "issue_id": "pc-5tj.1",
+     "depends_on_id": "pc-5tj",
+     "type": "parent-child"
+    }
+   ]
+  },
+  {
+   "id": "pc-5tj.2",
+   "title": "E1 decoder arithmetic and logical operations",
+   "status": "in_progress",
+   "issue_type": "task",
+   "priority": 1,
+   "created_at": "2026-12-21T07:46:16Z",
+   "updated_at": "2026-12-21T07:47:36Z",
+   "assignee": "engineer-1",
+   "parent": "pc-5tj",
+   "description": "SCOPE (engineer-1 owned): Extend the A64 decoder runtime/arm64_decode.py and its tests factory/test_arm64_decode.py with arithmetic and logical operations. PUBLISH INTERFACE EARLY: before extending, publish the decoder interface (Instruction dataclass fields and op-name contract for arithmetic/logical) as a bead note on this bead and by mail to coordinator, so dependents align. Cover arithmetic ADD/SUB (register, immediate, shifted forms) and logical AND/ORR/EOR (register/immediate/shifted forms) decode: operand fields, widths, fail-closed ValueError on reserved/unallocated/unsupported encodings exactly like existing movz/b/ret behavior. Cross-check every new encoding family against compiler-generated output: clang -target arm64-apple-ios17.0 -O1 -c owned C fixtures disassembled (record encodings in tests as regression fixtures, never hardcoded fake outputs). Keep existing movz/b/ret decode and factory/test_arm64_decode.py baseline tests passing unmodified. NO edits to runtime/object_execution.py execution engine or other roles' files (runtime/arm64_memory.py, runtime/arm64_calls.py).\\n\\nACCEPTANCE: python3 -m unittest factory.test_arm64_decode -v green with new arithmetic+logical cases incl. reject cases; baseline 4 tests unchanged and green; full suite python3 -m unittest discover -s factory -p 'test_*.py' green (baseline 122 OK reproduced before change); interface published via bead note before extension merged.\\n\\nHANDOFF: candidate commit SHA in work-engineer-1 worktree, test command outputs, interface note id. Request independent review via native beads/sling; do not claim verification of your own implementation.",
+   "metadata": {
+    "gc.claimed_at": "2026-12-21T07:47:35Z",
+    "gc.routed_to": "engineer-1",
+    "gc.session_id": "pc-wisp-aqg",
+    "gc.session_name": "engineer-1-pc-wisp-aqg"
+   },
+   "dependencies": [
+    {
+     "issue_id": "pc-5tj.2",
+     "depends_on_id": "pc-5tj",
+     "type": "parent-child"
+    }
+   ]
+  },
+  {
+   "id": "pc-5tj.3",
+   "title": "E2 stack and bounded load/store helpers",
+   "status": "in_progress",
+   "issue_type": "task",
+   "priority": 1,
+   "created_at": "2026-12-21T07:46:19Z",
+   "updated_at": "2026-12-21T07:47:31Z",
+   "assignee": "engineer-2",
+   "parent": "pc-5tj",
+   "description": "SCOPE (engineer-2 owned): Implement stack and bounded load/store helpers in runtime/arm64_memory.py (create file; owned by engineer-2) with dedicated tests factory/test_arm64_memory.py. Helpers operate on a bounded guest memory region: stack push/pop helpers for word and doubleword with alignment and region-bounds checks that fail closed (ValueError) on unaligned access, out-of-bounds access, malformed width; bounded load/store helpers for byte/halfword/word/doubleword little-endian guest access with explicit region bounds, fail-closed on unaligned or out-of-bounds. Document the helper contract (names, signatures, failure modes) in the module docstring. NO edits to runtime/arm64_decode.py decoder, runtime/object_execution.py execution engine, or other roles' files. Read-only import of runtime.arm64_decode is allowed but decoder itself must not be modified.\\n\\nACCEPTANCE: python3 -m unittest factory.test_arm64_memory -v green covering push/pop, load/store widths, aligned/unaligned, in-bounds/out-of-bounds rejections; decoder tests factory.test_arm64_decode and execution engine tests factory.test_object_execution still green unmodified; full suite python3 -m unittest discover -s factory -p 'test_*.py' green (baseline 122 OK reproduced before change); git diff scope check shows no edits outside owned files.\\n\\nHANDOFF: candidate commit SHA in work-engineer-2 worktree, test command outputs, module contract. Request independent review via native beads/sling; do not claim verification of your own implementation.",
+   "metadata": {
+    "gc.claimed_at": "2026-12-21T07:47:30Z",
+    "gc.routed_to": "engineer-2",
+    "gc.session_id": "pc-wisp-3z3",
+    "gc.session_name": "engineer-2-pc-wisp-3z3"
+   },
+   "dependencies": [
+    {
+     "issue_id": "pc-5tj.3",
+     "depends_on_id": "pc-5tj",
+     "type": "parent-child"
+    }
+   ]
+  },
+  {
+   "id": "pc-5tj.4",
+   "title": "E3 internal call/return and relocation helpers",
+   "status": "in_progress",
+   "issue_type": "task",
+   "priority": 1,
+   "created_at": "2026-12-21T07:46:23Z",
+   "updated_at": "2026-12-21T07:48:09Z",
+   "assignee": "engineer-3",
+   "parent": "pc-5tj",
+   "description": "SCOPE (engineer-3 owned): Implement internal call/return and relocation helpers in runtime/arm64_calls.py (create file; owned by engineer-3) with dedicated tests factory/test_arm64_calls.py. Internal call/return helpers: save/restore of guest link register for internal guest-to-guest branch-link within the object, bounded step safety, fail-closed on invalid targets outside the text region or unaligned targets. Relocation helpers: resolve object-internal relocation records (symbol-relative and section-relative targets) into executable branch targets with fail-closed ValueError on unsupported relocation kinds, widths, or missing symbols; document supported kinds in module docstring. NO edits to runtime/arm64_decode.py decoder, runtime/object_execution.py execution engine, or other roles' files. Read-only import of runtime.arm64_decode allowed.\\n\\nACCEPTANCE: python3 -m unittest factory.test_arm64_calls -v green covering internal call/return round-trip within bounded region, relocation resolution for supported kinds, rejections for unsupported/malformed; decoder tests factory.test_arm64_decode and engine tests factory.test_object_execution still green unmodified; full suite python3 -m unittest discover -s factory -p 'test_*.py' green (baseline 122 OK reproduced before change); git diff scope check shows no edits outside owned files.\\n\\nHANDOFF: candidate commit SHA in work-engineer-3 worktree, test command outputs, supported-kinds list. Request independent review via native beads/sling; do not claim verification of your own implementation.",
+   "metadata": {
+    "gc.claimed_at": "2026-12-21T07:48:08Z",
+    "gc.routed_to": "engineer-3",
+    "gc.session_id": "pc-wisp-bx9",
+    "gc.session_name": "engineer-3-pc-wisp-bx9"
+   },
+   "dependencies": [
+    {
+     "issue_id": "pc-5tj.4",
+     "depends_on_id": "pc-5tj",
+     "type": "parent-child"
+    }
+   ]
+  },
+  {
+   "id": "pc-5tj.5",
+   "title": "V1 compiler-generated fixtures and exact-SHA verification",
+   "status": "in_progress",
+   "issue_type": "task",
+   "priority": 1,
+   "created_at": "2026-12-21T07:46:36Z",
+   "updated_at": "2026-12-21T07:48:18Z",
+   "assignee": "verifier-1",
+   "parent": "pc-5tj",
+   "description": "SCOPE (verifier-1 owned): Create compiler-generated arithmetic, stack and internal-call fixtures, and independently verify exact candidate SHAs. Fixtures: owned C fixtures compiled with clang -target arm64-apple-ios17.0 -O0 and -O1 exercising arithmetic (add/sub chains), stack (frame push/pop, spills), internal calls (guest-to-guest bl/ret round-trips) as ARM64 object files under a fixtures dir owned by verifier-1; record disassembly of each fixture as evidence. INDEPENDENT VERIFICATION: for each candidate commit SHA published by engineer-1/engineer-2/engineer-3 (E1 pc-5tj.2, E2 pc-5tj.3, E3 pc-5tj.4) and engineer-4 Foundation candidate if requested, check out the exact SHA in an isolated worktree, run its tests and the full suite python3 -m unittest discover -s factory -p 'test_*.py', record pass/fail per candidate with commands and outputs. Never accept your own implementation as verification; you create fixtures and verify, you do not implement product features. Do not weaken tests or modify native expected observations to fit code.\\n\\nACCEPTANCE: fixtures compile and disassembly recorded; per-candidate verification reports with exact SHA, commands, results (pass/fail per test file); report partial success per candidate rather than discarding all if one fails.\\n\\nHANDOFF: fixture paths + disassembly evidence, verification report per SHA posted as bead notes/mail to coordinator. Commit in work-verifier-1 worktree.",
+   "metadata": {
+    "gc.claimed_at": "2026-12-21T07:48:17Z",
+    "gc.routed_to": "verifier-1",
+    "gc.session_id": "pc-wisp-2dv",
+    "gc.session_name": "verifier-1-pc-wisp-2dv"
+   },
+   "dependencies": [
+    {
+     "issue_id": "pc-5tj.5",
+     "depends_on_id": "pc-5tj",
+     "type": "parent-child"
+    }
+   ]
+  },
+  {
+   "id": "pc-5tj.6",
+   "title": "V2 malformed inputs regressions and execution-engine integration",
+   "status": "open",
+   "issue_type": "task",
+   "priority": 1,
+   "created_at": "2026-12-21T07:46:38Z",
+   "updated_at": "2026-12-21T07:46:38Z",
+   "parent": "pc-5tj",
+   "description": "SCOPE (verifier-2 owned): Review malformed inputs, run full regressions, and integrate accepted helpers into the execution engine ONLY after dependencies pass. DEPENDENCIES: this task is blocked on E1 pc-5tj.2 (decoder arithmetic/logical), E2 pc-5tj.3 (stack/load-store helpers), E3 pc-5tj.4 (call/return/relocation helpers) being accepted. Do not start integration before those beads close accepted.\\n\\nScope: (1) malformed-input review across runtime helpers and decoder: run reject-case batteries, record failures fail-closed; (2) full regressions python3 -m unittest discover -s factory -p 'test_*.py' across all accepted candidates incl. Foundation tests; (3) ONLY after E1/E2/E3 accepted: integrate accepted helpers into runtime/object_execution.py execution engine so arithmetic/logical decode, bounded memory access, internal calls and relocations execute end-to-end, keeping existing baseline behavior (compiled-guest fixtures host_add(19,23)->42, direct return 73 from .github/workflows/compiled-guest.yml) green. Integration commit owned by verifier-2; never weaken tests; report unsupported behavior explicitly.\\n\\nACCEPTANCE: full suite green post-integration with exact commands; malformed-input review report; baseline compiled-guest behaviors reproduced; integration commit SHA.\\n\\nHANDOFF: integration commit SHA in work-verifier-2 worktree, full regression output, review report as bead notes/mail to coordinator.",
+   "dependencies": [
+    {
+     "issue_id": "pc-5tj.6",
+     "depends_on_id": "pc-5tj.2",
+     "type": "blocks"
+    },
+    {
+     "issue_id": "pc-5tj.6",
+     "depends_on_id": "pc-5tj",
+     "type": "parent-child"
+    },
+    {
+     "issue_id": "pc-5tj.6",
+     "depends_on_id": "pc-5tj.3",
+     "type": "blocks"
+    },
+    {
+     "issue_id": "pc-5tj.6",
+     "depends_on_id": "pc-5tj.4",
+     "type": "blocks"
+    }
+   ]
+  },
+  {
+   "id": "pc-6m7",
+   "title": "Execute PocketGrid product mission",
+   "status": "in_progress",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:43:04Z",
+   "updated_at": "2026-12-21T07:43:20Z",
+   "assignee": "coordinator",
+   "description": "# PocketGrid coordinator\n\nRead AGENTS.md, ROADMAP.md, ARCHITECTURE.md and factory/backlog.json. Claim your objective using gc hook --claim --json. Use native bd create for task creation and gc sling for routing and delivery; inspect installed CLI help for exact syntax. Maintain dependencies and avoid duplicate work. Assign research to research-1/2, implementation to engineer-1/2/3/4, independent reviews to verifier-1/2, infrastructure to infrastructure. Each task must specify scope, acceptance tests and handoff evidence. Keep worktrees separate and identify candidate commits for reviewers. Do not approve unverified work or modify existing tests to pass. Continue checking task state, resolving blockers, delegating ready work and creating follow-up tasks. Use native mail and beads for coordination. Commit locally and coordinate independent exact-SHA verification. The trusted publisher mirrors candidate branches; do not access credentials or push main. Record unfinished work before shutdown.\n\nRead research/README.md, research/peach/observations.md, ARCHITECTURE.md and conformance/reference/README.md before assigning or implementing product work. Use PG epics, not H commissioning tasks. Cite evidence in each bead; request missing native probes instead of guessing. Commit source, tests and research in your worktree; never include credentials.\n\n# Product swarm mission: expand verified ARM64 execution\n\nBaseline: compiled-guest run 50741225107 returned 42. This is MH_OBJECT execution, not IPA compatibility. Inspect current main and CI before starting.\n\nCoordinator: create native beads, assign nonoverlapping file ownership and dependencies. Prefer independently reviewable commits. No infrastructure work unless blocking product delivery.\n\nResearch-1: document public A64 arithmetic, logical, stack and call encodings with compiler-generated examples and citations.\nResearch-2: inventory Objective-C ABI and Mach-O executable loading requirements from public sources and owned fixtures.\nEngineer-1: extend decoder in runtime/arm64_decode.py and its tests with arithmetic and logical operations. Publish interface early.\nEngineer-2: implement stack and bounded load/store helpers in runtime/arm64_memory.py and dedicated tests. No edits to decoder or execution engine.\nEngineer-3: implement internal call/return and relocation helpers in runtime/arm64_calls.py and dedicated tests. No edits to decoder or execution engine.\nEngineer-4: implement a Foundation behavior against published native captures, in separately owned files.\nVerifier-1: create compiler-generated arithmetic, stack and internal-call fixtures; independently verify exact candidate SHAs.\nVerifier-2: review malformed inputs, run full regressions, and integrate accepted helpers into execution engine only after dependencies pass.\nInfrastructure: preserve candidate commits and beads, monitor session health and budget, assist blocked builds only.\n\nUse native Gas City task assignment and Beads dependencies. Commit useful partial work before drain. Record exact SHAs, test commands and results. Never weaken tests or modify native expected observations to fit code. No secrets or unauthorized binaries. No direct agent push to main. Maximum ten agents, 120 minutes, $5 dedicated key cap, ten-minute checkpoints, manual continuation. Acceptance requires at least one independently verified product candidate; report partial success per candidate rather than discarding all work if one agent fails.",
+   "metadata": {
+    "gc.claimed_at": "2026-12-21T07:43:20Z",
+    "gc.routed_to": "coordinator",
+    "gc.session_id": "pc-wisp-040",
+    "gc.session_name": "coordinator-pc-wisp-040"
+   }
+  },
+  {
+   "id": "pc-710",
+   "title": "sling-pc-730.1",
+   "status": "open",
+   "issue_type": "convoy",
+   "priority": 2,
+   "created_at": "2026-12-21T07:47:05Z",
+   "updated_at": "2026-12-21T07:47:05Z",
+   "dependencies": [
+    {
+     "issue_id": "pc-710",
+     "depends_on_id": "pc-730.1",
+     "type": "tracks"
+    }
+   ]
+  },
+  {
+   "id": "pc-730",
+   "title": "PG-09 Foundation and host services",
+   "status": "open",
+   "issue_type": "epic",
+   "priority": 1,
+   "created_at": "2026-12-21T07:45:52Z",
+   "updated_at": "2026-12-21T07:45:52Z",
+   "description": "Product epic: Foundation-level behavior against published native captures in separately owned files. Evidence: conformance/reference/captures/50641221348/foundation.json published native capture (string measurement graphemes/utf8/utf16 cases string_0..string_4, canonical_equality ns=false swift=true); conformance/reference/README.md promotion policy items 1-6; ROADMAP.md PG-09 depends PG-04."
+  },
+  {
+   "id": "pc-730.1",
+   "title": "E4 Foundation behavior vs published native captures",
+   "status": "in_progress",
+   "issue_type": "task",
+   "priority": 1,
+   "created_at": "2026-12-21T07:46:30Z",
+   "updated_at": "2026-12-21T07:48:10Z",
+   "assignee": "engineer-4",
+   "parent": "pc-730",
+   "description": "SCOPE (engineer-4 owned): Implement a Foundation behavior against published native captures, in separately owned files (do not touch runtime/arm64_decode.py, runtime/arm64_memory.py, runtime/arm64_calls.py, runtime/object_execution.py). Behavior: Foundation string measurement and canonical equality matching conformance/reference/captures/50641221348/foundation.json (sha256 863fc3b1384dc48bf43e9af7b7330299c341698fce2477953d33dc13186c8dd9, verify unmodified before use) and conformance/apple/FoundationProbe.swift probe cases string_0..string_4 and canonical_equality: UTF-8 byte count, UTF-16 unit count (NSString.length), grapheme cluster count (Swift String.count), Swift == canonical equivalence vs NSString.isEqual(to:) literal comparison. Owned files example: runtime/foundation_string.py, conformance/compare_foundation.py, factory/test_foundation_behavior.py - engineer-4 chooses names but ownership must be nonoverlapping with other roles.\\n\\nPRIOR ART: unmerged candidate commit 7613bedb5dde0e2498e9eec38896ec725dfdf0e6 on origin/agent/50697396033/engineer-3 implemented runtime/foundation.py + conformance/compare_foundation.py + factory/test_foundation_behavior.py vs the same capture. Inspect it before duplicating. Adoption is allowed ONLY with independent exact-SHA verification: checkout the exact SHA, reproduce its tests, confirm capture unmodified, and record reproduction; otherwise implement the behavior clean-room in your owned files. Never weaken tests or modify the capture.\\n\\nACCEPTANCE: predictions over probe cases match capture rows exactly (graphemes/utf8/utf16 per case, canonical_equality ns=false swift=true); owned tests green; baseline full suite python3 -m unittest discover -s factory -p 'test_*.py' green before change (122 OK baseline) and after; capture sha256 unchanged; lone surrogates documented unsupported if observed absent rather than guessed.\\n\\nHANDOFF: candidate commit SHA in work-engineer-4 worktree, compare output per case, capture digest, prior-art inspection result (adopt verified SHA or clean-room files). Request independent review via native beads/sling; do not claim verification of your own implementation.",
+   "metadata": {
+    "gc.claimed_at": "2026-12-21T07:48:10Z",
+    "gc.routed_to": "engineer-4",
+    "gc.session_id": "pc-wisp-0h6",
+    "gc.session_name": "engineer-4-pc-wisp-0h6"
+   },
+   "dependencies": [
+    {
+     "issue_id": "pc-730.1",
+     "depends_on_id": "pc-730",
+     "type": "parent-child"
+    }
+   ]
+  },
+  {
+   "id": "pc-77r",
+   "title": "sling-pc-5tj.3",
+   "status": "open",
+   "issue_type": "convoy",
+   "priority": 2,
+   "created_at": "2026-12-21T07:46:58Z",
+   "updated_at": "2026-12-21T07:46:58Z",
+   "dependencies": [
+    {
+     "issue_id": "pc-77r",
+     "depends_on_id": "pc-5tj.3",
+     "type": "tracks"
+    }
+   ]
+  },
+  {
+   "id": "pc-98n",
+   "title": "sling-pc-5tj.1",
+   "status": "open",
+   "issue_type": "convoy",
+   "priority": 2,
+   "created_at": "2026-12-21T07:46:49Z",
+   "updated_at": "2026-12-21T07:46:49Z",
+   "dependencies": [
+    {
+     "issue_id": "pc-98n",
+     "depends_on_id": "pc-5tj.1",
+     "type": "tracks"
+    }
+   ]
+  },
+  {
+   "id": "pc-b8r",
+   "title": "sling-pc-j37",
+   "status": "open",
+   "issue_type": "convoy",
+   "priority": 2,
+   "created_at": "2026-12-21T07:47:11Z",
+   "updated_at": "2026-12-21T07:47:11Z",
+   "dependencies": [
+    {
+     "issue_id": "pc-b8r",
+     "depends_on_id": "pc-j37",
+     "type": "tracks"
+    }
+   ]
+  },
+  {
+   "id": "pc-ibz",
+   "title": "sling-pc-3tk.1",
+   "status": "open",
+   "issue_type": "convoy",
+   "priority": 2,
+   "created_at": "2026-12-21T07:46:53Z",
+   "updated_at": "2026-12-21T07:46:53Z",
+   "dependencies": [
+    {
+     "issue_id": "pc-ibz",
+     "depends_on_id": "pc-3tk.1",
+     "type": "tracks"
+    }
+   ]
+  },
+  {
+   "id": "pc-j37",
+   "title": "INF preserve candidates monitor health budget assist blocked builds",
+   "status": "in_progress",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:46:43Z",
+   "updated_at": "2026-12-21T07:48:09Z",
+   "assignee": "infrastructure",
+   "description": "SCOPE (infrastructure owned): Preserve candidate commits and beads, monitor session health and budget, assist blocked builds only. No product implementation unless blocking product delivery - do not implement decoder/memory/calls/Foundation features. Preserve candidate commits: record worktree HEAD SHAs per role at checkpoints, keep beads state snapshots durable. Monitor session health (gc status, stalled sessions) and budget (gc costs,  dedicated key cap, 120-minute window, ten-minute checkpoints, manual continuation). Assist blocked builds only: diagnose build/test failures blocking product roles, report diagnosis without implementing product features unless maintainer-dispatched.\\n\\nACCEPTANCE: preservation evidence (per-role HEAD SHAs + beads snapshot at checkpoints), health/budget monitor reports with numbers, blocked-build assistance evidence (diagnosis reports). No credentials accessed; no direct push to main.\\n\\nHANDOFF: monitor reports as bead notes/mail to coordinator; commit in work-infrastructure worktree.",
+   "metadata": {
+    "gc.claimed_at": "2026-12-21T07:48:08Z",
+    "gc.routed_to": "infrastructure",
+    "gc.session_id": "pc-wisp-80h",
+    "gc.session_name": "infrastructure-pc-wisp-80h"
+   }
+  },
+  {
+   "id": "pc-orc",
+   "title": "sling-pc-6m7",
+   "status": "open",
+   "issue_type": "convoy",
+   "priority": 2,
+   "created_at": "2026-12-21T07:43:08Z",
+   "updated_at": "2026-12-21T07:43:08Z",
+   "dependencies": [
+    {
+     "issue_id": "pc-orc",
+     "depends_on_id": "pc-6m7",
+     "type": "tracks"
+    }
+   ]
+  },
+  {
+   "id": "pc-ov1",
+   "title": "mol-dog-stale-db",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:43:03Z",
+   "updated_at": "2026-12-21T07:43:39Z",
+   "assignee": "pc-wisp-4xe",
+   "description": "Detect and clean stale Dolt databases and orphan Dolt processes.\n\nAfter claiming this vapor wisp, run:\n\n```bash\ngc bd formula show mol-dog-stale-db --json\n```\n\nFollow the step descriptions in order. When finished, close this bead, then run:\n\n```bash\ngc runtime drain-ack\n```\n\nThe drain-ack tells the controller this session is done.\n\nThis formula shells out to `gc dolt-cleanup --json`, parses the\n`gc.dolt.cleanup.v1` envelope, and emits one summary line per stage\nto `gc events` so operators skimming a long scrollback can spot\ntrends. The full JSON report is appended to the work bead so a\nfollow-up reader can `bd show <id>` to see details.\n\n## Dog Contract\n\nThis is infrastructure work. You:\n1. Run a dry-run `gc dolt-cleanup --json --probe` scan.\n2. Decide: no work -> report, at/below stale-DB threshold -> apply, above threshold -> escalate.\n3. Apply with `gc dolt-cleanup --json --probe --force` only when safe.\n4. Report findings, send optional maintenance notices if configured, exit.\n5. Return to kennel.\n\n## Variables\n\n| Variable | Source | Description |\n|----------|--------|-------------|\n| max_orphans_for_sql | formula default | Max stale dropped databases before escalating instead of forcing (default 20) |\n| warn_threshold | formula default | Orphan count that triggers a warning maintenance notice (default 5) |\n\n## Safety\n\n`gc dolt-cleanup` resolves the Dolt port via the AD-04 chain\n(--port flag > city dolt.port > <rigRoot>/.beads/dolt-server.port >\nlegacy 3307). Invalid explicit ports and unreadable or invalid rig\nport files fail closed; only absent rig port files can reach the\nlegacy default. It cross-references registered rigs (HQ-first) and\nwill not drop any database whose name matches a registered rig DB,\nnor any Dolt internals (`information_schema`, `mysql`,\n`dolt_cluster`, `__gc_probe`). Orphan-process kills are restricted\nto processes whose `--config` path lives under the test-config\nallowlist (`/tmp/Test*`, `os.TempDir()/Test*`, `~/.gotmp/Test*`).\nDatabase identifiers used for destructive DROP and purge calls must\ncontain only ASCII letters, digits, underscores, and non-leading\nhyphens; rigs with other `dolt_database` names should be renamed or\nhandled manually so the cleanup can stay SQL-injection safe.\n\nThe apply branch treats a non-zero `gc dolt-cleanup --probe --force`\nexit as an operator escalation. Do not retry from this formula with\nthe separate `gc dolt cleanup --server-down-ok` fallback; that is a\nTTY-only human action after independently verifying the dolt server\nprocess is stopped and the port is closed.\n\nThe runtime work is intentionally one formula step. Formula steps are\nseparate agent interactions, so scan, decision, apply, and report state\nmust stay inside one shell execution instead of relying on variables to\ncross step boundaries.",
+   "labels": [
+    "order-run:mol-dog-stale-db"
+   ],
+   "metadata": {
+    "gc.claimed_at": "2026-12-21T07:43:22Z",
+    "gc.formula_hash": "92c35a2c12f622c888d164012fe6d1b3475e41bf8a8de337221bc0dd8cb76151",
+    "gc.formula_name": "mol-dog-stale-db",
+    "gc.formula_source": "/home/runner/.gc/cache/repos/f623a3d4f27a71dda0d302bd267f9a9890f6739c729e52d3f4f60122139f6635/examples/bd/dolt/formulas/mol-dog-stale-db.toml",
+    "gc.kind": "wisp",
+    "gc.native_step_dependencies.v1": "[]",
+    "gc.routed_to": "bd.dog",
+    "gc.session_id": "pc-wisp-4xe",
+    "gc.session_name": "bd__dog-pc-wisp-4xe",
+    "gc.step_id": "mol-dog-stale-db",
+    "gc.var.max_orphans_for_sql": "20",
+    "gc.var.warn_threshold": "5"
+   }
+  },
+  {
+   "id": "pc-umj",
+   "title": "sling-pc-5tj.5",
+   "status": "open",
+   "issue_type": "convoy",
+   "priority": 2,
+   "created_at": "2026-12-21T07:47:08Z",
+   "updated_at": "2026-12-21T07:47:08Z",
+   "dependencies": [
+    {
+     "issue_id": "pc-umj",
+     "depends_on_id": "pc-5tj.5",
+     "type": "tracks"
+    }
+   ]
+  },
+  {
+   "id": "pc-wisp-040",
+   "title": "coordinator",
+   "status": "open",
+   "issue_type": "session",
+   "priority": 2,
+   "created_at": "2026-12-21T07:42:56Z",
+   "updated_at": "2026-12-21T07:43:52Z",
+   "labels": [
+    "agent:coordinator",
+    "gc:session"
+   ],
+   "metadata": {
+    "agent_name": "coordinator",
+    "alias": "coordinator",
+    "awake_started_at": "2026-12-21T07:43:03.847238393Z",
+    "builtin_ancestor": "opencode",
+    "canonical_instance_name": "coordinator",
+    "command": "opencode acp",
+    "continuation_epoch": "1",
+    "continuation_reset_pending": "",
+    "core_hash_breakdown": "{\"version\":\"v6\",\"fields\":{\"AcceptStartupDialogs\":\"38482e6af46cf75b\",\"Command\":\"8d9499c6f1b2e021\",\"CopyFiles\":\"8bab94c476c56841\",\"Env\":\"d250b6e00560a1df\",\"FPExtra\":\"8cbe65c73615ee81\",\"Lifecycle\":\"e3b0c44298fc1c14\",\"MCPServers\":\"e3b0c44298fc1c14\",\"MouseOn\":\"b1865da277ec01c2\",\"OverlayDir\":\"e3b0c44298fc1c14\",\"OverlayProviders\":\"4d5ca74f8cf11243\",\"PreStart\":\"e3b0c44298fc1c14\",\"SessionSetup\":\"e3b0c44298fc1c14\",\"SessionSetupScript\":\"e3b0c44298fc1c14\"},\"copy_files\":[{\"rel_dst\":\"work-coordinator/.opencode/plugins/gascity.js\",\"src\":\"/home/runner/work/_temp/pocketgrid-city/work-coordinator/.opencode/plugins/gascity.js\",\"probed\":true,\"content_hash\":\"b55164aff51823502170638c965575d8575ba22097ec807bee89e63e51b57566\"},{\"rel_dst\":\".gc/settings.json\",\"src\":\"/home/runner/work/_temp/pocketgrid-city/.gc/settings.json\",\"probed\":false}]}",
+    "creation_complete_at": "2026-12-21T07:43:03Z",
+    "current_claim_bead_id": "pc-6m7",
+    "currently_processing_bead_id": "pc-6m7",
+    "detached_at": "",
+    "effective_sleep_after_idle": "off",
+    "execution_claim_hold": "not_quiet 2026-12-21T07:43:52Z",
+    "gc.trigger_bead_id": "pc-6m7",
+    "gc.work_dir": "/home/runner/work/_temp/pocketgrid-city/work-coordinator",
+    "generation": "2",
+    "instance_token": "0c0df2400175ab2826937cae7e054cc6",
+    "last_woke_at": "2026-12-21T07:42:57Z",
+    "live_hash": "v6:4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+    "mcp_identity": "coordinator",
+    "pending_create_claim": "",
+    "pending_create_started_at": "",
+    "pool_managed": "true",
+    "primed_at": "2026-12-21T07:43:03Z",
+    "prompt_hash": "6f4025955488e2189a6dac704b65889768175c5310f7c4439040ff4d55d8d1b1",
+    "provider": "pocketgrid-opencode",
+    "provider_kind": "opencode",
+    "requested_sleep_after_idle": "off",
+    "reset_committed_at": "",
+    "resume_flag": "--session",
+    "resume_style": "flag",
+    "session_name": "coordinator-pc-wisp-040",
+    "session_origin": "ephemeral",
+    "sleep_capability": "timed_only",
+    "sleep_intent": "",
+    "sleep_policy_fingerprint": "value=off|class=interactive_resume|source=legacy_off|wake=resume|cap=timed_only|deps=|template=coordinator",
+    "sleep_policy_source": "legacy_off",
+    "sleep_reason": "",
+    "started_config_hash": "v6:92d6d0576e3e1369ef9db7cff5b5d6a643ff620f0bd9e1bd7359570d7a1d3082",
+    "started_launch_hash": "v6:e69c05d8e7895c69a5118aa93a36198a27a826fb0a0e67237e01c872e7f6de75",
+    "started_live_hash": "v6:4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+    "started_provision_hash": "v6:94e2c2a503090c05be46e13a47d444f949ad21610917f7240ad2d6489ed80f97",
+    "state": "awake",
+    "state_reason": "creation_complete",
+    "synced_at": "2026-12-21T07:42:56Z",
+    "template": "coordinator",
+    "wake_request": "",
+    "wake_requested_at": "",
+    "work_dir": "/home/runner/work/_temp/pocketgrid-city/work-coordinator"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-058",
+   "title": "order:wisp-compact",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:43:46Z",
+   "updated_at": "2026-12-21T07:43:47Z",
+   "labels": [
+    "exec",
+    "order-run:wisp-compact",
+    "order-tracking"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-05x",
+   "title": "order:mol-dog-phantom-db",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:43:01Z",
+   "updated_at": "2026-12-21T07:43:03Z",
+   "labels": [
+    "exec",
+    "order-run:mol-dog-phantom-db",
+    "order-tracking"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-0h6",
+   "title": "engineer-4",
+   "status": "open",
+   "issue_type": "session",
+   "priority": 2,
+   "created_at": "2026-12-21T07:47:34Z",
+   "updated_at": "2026-12-21T07:48:25Z",
+   "labels": [
+    "agent:engineer-4",
+    "gc:session"
+   ],
+   "metadata": {
+    "agent_name": "engineer-4",
+    "alias": "engineer-4",
+    "awake_started_at": "2026-12-21T07:47:54.582606787Z",
+    "builtin_ancestor": "opencode",
+    "canonical_instance_name": "engineer-4",
+    "command": "opencode acp",
+    "continuation_epoch": "1",
+    "continuation_reset_pending": "",
+    "core_hash_breakdown": "{\"version\":\"v6\",\"fields\":{\"AcceptStartupDialogs\":\"38482e6af46cf75b\",\"Command\":\"8d9499c6f1b2e021\",\"CopyFiles\":\"d95771fb507e7071\",\"Env\":\"8da68341f44b0165\",\"FPExtra\":\"730fa5bc1a6062f2\",\"Lifecycle\":\"e3b0c44298fc1c14\",\"MCPServers\":\"e3b0c44298fc1c14\",\"MouseOn\":\"b1865da277ec01c2\",\"OverlayDir\":\"e3b0c44298fc1c14\",\"OverlayProviders\":\"4d5ca74f8cf11243\",\"PreStart\":\"e3b0c44298fc1c14\",\"SessionSetup\":\"e3b0c44298fc1c14\",\"SessionSetupScript\":\"e3b0c44298fc1c14\"},\"copy_files\":[{\"rel_dst\":\"work-engineer-4/.opencode/plugins/gascity.js\",\"src\":\"/home/runner/work/_temp/pocketgrid-city/work-engineer-4/.opencode/plugins/gascity.js\",\"probed\":true,\"content_hash\":\"b55164aff51823502170638c965575d8575ba22097ec807bee89e63e51b57566\"},{\"rel_dst\":\".gc/settings.json\",\"src\":\"/home/runner/work/_temp/pocketgrid-city/.gc/settings.json\",\"probed\":false}]}",
+    "creation_complete_at": "2026-12-21T07:47:54Z",
+    "current_claim_bead_id": "pc-730.1",
+    "detached_at": "",
+    "effective_sleep_after_idle": "off",
+    "gc.trigger_bead_id": "pc-730.1",
+    "gc.trigger_bead_store_ref": "city",
+    "gc.work_dir": "/home/runner/work/_temp/pocketgrid-city/work-engineer-4",
+    "generation": "2",
+    "idle_claim_nudge_at": "",
+    "idle_claim_nudge_count": "",
+    "idle_claim_nudge_trigger": "",
+    "instance_token": "43e725dc4b2734dc6e070ea8ae597589",
+    "last_woke_at": "2026-12-21T07:47:45Z",
+    "live_hash": "v6:4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+    "mcp_identity": "engineer-4",
+    "pending_create_claim": "",
+    "pending_create_started_at": "",
+    "pool_managed": "true",
+    "primed_at": "2026-12-21T07:47:54Z",
+    "prompt_hash": "7206d4d3d22140ecddfa08494f04d3f16095326de7f3438417ab05c86a21c724",
+    "provider": "pocketgrid-opencode",
+    "provider_kind": "opencode",
+    "requested_sleep_after_idle": "off",
+    "reset_committed_at": "",
+    "resume_flag": "--session",
+    "resume_style": "flag",
+    "session_name": "engineer-4-pc-wisp-0h6",
+    "session_origin": "ephemeral",
+    "sleep_capability": "timed_only",
+    "sleep_intent": "",
+    "sleep_policy_fingerprint": "value=off|class=interactive_resume|source=legacy_off|wake=resume|cap=timed_only|deps=|template=engineer-4",
+    "sleep_policy_source": "legacy_off",
+    "sleep_reason": "",
+    "started_config_hash": "v6:4aa40029e7dbcb1d08fc9f244d6c03ed67c61ee0ba7a17cdbcb7fd22ffb089af",
+    "started_launch_hash": "v6:e69c05d8e7895c69a5118aa93a36198a27a826fb0a0e67237e01c872e7f6de75",
+    "started_live_hash": "v6:4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+    "started_provision_hash": "v6:6592e4e00a54294b160e2139b3be4f23e32bd91994aa4973659444580d9a144e",
+    "state": "awake",
+    "state_reason": "creation_complete",
+    "synced_at": "2026-12-21T07:47:40Z",
+    "template": "engineer-4",
+    "wake_request": "",
+    "wake_requested_at": "",
+    "work_dir": "/home/runner/work/_temp/pocketgrid-city/work-engineer-4"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-10g",
+   "title": "order:dolt-health",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:46:45Z",
+   "updated_at": "2026-12-21T07:46:46Z",
+   "labels": [
+    "exec",
+    "order-run:dolt-health",
+    "order-tracking"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-1ci",
+   "title": "order:nudge-on-route",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:43:55Z",
+   "updated_at": "2026-12-21T07:43:56Z",
+   "labels": [
+    "exec",
+    "order-run:nudge-on-route",
+    "order-tracking",
+    "order:nudge-on-route",
+    "seq:88"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-1rz",
+   "title": "order:nudge-on-route",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:43:48Z",
+   "updated_at": "2026-12-21T07:43:49Z",
+   "labels": [
+    "exec",
+    "order-run:nudge-on-route",
+    "order-tracking",
+    "order:nudge-on-route",
+    "seq:74"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-238",
+   "title": "order:gate-sweep",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:43:18Z",
+   "updated_at": "2026-12-21T07:43:20Z",
+   "labels": [
+    "exec",
+    "order-run:gate-sweep",
+    "order-tracking"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-2dv",
+   "title": "verifier-1",
+   "status": "open",
+   "issue_type": "session",
+   "priority": 2,
+   "created_at": "2026-12-21T07:47:40Z",
+   "updated_at": "2026-12-21T07:48:24Z",
+   "labels": [
+    "agent:verifier-1",
+    "gc:session"
+   ],
+   "metadata": {
+    "agent_name": "verifier-1",
+    "alias": "verifier-1",
+    "awake_started_at": "2026-12-21T07:48:00.859127561Z",
+    "builtin_ancestor": "opencode",
+    "canonical_instance_name": "verifier-1",
+    "command": "opencode acp",
+    "continuation_epoch": "1",
+    "continuation_reset_pending": "",
+    "core_hash_breakdown": "{\"version\":\"v6\",\"fields\":{\"AcceptStartupDialogs\":\"38482e6af46cf75b\",\"Command\":\"8d9499c6f1b2e021\",\"CopyFiles\":\"189eb9b3e66a0c1e\",\"Env\":\"283aedd5cc6613fe\",\"FPExtra\":\"730fa5bc1a6062f2\",\"Lifecycle\":\"e3b0c44298fc1c14\",\"MCPServers\":\"e3b0c44298fc1c14\",\"MouseOn\":\"b1865da277ec01c2\",\"OverlayDir\":\"e3b0c44298fc1c14\",\"OverlayProviders\":\"4d5ca74f8cf11243\",\"PreStart\":\"e3b0c44298fc1c14\",\"SessionSetup\":\"e3b0c44298fc1c14\",\"SessionSetupScript\":\"e3b0c44298fc1c14\"},\"copy_files\":[{\"rel_dst\":\"work-verifier-1/.opencode/plugins/gascity.js\",\"src\":\"/home/runner/work/_temp/pocketgrid-city/work-verifier-1/.opencode/plugins/gascity.js\",\"probed\":true,\"content_hash\":\"b55164aff51823502170638c965575d8575ba22097ec807bee89e63e51b57566\"},{\"rel_dst\":\".gc/settings.json\",\"src\":\"/home/runner/work/_temp/pocketgrid-city/.gc/settings.json\",\"probed\":false}]}",
+    "creation_complete_at": "2026-12-21T07:48:00Z",
+    "current_claim_bead_id": "pc-5tj.5",
+    "detached_at": "",
+    "effective_sleep_after_idle": "off",
+    "gc.trigger_bead_id": "pc-5tj.5",
+    "gc.trigger_bead_store_ref": "city",
+    "gc.work_dir": "/home/runner/work/_temp/pocketgrid-city/work-verifier-1",
+    "generation": "2",
+    "idle_claim_nudge_at": "",
+    "idle_claim_nudge_count": "",
+    "idle_claim_nudge_trigger": "",
+    "instance_token": "3454ef3f84f4790abef91459defde52e",
+    "last_woke_at": "2026-12-21T07:47:49Z",
+    "live_hash": "v6:4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+    "mcp_identity": "verifier-1",
+    "pending_create_claim": "",
+    "pending_create_started_at": "",
+    "pool_managed": "true",
+    "primed_at": "2026-12-21T07:48:00Z",
+    "prompt_hash": "da989fc41a97df4952563b6cbe8d533c3299b0c7053724c2d07391d4a5a88b50",
+    "provider": "pocketgrid-opencode",
+    "provider_kind": "opencode",
+    "requested_sleep_after_idle": "off",
+    "reset_committed_at": "",
+    "resume_flag": "--session",
+    "resume_style": "flag",
+    "session_name": "verifier-1-pc-wisp-2dv",
+    "session_origin": "ephemeral",
+    "sleep_capability": "timed_only",
+    "sleep_intent": "",
+    "sleep_policy_fingerprint": "value=off|class=interactive_resume|source=legacy_off|wake=resume|cap=timed_only|deps=|template=verifier-1",
+    "sleep_policy_source": "legacy_off",
+    "sleep_reason": "",
+    "started_config_hash": "v6:b4e753f1ea3a1829a16184df2eb882b8c287438aace1aaddebbab62abcc8b459",
+    "started_launch_hash": "v6:e69c05d8e7895c69a5118aa93a36198a27a826fb0a0e67237e01c872e7f6de75",
+    "started_live_hash": "v6:4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+    "started_provision_hash": "v6:726b5f9fb552b7a3211727316b8df023980c2d36bebf95525a6785b32fd63374",
+    "state": "awake",
+    "state_reason": "creation_complete",
+    "synced_at": "2026-12-21T07:47:40Z",
+    "template": "verifier-1",
+    "wake_request": "",
+    "wake_requested_at": "",
+    "work_dir": "/home/runner/work/_temp/pocketgrid-city/work-verifier-1"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-390",
+   "title": "order:notify-on-human-gate-creation",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:43:19Z",
+   "updated_at": "2026-12-21T07:43:21Z",
+   "labels": [
+    "exec",
+    "order-run:notify-on-human-gate-creation",
+    "order-tracking",
+    "order:notify-on-human-gate-creation",
+    "seq:42"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-3jj",
+   "title": "order:spawn-storm-detect",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:48:46Z",
+   "updated_at": "2026-12-21T07:48:48Z",
+   "labels": [
+    "exec",
+    "order-run:spawn-storm-detect",
+    "order-tracking"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-3z3",
+   "title": "engineer-2",
+   "status": "open",
+   "issue_type": "session",
+   "priority": 2,
+   "created_at": "2026-12-21T07:47:06Z",
+   "updated_at": "2026-12-21T07:48:18Z",
+   "labels": [
+    "agent:engineer-2",
+    "gc:session"
+   ],
+   "metadata": {
+    "agent_name": "engineer-2",
+    "alias": "engineer-2",
+    "awake_started_at": "2026-12-21T07:47:22.644649274Z",
+    "builtin_ancestor": "opencode",
+    "canonical_instance_name": "engineer-2",
+    "command": "opencode acp",
+    "continuation_epoch": "1",
+    "continuation_reset_pending": "",
+    "core_hash_breakdown": "{\"version\":\"v6\",\"fields\":{\"AcceptStartupDialogs\":\"38482e6af46cf75b\",\"Command\":\"8d9499c6f1b2e021\",\"CopyFiles\":\"fb5ff98298309d11\",\"Env\":\"7c177064562a6b28\",\"FPExtra\":\"730fa5bc1a6062f2\",\"Lifecycle\":\"e3b0c44298fc1c14\",\"MCPServers\":\"e3b0c44298fc1c14\",\"MouseOn\":\"b1865da277ec01c2\",\"OverlayDir\":\"e3b0c44298fc1c14\",\"OverlayProviders\":\"4d5ca74f8cf11243\",\"PreStart\":\"e3b0c44298fc1c14\",\"SessionSetup\":\"e3b0c44298fc1c14\",\"SessionSetupScript\":\"e3b0c44298fc1c14\"},\"copy_files\":[{\"rel_dst\":\"work-engineer-2/.opencode/plugins/gascity.js\",\"src\":\"/home/runner/work/_temp/pocketgrid-city/work-engineer-2/.opencode/plugins/gascity.js\",\"probed\":true,\"content_hash\":\"b55164aff51823502170638c965575d8575ba22097ec807bee89e63e51b57566\"},{\"rel_dst\":\".gc/settings.json\",\"src\":\"/home/runner/work/_temp/pocketgrid-city/.gc/settings.json\",\"probed\":false}]}",
+    "creation_complete_at": "2026-12-21T07:47:22Z",
+    "current_claim_bead_id": "pc-5tj.3",
+    "currently_processing_bead_id": "pc-5tj.3",
+    "detached_at": "",
+    "effective_sleep_after_idle": "off",
+    "execution_claim_hold": "not_quiet 2026-12-21T07:48:16Z",
+    "gc.trigger_bead_id": "pc-5tj.3",
+    "gc.trigger_bead_store_ref": "city",
+    "gc.work_dir": "/home/runner/work/_temp/pocketgrid-city/work-engineer-2",
+    "generation": "2",
+    "idle_claim_nudge_at": "",
+    "idle_claim_nudge_count": "",
+    "idle_claim_nudge_trigger": "",
+    "instance_token": "8067f76530a291868d6ec479e139fc7b",
+    "last_woke_at": "2026-12-21T07:47:13Z",
+    "live_hash": "v6:4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+    "mcp_identity": "engineer-2",
+    "pending_create_claim": "",
+    "pending_create_started_at": "",
+    "pool_managed": "true",
+    "primed_at": "2026-12-21T07:47:22Z",
+    "prompt_hash": "79250872d73d4af4e28ad9e35ace19e77fe60df054ad766cfbb68a47703a4eac",
+    "provider": "pocketgrid-opencode",
+    "provider_kind": "opencode",
+    "requested_sleep_after_idle": "off",
+    "reset_committed_at": "",
+    "resume_flag": "--session",
+    "resume_style": "flag",
+    "session_name": "engineer-2-pc-wisp-3z3",
+    "session_origin": "ephemeral",
+    "sleep_capability": "timed_only",
+    "sleep_intent": "",
+    "sleep_policy_fingerprint": "value=off|class=interactive_resume|source=legacy_off|wake=resume|cap=timed_only|deps=|template=engineer-2",
+    "sleep_policy_source": "legacy_off",
+    "sleep_reason": "",
+    "started_config_hash": "v6:aea2ef95298a35e2c1f51adbf37c0364cdfb3893e8b15a60e49bf8c394d109a8",
+    "started_launch_hash": "v6:e69c05d8e7895c69a5118aa93a36198a27a826fb0a0e67237e01c872e7f6de75",
+    "started_live_hash": "v6:4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+    "started_provision_hash": "v6:4a30c1ebf28dd7a52329e0b1a36a5b7ac7c1e51ded78c9ceaf607eb60e48a450",
+    "state": "awake",
+    "state_reason": "creation_complete",
+    "synced_at": "2026-12-21T07:47:09Z",
+    "template": "engineer-2",
+    "wake_request": "",
+    "wake_requested_at": "",
+    "work_dir": "/home/runner/work/_temp/pocketgrid-city/work-engineer-2"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-444",
+   "title": "order:mol-dog-compactor",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:42:53Z",
+   "updated_at": "2026-12-21T07:42:54Z",
+   "labels": [
+    "exec",
+    "order-run:mol-dog-compactor",
+    "order-tracking"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-4ma",
+   "title": "order:dolt-health",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:47:23Z",
+   "updated_at": "2026-12-21T07:47:25Z",
+   "labels": [
+    "exec",
+    "order-run:dolt-health",
+    "order-tracking"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-4xe",
+   "title": "bd.dog-1",
+   "status": "closed",
+   "issue_type": "session",
+   "priority": 2,
+   "created_at": "2026-12-21T07:43:11Z",
+   "updated_at": "2026-12-21T07:43:51Z",
+   "labels": [
+    "agent:bd.dog-1",
+    "gc:session"
+   ],
+   "metadata": {
+    "agent_name": "bd.dog-1",
+    "awake_started_at": "2026-12-21T07:43:17.194299349Z",
+    "builtin_ancestor": "opencode",
+    "canonical_instance_name": "bd.dog-1",
+    "canonical_pool_slot": "1",
+    "close_reason": "session drained: pool slot retired by reconciler",
+    "closed_at": "2026-12-21T07:43:48Z",
+    "command": "opencode acp",
+    "continuation_epoch": "1",
+    "continuation_reset_pending": "",
+    "core_hash_breakdown": "{\"version\":\"v6\",\"fields\":{\"AcceptStartupDialogs\":\"38482e6af46cf75b\",\"Command\":\"8d9499c6f1b2e021\",\"CopyFiles\":\"3b072b08dd5485f1\",\"Env\":\"e8246ce0afe128fb\",\"FPExtra\":\"e32d096fc526665d\",\"Lifecycle\":\"e3b0c44298fc1c14\",\"MCPServers\":\"e3b0c44298fc1c14\",\"MouseOn\":\"b1865da277ec01c2\",\"OverlayDir\":\"e3b0c44298fc1c14\",\"OverlayProviders\":\"4d5ca74f8cf11243\",\"PreStart\":\"e3b0c44298fc1c14\",\"SessionSetup\":\"e3b0c44298fc1c14\",\"SessionSetupScript\":\"e3b0c44298fc1c14\"},\"copy_files\":[{\"rel_dst\":\".gc/agents/bd.dog-1/.opencode/plugins/gascity.js\",\"src\":\"/home/runner/work/_temp/pocketgrid-city/.gc/agents/bd.dog-1/.opencode/plugins/gascity.js\",\"probed\":true,\"content_hash\":\"b55164aff51823502170638c965575d8575ba22097ec807bee89e63e51b57566\"},{\"rel_dst\":\".gc/settings.json\",\"src\":\"/home/runner/work/_temp/pocketgrid-city/.gc/settings.json\",\"probed\":false}]}",
+    "creation_complete_at": "2026-12-21T07:43:17Z",
+    "current_claim_bead_id": "",
+    "detached_at": "",
+    "drain_at": "2026-12-21T07:43:44Z",
+    "effective_sleep_after_idle": "off",
+    "gc.trigger_bead_id": "pc-ov1",
+    "gc.trigger_bead_store_ref": "city",
+    "gc.work_dir": "/home/runner/work/_temp/pocketgrid-city/.gc/agents/bd.dog-1",
+    "generation": "2",
+    "idle_claim_nudge_at": "",
+    "idle_claim_nudge_count": "",
+    "idle_claim_nudge_trigger": "",
+    "instance_token": "501fa1ac5720c1948764f0bdd0ec501b",
+    "last_woke_at": "2026-12-21T07:43:13Z",
+    "live_hash": "v6:4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+    "mcp_identity": "bd.dog-1",
+    "pending_create_claim": "",
+    "pending_create_started_at": "",
+    "pool_managed": "true",
+    "pool_slot": "1",
+    "primed_at": "2026-12-21T07:43:17Z",
+    "prompt_hash": "d1442f87e960dbfdc7f4ad90d9b12f6bb8d7d46485eeb55144fdbc35afd2c1f0",
+    "provider": "pocketgrid-opencode",
+    "provider_kind": "opencode",
+    "requested_sleep_after_idle": "off",
+    "reset_committed_at": "",
+    "resume_flag": "--session",
+    "resume_style": "flag",
+    "session_name": "bd__dog-pc-wisp-4xe",
+    "session_origin": "ephemeral",
+    "sleep_capability": "timed_only",
+    "sleep_intent": "",
+    "sleep_policy_fingerprint": "value=off|class=interactive_resume|source=legacy_off|wake=resume|cap=timed_only|deps=|template=bd.dog",
+    "sleep_policy_source": "legacy_off",
+    "sleep_reason": "",
+    "started_config_hash": "v6:0a68650d58c967d6f841f95ff26d804b554f86faf03a58f3ae86062e8cf281d9",
+    "started_launch_hash": "v6:e69c05d8e7895c69a5118aa93a36198a27a826fb0a0e67237e01c872e7f6de75",
+    "started_live_hash": "v6:4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+    "started_provision_hash": "v6:f19a18d925354c13b77911e3bb04ba7f4390d61e244ad006f7b6ea2737d73ab1",
+    "state": "drained",
+    "state_reason": "drain-ack-stop-pending",
+    "synced_at": "2026-12-21T07:43:48Z",
+    "template": "bd.dog",
+    "wake_request": "",
+    "wake_requested_at": "",
+    "work_dir": "/home/runner/work/_temp/pocketgrid-city/.gc/agents/bd.dog-1"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-578",
+   "title": "order:mol-dog-stale-db",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:43:03Z",
+   "updated_at": "2026-12-21T07:43:05Z",
+   "labels": [
+    "order-run:mol-dog-stale-db",
+    "order-tracking",
+    "wisp"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-5eu",
+   "title": "order:dolt-health",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:45:45Z",
+   "updated_at": "2026-12-21T07:45:46Z",
+   "labels": [
+    "exec",
+    "order-run:dolt-health",
+    "order-tracking"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-5vw",
+   "title": "order:dolt-health",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:42:52Z",
+   "updated_at": "2026-12-21T07:42:52Z",
+   "labels": [
+    "exec",
+    "order-run:dolt-health",
+    "order-tracking"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-69c",
+   "title": "order:order-tracking-sweep",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:47:22Z",
+   "updated_at": "2026-12-21T07:47:27Z",
+   "labels": [
+    "exec",
+    "order-run:order-tracking-sweep",
+    "order-tracking"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-6oq",
+   "title": "order:nudge-on-route",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:48:20Z",
+   "updated_at": "2026-12-21T07:48:22Z",
+   "labels": [
+    "exec",
+    "order-run:nudge-on-route",
+    "order-tracking",
+    "order:nudge-on-route",
+    "seq:279"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-6p6",
+   "title": "order:beads-health",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:47:24Z",
+   "updated_at": "2026-12-21T07:47:26Z",
+   "labels": [
+    "exec",
+    "order-run:beads-health",
+    "order-tracking"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-6r1",
+   "title": "order:dolt-health",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:48:47Z",
+   "updated_at": "2026-12-21T07:48:48Z",
+   "labels": [
+    "exec",
+    "order-run:dolt-health",
+    "order-tracking"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-6zu",
+   "title": "order:renudge-stale-human-gates",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:43:42Z",
+   "updated_at": "2026-12-21T07:43:44Z",
+   "labels": [
+    "exec",
+    "order-run:renudge-stale-human-gates",
+    "order-tracking"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-75j",
+   "title": "order:beads-health",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:46:46Z",
+   "updated_at": "2026-12-21T07:46:47Z",
+   "labels": [
+    "exec",
+    "order-run:beads-health",
+    "order-tracking"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-7dl",
+   "title": "order:order-tracking-sweep",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:48:27Z",
+   "updated_at": "2026-12-21T07:48:31Z",
+   "labels": [
+    "exec",
+    "order-run:order-tracking-sweep",
+    "order-tracking"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-7o6",
+   "title": "order:nudge-on-route",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:48:27Z",
+   "updated_at": "2026-12-21T07:48:29Z",
+   "labels": [
+    "exec",
+    "order-run:nudge-on-route",
+    "order-tracking",
+    "order:nudge-on-route",
+    "seq:289"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-7p0",
+   "title": "order:gate-sweep",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:46:50Z",
+   "updated_at": "2026-12-21T07:46:51Z",
+   "labels": [
+    "exec",
+    "order-run:gate-sweep",
+    "order-tracking"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-7qw",
+   "title": "order:order-tracking-sweep",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:46:17Z",
+   "updated_at": "2026-12-21T07:46:19Z",
+   "labels": [
+    "exec",
+    "order-run:order-tracking-sweep",
+    "order-tracking"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-80h",
+   "title": "infrastructure",
+   "status": "open",
+   "issue_type": "session",
+   "priority": 2,
+   "created_at": "2026-12-21T07:47:38Z",
+   "updated_at": "2026-12-21T07:48:15Z",
+   "labels": [
+    "agent:infrastructure",
+    "gc:session"
+   ],
+   "metadata": {
+    "agent_name": "infrastructure",
+    "alias": "infrastructure",
+    "awake_started_at": "2026-12-21T07:47:54.757332374Z",
+    "builtin_ancestor": "opencode",
+    "canonical_instance_name": "infrastructure",
+    "command": "opencode acp",
+    "continuation_epoch": "1",
+    "continuation_reset_pending": "",
+    "core_hash_breakdown": "{\"version\":\"v6\",\"fields\":{\"AcceptStartupDialogs\":\"38482e6af46cf75b\",\"Command\":\"8d9499c6f1b2e021\",\"CopyFiles\":\"e90b8531bfa57998\",\"Env\":\"8f5380ab88c91601\",\"FPExtra\":\"730fa5bc1a6062f2\",\"Lifecycle\":\"e3b0c44298fc1c14\",\"MCPServers\":\"e3b0c44298fc1c14\",\"MouseOn\":\"b1865da277ec01c2\",\"OverlayDir\":\"e3b0c44298fc1c14\",\"OverlayProviders\":\"4d5ca74f8cf11243\",\"PreStart\":\"e3b0c44298fc1c14\",\"SessionSetup\":\"e3b0c44298fc1c14\",\"SessionSetupScript\":\"e3b0c44298fc1c14\"},\"copy_files\":[{\"rel_dst\":\"work-infrastructure/.opencode/plugins/gascity.js\",\"src\":\"/home/runner/work/_temp/pocketgrid-city/work-infrastructure/.opencode/plugins/gascity.js\",\"probed\":true,\"content_hash\":\"b55164aff51823502170638c965575d8575ba22097ec807bee89e63e51b57566\"},{\"rel_dst\":\".gc/settings.json\",\"src\":\"/home/runner/work/_temp/pocketgrid-city/.gc/settings.json\",\"probed\":false}]}",
+    "creation_complete_at": "2026-12-21T07:47:54Z",
+    "current_claim_bead_id": "pc-j37",
+    "detached_at": "",
+    "effective_sleep_after_idle": "off",
+    "gc.trigger_bead_id": "pc-j37",
+    "gc.trigger_bead_store_ref": "city",
+    "gc.work_dir": "/home/runner/work/_temp/pocketgrid-city/work-infrastructure",
+    "generation": "2",
+    "idle_claim_nudge_at": "",
+    "idle_claim_nudge_count": "",
+    "idle_claim_nudge_trigger": "",
+    "instance_token": "49261144c9ac2b227cf291a43e52e9f0",
+    "last_woke_at": "2026-12-21T07:47:47Z",
+    "live_hash": "v6:4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+    "mcp_identity": "infrastructure",
+    "pending_create_claim": "",
+    "pending_create_started_at": "",
+    "pool_managed": "true",
+    "primed_at": "2026-12-21T07:47:54Z",
+    "prompt_hash": "0152d71b904dcdbac15350cde3bdaaeb57eabc6ade8e7886b1824d0664404d11",
+    "provider": "pocketgrid-opencode",
+    "provider_kind": "opencode",
+    "requested_sleep_after_idle": "off",
+    "reset_committed_at": "",
+    "resume_flag": "--session",
+    "resume_style": "flag",
+    "session_name": "infrastructure-pc-wisp-80h",
+    "session_origin": "ephemeral",
+    "sleep_capability": "timed_only",
+    "sleep_intent": "",
+    "sleep_policy_fingerprint": "value=off|class=interactive_resume|source=legacy_off|wake=resume|cap=timed_only|deps=|template=infrastructure",
+    "sleep_policy_source": "legacy_off",
+    "sleep_reason": "",
+    "started_config_hash": "v6:e089060fb1ad089e108e7d7025e0f6fd6d03b3115ca516eb858a17825c5b2caa",
+    "started_launch_hash": "v6:e69c05d8e7895c69a5118aa93a36198a27a826fb0a0e67237e01c872e7f6de75",
+    "started_live_hash": "v6:4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+    "started_provision_hash": "v6:a72288359aaaa4e372347a0209ade2ecacdd9ea7197b6dcac82bf8710508dd2a",
+    "state": "awake",
+    "state_reason": "creation_complete",
+    "synced_at": "2026-12-21T07:47:40Z",
+    "template": "infrastructure",
+    "wake_request": "",
+    "wake_requested_at": "",
+    "work_dir": "/home/runner/work/_temp/pocketgrid-city/work-infrastructure"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-82w",
+   "title": "order:notify-on-human-gate-creation",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:47:26Z",
+   "updated_at": "2026-12-21T07:47:28Z",
+   "labels": [
+    "exec",
+    "order-run:notify-on-human-gate-creation",
+    "order-tracking",
+    "order:notify-on-human-gate-creation",
+    "seq:190"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-8b7",
+   "title": "research-1",
+   "status": "open",
+   "issue_type": "session",
+   "priority": 2,
+   "created_at": "2026-12-21T07:46:54Z",
+   "updated_at": "2026-12-21T07:49:18Z",
+   "labels": [
+    "agent:research-1",
+    "gc:session"
+   ],
+   "metadata": {
+    "agent_name": "research-1",
+    "alias": "research-1",
+    "awake_started_at": "2026-12-21T07:46:59.466218432Z",
+    "builtin_ancestor": "opencode",
+    "canonical_instance_name": "research-1",
+    "command": "opencode acp",
+    "continuation_epoch": "1",
+    "continuation_reset_pending": "",
+    "core_hash_breakdown": "{\"version\":\"v6\",\"fields\":{\"AcceptStartupDialogs\":\"38482e6af46cf75b\",\"Command\":\"8d9499c6f1b2e021\",\"CopyFiles\":\"87647ce8b51db036\",\"Env\":\"c9a5392f301dc82f\",\"FPExtra\":\"730fa5bc1a6062f2\",\"Lifecycle\":\"e3b0c44298fc1c14\",\"MCPServers\":\"e3b0c44298fc1c14\",\"MouseOn\":\"b1865da277ec01c2\",\"OverlayDir\":\"e3b0c44298fc1c14\",\"OverlayProviders\":\"4d5ca74f8cf11243\",\"PreStart\":\"e3b0c44298fc1c14\",\"SessionSetup\":\"e3b0c44298fc1c14\",\"SessionSetupScript\":\"e3b0c44298fc1c14\"},\"copy_files\":[{\"rel_dst\":\"work-research-1/.opencode/plugins/gascity.js\",\"src\":\"/home/runner/work/_temp/pocketgrid-city/work-research-1/.opencode/plugins/gascity.js\",\"probed\":true,\"content_hash\":\"b55164aff51823502170638c965575d8575ba22097ec807bee89e63e51b57566\"},{\"rel_dst\":\".gc/settings.json\",\"src\":\"/home/runner/work/_temp/pocketgrid-city/.gc/settings.json\",\"probed\":false}]}",
+    "creation_complete_at": "2026-12-21T07:46:59Z",
+    "current_claim_bead_id": "pc-5tj.1",
+    "currently_processing_bead_id": "pc-5tj.1",
+    "detached_at": "",
+    "effective_sleep_after_idle": "off",
+    "execution_claim_hold": "",
+    "execution_claim_nudge_at": "2026-12-21T07:49:17Z",
+    "execution_claim_nudge_count": "0",
+    "execution_claim_nudge_root": "",
+    "execution_claim_nudge_store_ref": "city",
+    "execution_claim_nudge_work": "pc-5tj.1",
+    "gc.trigger_bead_id": "pc-5tj.1",
+    "gc.trigger_bead_store_ref": "city",
+    "gc.work_dir": "/home/runner/work/_temp/pocketgrid-city/work-research-1",
+    "generation": "2",
+    "idle_claim_nudge_at": "",
+    "idle_claim_nudge_count": "",
+    "idle_claim_nudge_trigger": "",
+    "instance_token": "5e33dc50c0a3338b58871f991e06a376",
+    "last_woke_at": "2026-12-21T07:46:54Z",
+    "live_hash": "v6:4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+    "mcp_identity": "research-1",
+    "pending_create_claim": "",
+    "pending_create_started_at": "",
+    "pool_managed": "true",
+    "primed_at": "2026-12-21T07:46:59Z",
+    "prompt_hash": "8ac9744c641a86e6da4f80dc893e5b5807b15ee94912da097064f926be20bec1",
+    "provider": "pocketgrid-opencode",
+    "provider_kind": "opencode",
+    "requested_sleep_after_idle": "off",
+    "reset_committed_at": "",
+    "resume_flag": "--session",
+    "resume_style": "flag",
+    "session_name": "research-1-pc-wisp-8b7",
+    "session_origin": "ephemeral",
+    "sleep_capability": "timed_only",
+    "sleep_intent": "",
+    "sleep_policy_fingerprint": "value=off|class=interactive_resume|source=legacy_off|wake=resume|cap=timed_only|deps=|template=research-1",
+    "sleep_policy_source": "legacy_off",
+    "sleep_reason": "",
+    "started_config_hash": "v6:00fc09d3747c65e79b96b897e112b18d5af51ce2f883f8829129d08125505fe5",
+    "started_launch_hash": "v6:e69c05d8e7895c69a5118aa93a36198a27a826fb0a0e67237e01c872e7f6de75",
+    "started_live_hash": "v6:4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+    "started_provision_hash": "v6:ab9b95ee7aee2d11d7680cc988c0da451b43f1bc3cf777c2864e7ed569252151",
+    "state": "awake",
+    "state_reason": "creation_complete",
+    "synced_at": "2026-12-21T07:46:54Z",
+    "template": "research-1",
+    "wake_request": "",
+    "wake_requested_at": "",
+    "work_dir": "/home/runner/work/_temp/pocketgrid-city/work-research-1"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-8bd",
+   "title": "order:beads-health",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:44:46Z",
+   "updated_at": "2026-12-21T07:44:47Z",
+   "labels": [
+    "exec",
+    "order-run:beads-health",
+    "order-tracking"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-8xb",
+   "title": "order:beads-health",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:43:46Z",
+   "updated_at": "2026-12-21T07:43:48Z",
+   "labels": [
+    "exec",
+    "order-run:beads-health",
+    "order-tracking"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-9es",
+   "title": "order:jsonl-export",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:43:18Z",
+   "updated_at": "2026-12-21T07:43:21Z",
+   "labels": [
+    "exec",
+    "order-run:jsonl-export",
+    "order-tracking"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-9tj",
+   "title": "order:notify-on-human-gate-creation",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:46:58Z",
+   "updated_at": "2026-12-21T07:47:00Z",
+   "labels": [
+    "exec",
+    "order-run:notify-on-human-gate-creation",
+    "order-tracking",
+    "order:notify-on-human-gate-creation",
+    "seq:148"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-9x7",
+   "title": "order:beads-health",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:49:15Z",
+   "updated_at": "2026-12-21T07:49:16Z",
+   "labels": [
+    "exec",
+    "order-run:beads-health",
+    "order-tracking"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-a6p",
+   "title": "research-2",
+   "status": "open",
+   "issue_type": "session",
+   "priority": 2,
+   "created_at": "2026-12-21T07:47:09Z",
+   "updated_at": "2026-12-21T07:48:18Z",
+   "labels": [
+    "agent:research-2",
+    "gc:session"
+   ],
+   "metadata": {
+    "agent_name": "research-2",
+    "alias": "research-2",
+    "awake_started_at": "2026-12-21T07:47:21.974466668Z",
+    "builtin_ancestor": "opencode",
+    "canonical_instance_name": "research-2",
+    "command": "opencode acp",
+    "continuation_epoch": "1",
+    "continuation_reset_pending": "",
+    "core_hash_breakdown": "{\"version\":\"v6\",\"fields\":{\"AcceptStartupDialogs\":\"38482e6af46cf75b\",\"Command\":\"8d9499c6f1b2e021\",\"CopyFiles\":\"b5944c196e5e28c4\",\"Env\":\"ccf9148fa0da4ac4\",\"FPExtra\":\"730fa5bc1a6062f2\",\"Lifecycle\":\"e3b0c44298fc1c14\",\"MCPServers\":\"e3b0c44298fc1c14\",\"MouseOn\":\"b1865da277ec01c2\",\"OverlayDir\":\"e3b0c44298fc1c14\",\"OverlayProviders\":\"4d5ca74f8cf11243\",\"PreStart\":\"e3b0c44298fc1c14\",\"SessionSetup\":\"e3b0c44298fc1c14\",\"SessionSetupScript\":\"e3b0c44298fc1c14\"},\"copy_files\":[{\"rel_dst\":\"work-research-2/.opencode/plugins/gascity.js\",\"src\":\"/home/runner/work/_temp/pocketgrid-city/work-research-2/.opencode/plugins/gascity.js\",\"probed\":true,\"content_hash\":\"b55164aff51823502170638c965575d8575ba22097ec807bee89e63e51b57566\"},{\"rel_dst\":\".gc/settings.json\",\"src\":\"/home/runner/work/_temp/pocketgrid-city/.gc/settings.json\",\"probed\":false}]}",
+    "creation_complete_at": "2026-12-21T07:47:21Z",
+    "current_claim_bead_id": "pc-3tk.1",
+    "currently_processing_bead_id": "pc-3tk.1",
+    "detached_at": "",
+    "effective_sleep_after_idle": "off",
+    "execution_claim_hold": "not_quiet 2026-12-21T07:48:16Z",
+    "gc.trigger_bead_id": "pc-3tk.1",
+    "gc.trigger_bead_store_ref": "city",
+    "gc.work_dir": "/home/runner/work/_temp/pocketgrid-city/work-research-2",
+    "generation": "2",
+    "idle_claim_nudge_at": "",
+    "idle_claim_nudge_count": "",
+    "idle_claim_nudge_trigger": "",
+    "instance_token": "671b2d6230ddd7dfc529cf8f3f4b3d80",
+    "last_woke_at": "2026-12-21T07:47:15Z",
+    "live_hash": "v6:4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+    "mcp_identity": "research-2",
+    "pending_create_claim": "",
+    "pending_create_started_at": "",
+    "pool_managed": "true",
+    "primed_at": "2026-12-21T07:47:21Z",
+    "prompt_hash": "c18bc7e6d8d8c230e65c11060361ec516ec99cbf84ab300df47f555a109f5b41",
+    "provider": "pocketgrid-opencode",
+    "provider_kind": "opencode",
+    "requested_sleep_after_idle": "off",
+    "reset_committed_at": "",
+    "resume_flag": "--session",
+    "resume_style": "flag",
+    "session_name": "research-2-pc-wisp-a6p",
+    "session_origin": "ephemeral",
+    "sleep_capability": "timed_only",
+    "sleep_intent": "",
+    "sleep_policy_fingerprint": "value=off|class=interactive_resume|source=legacy_off|wake=resume|cap=timed_only|deps=|template=research-2",
+    "sleep_policy_source": "legacy_off",
+    "sleep_reason": "",
+    "started_config_hash": "v6:e4b5bbb0d7c0c7b3c530b29ff4a44b669c3fecd485688695b6a4c2b1f8d4cdac",
+    "started_launch_hash": "v6:e69c05d8e7895c69a5118aa93a36198a27a826fb0a0e67237e01c872e7f6de75",
+    "started_live_hash": "v6:4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+    "started_provision_hash": "v6:f00a70f0ac28d322c8a32800ff8cc82a313618933a801f993238fdce7486baa9",
+    "state": "awake",
+    "state_reason": "creation_complete",
+    "synced_at": "2026-12-21T07:47:09Z",
+    "template": "research-2",
+    "wake_request": "",
+    "wake_requested_at": "",
+    "work_dir": "/home/runner/work/_temp/pocketgrid-city/work-research-2"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-aqg",
+   "title": "engineer-1",
+   "status": "open",
+   "issue_type": "session",
+   "priority": 2,
+   "created_at": "2026-12-21T07:47:03Z",
+   "updated_at": "2026-12-21T07:48:17Z",
+   "labels": [
+    "agent:engineer-1",
+    "gc:session"
+   ],
+   "metadata": {
+    "agent_name": "engineer-1",
+    "alias": "engineer-1",
+    "awake_started_at": "2026-12-21T07:47:22.080569579Z",
+    "builtin_ancestor": "opencode",
+    "canonical_instance_name": "engineer-1",
+    "command": "opencode acp",
+    "continuation_epoch": "1",
+    "continuation_reset_pending": "",
+    "core_hash_breakdown": "{\"version\":\"v6\",\"fields\":{\"AcceptStartupDialogs\":\"38482e6af46cf75b\",\"Command\":\"8d9499c6f1b2e021\",\"CopyFiles\":\"50d32df5c548af88\",\"Env\":\"d7943353a1bcff3a\",\"FPExtra\":\"730fa5bc1a6062f2\",\"Lifecycle\":\"e3b0c44298fc1c14\",\"MCPServers\":\"e3b0c44298fc1c14\",\"MouseOn\":\"b1865da277ec01c2\",\"OverlayDir\":\"e3b0c44298fc1c14\",\"OverlayProviders\":\"4d5ca74f8cf11243\",\"PreStart\":\"e3b0c44298fc1c14\",\"SessionSetup\":\"e3b0c44298fc1c14\",\"SessionSetupScript\":\"e3b0c44298fc1c14\"},\"copy_files\":[{\"rel_dst\":\"work-engineer-1/.opencode/plugins/gascity.js\",\"src\":\"/home/runner/work/_temp/pocketgrid-city/work-engineer-1/.opencode/plugins/gascity.js\",\"probed\":true,\"content_hash\":\"b55164aff51823502170638c965575d8575ba22097ec807bee89e63e51b57566\"},{\"rel_dst\":\".gc/settings.json\",\"src\":\"/home/runner/work/_temp/pocketgrid-city/.gc/settings.json\",\"probed\":false}]}",
+    "creation_complete_at": "2026-12-21T07:47:22Z",
+    "current_claim_bead_id": "pc-5tj.2",
+    "currently_processing_bead_id": "pc-5tj.2",
+    "detached_at": "",
+    "effective_sleep_after_idle": "off",
+    "execution_claim_hold": "not_quiet 2026-12-21T07:48:16Z",
+    "gc.trigger_bead_id": "pc-5tj.2",
+    "gc.trigger_bead_store_ref": "city",
+    "gc.work_dir": "/home/runner/work/_temp/pocketgrid-city/work-engineer-1",
+    "generation": "2",
+    "idle_claim_nudge_at": "",
+    "idle_claim_nudge_count": "",
+    "idle_claim_nudge_trigger": "",
+    "instance_token": "0f2d28c13c312a90842f5713558ddf1b",
+    "last_woke_at": "2026-12-21T07:47:12Z",
+    "live_hash": "v6:4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+    "mcp_identity": "engineer-1",
+    "pending_create_claim": "",
+    "pending_create_started_at": "",
+    "pool_managed": "true",
+    "primed_at": "2026-12-21T07:47:22Z",
+    "prompt_hash": "718cf84dfc6b7fd2c4da2094a2f7672de6a5b332be129ca1e5be60cbc18bf18c",
+    "provider": "pocketgrid-opencode",
+    "provider_kind": "opencode",
+    "requested_sleep_after_idle": "off",
+    "reset_committed_at": "",
+    "resume_flag": "--session",
+    "resume_style": "flag",
+    "session_name": "engineer-1-pc-wisp-aqg",
+    "session_origin": "ephemeral",
+    "sleep_capability": "timed_only",
+    "sleep_intent": "",
+    "sleep_policy_fingerprint": "value=off|class=interactive_resume|source=legacy_off|wake=resume|cap=timed_only|deps=|template=engineer-1",
+    "sleep_policy_source": "legacy_off",
+    "sleep_reason": "",
+    "started_config_hash": "v6:e07ad3f9c0c1c82eb75b9045b18b6e7e3da6f0eef0cda7c20c35e8a2f1047858",
+    "started_launch_hash": "v6:e69c05d8e7895c69a5118aa93a36198a27a826fb0a0e67237e01c872e7f6de75",
+    "started_live_hash": "v6:4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+    "started_provision_hash": "v6:7f28f0d522899fa8198a78b2d1ed80836056cd00a1225154b0c4158ffe027c2c",
+    "state": "awake",
+    "state_reason": "creation_complete",
+    "synced_at": "2026-12-21T07:47:09Z",
+    "template": "engineer-1",
+    "wake_request": "",
+    "wake_requested_at": "",
+    "work_dir": "/home/runner/work/_temp/pocketgrid-city/work-engineer-1"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-ay7",
+   "title": "order:dolt-health",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:44:45Z",
+   "updated_at": "2026-12-21T07:44:46Z",
+   "labels": [
+    "exec",
+    "order-run:dolt-health",
+    "order-tracking"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-ayf",
+   "title": "order:renudge-stale-human-gates",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:48:46Z",
+   "updated_at": "2026-12-21T07:48:48Z",
+   "labels": [
+    "exec",
+    "order-run:renudge-stale-human-gates",
+    "order-tracking"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-b4y",
+   "title": "order:spawn-storm-detect",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:43:43Z",
+   "updated_at": "2026-12-21T07:43:44Z",
+   "labels": [
+    "exec",
+    "order-run:spawn-storm-detect",
+    "order-tracking"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-bes",
+   "title": "order:nudge-mail-sweep",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:43:23Z",
+   "updated_at": "2026-12-21T07:43:25Z",
+   "labels": [
+    "exec",
+    "order-run:nudge-mail-sweep",
+    "order-tracking"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-bfo",
+   "title": "order:beads-health",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:45:46Z",
+   "updated_at": "2026-12-21T07:45:47Z",
+   "labels": [
+    "exec",
+    "order-run:beads-health",
+    "order-tracking"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-bx9",
+   "title": "engineer-3",
+   "status": "open",
+   "issue_type": "session",
+   "priority": 2,
+   "created_at": "2026-12-21T07:47:30Z",
+   "updated_at": "2026-12-21T07:48:15Z",
+   "labels": [
+    "agent:engineer-3",
+    "gc:session"
+   ],
+   "metadata": {
+    "agent_name": "engineer-3",
+    "alias": "engineer-3",
+    "awake_started_at": "2026-12-21T07:47:55.628650803Z",
+    "builtin_ancestor": "opencode",
+    "canonical_instance_name": "engineer-3",
+    "command": "opencode acp",
+    "continuation_epoch": "1",
+    "continuation_reset_pending": "",
+    "core_hash_breakdown": "{\"version\":\"v6\",\"fields\":{\"AcceptStartupDialogs\":\"38482e6af46cf75b\",\"Command\":\"8d9499c6f1b2e021\",\"CopyFiles\":\"1d70d2ca67ba8930\",\"Env\":\"0e0b8aab90539e11\",\"FPExtra\":\"730fa5bc1a6062f2\",\"Lifecycle\":\"e3b0c44298fc1c14\",\"MCPServers\":\"e3b0c44298fc1c14\",\"MouseOn\":\"b1865da277ec01c2\",\"OverlayDir\":\"e3b0c44298fc1c14\",\"OverlayProviders\":\"4d5ca74f8cf11243\",\"PreStart\":\"e3b0c44298fc1c14\",\"SessionSetup\":\"e3b0c44298fc1c14\",\"SessionSetupScript\":\"e3b0c44298fc1c14\"},\"copy_files\":[{\"rel_dst\":\"work-engineer-3/.opencode/plugins/gascity.js\",\"src\":\"/home/runner/work/_temp/pocketgrid-city/work-engineer-3/.opencode/plugins/gascity.js\",\"probed\":true,\"content_hash\":\"b55164aff51823502170638c965575d8575ba22097ec807bee89e63e51b57566\"},{\"rel_dst\":\".gc/settings.json\",\"src\":\"/home/runner/work/_temp/pocketgrid-city/.gc/settings.json\",\"probed\":false}]}",
+    "creation_complete_at": "2026-12-21T07:47:55Z",
+    "current_claim_bead_id": "pc-5tj.4",
+    "detached_at": "",
+    "effective_sleep_after_idle": "off",
+    "gc.trigger_bead_id": "pc-5tj.4",
+    "gc.trigger_bead_store_ref": "city",
+    "gc.work_dir": "/home/runner/work/_temp/pocketgrid-city/work-engineer-3",
+    "generation": "2",
+    "idle_claim_nudge_at": "",
+    "idle_claim_nudge_count": "",
+    "idle_claim_nudge_trigger": "",
+    "instance_token": "0a3b5201ab1d9b3c04dc6ce2a2047c2f",
+    "last_woke_at": "2026-12-21T07:47:44Z",
+    "live_hash": "v6:4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+    "mcp_identity": "engineer-3",
+    "pending_create_claim": "",
+    "pending_create_started_at": "",
+    "pool_managed": "true",
+    "primed_at": "2026-12-21T07:47:55Z",
+    "prompt_hash": "fe329daf124778056313153e2c03e7341d4cf48ba196896d0091e891d02d34f5",
+    "provider": "pocketgrid-opencode",
+    "provider_kind": "opencode",
+    "requested_sleep_after_idle": "off",
+    "reset_committed_at": "",
+    "resume_flag": "--session",
+    "resume_style": "flag",
+    "session_name": "engineer-3-pc-wisp-bx9",
+    "session_origin": "ephemeral",
+    "sleep_capability": "timed_only",
+    "sleep_intent": "",
+    "sleep_policy_fingerprint": "value=off|class=interactive_resume|source=legacy_off|wake=resume|cap=timed_only|deps=|template=engineer-3",
+    "sleep_policy_source": "legacy_off",
+    "sleep_reason": "",
+    "started_config_hash": "v6:9318e8ebbcff018fc8f99485cdd934d1a80c22942685b7756c25b2b45dfc205c",
+    "started_launch_hash": "v6:e69c05d8e7895c69a5118aa93a36198a27a826fb0a0e67237e01c872e7f6de75",
+    "started_live_hash": "v6:4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+    "started_provision_hash": "v6:4d575ba60887626915f8329a96aea3aeec571a5a433f290eae7f384be2424e57",
+    "state": "awake",
+    "state_reason": "creation_complete",
+    "synced_at": "2026-12-21T07:47:40Z",
+    "template": "engineer-3",
+    "wake_request": "",
+    "wake_requested_at": "",
+    "work_dir": "/home/runner/work/_temp/pocketgrid-city/work-engineer-3"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-c4r",
+   "title": "order:gate-sweep",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:43:54Z",
+   "updated_at": "2026-12-21T07:43:55Z",
+   "labels": [
+    "exec",
+    "order-run:gate-sweep",
+    "order-tracking"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-cuy",
+   "title": "order:dolt-health",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:48:03Z",
+   "updated_at": "2026-12-21T07:48:06Z",
+   "labels": [
+    "exec",
+    "order-run:dolt-health",
+    "order-tracking"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-cyh",
+   "title": "order:beads-health",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:43:04Z",
+   "updated_at": "2026-12-21T07:43:06Z",
+   "labels": [
+    "exec",
+    "order-run:beads-health",
+    "order-tracking"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-dfz",
+   "title": "order:nudge-on-route",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:49:17Z",
+   "updated_at": "2026-12-21T07:49:18Z",
+   "labels": [
+    "exec",
+    "order-run:nudge-on-route",
+    "order-tracking",
+    "order:nudge-on-route",
+    "seq:319"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-dus",
+   "title": "order:gate-sweep",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:45:15Z",
+   "updated_at": "2026-12-21T07:45:16Z",
+   "labels": [
+    "exec",
+    "order-run:gate-sweep",
+    "order-tracking"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-e8z",
+   "title": "order:cross-rig-deps",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:48:22Z",
+   "updated_at": "2026-12-21T07:48:24Z",
+   "labels": [
+    "exec",
+    "order-run:cross-rig-deps",
+    "order-tracking"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-fq6",
+   "title": "order:mol-dog-backup",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:42:53Z",
+   "updated_at": "2026-12-21T07:42:55Z",
+   "labels": [
+    "exec",
+    "order-run:mol-dog-backup",
+    "order-tracking"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-ghk",
+   "title": "order:cascade-nudge-on-blocker-close",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:43:53Z",
+   "updated_at": "2026-12-21T07:43:56Z",
+   "labels": [
+    "exec",
+    "order-run:cascade-nudge-on-blocker-close",
+    "order-tracking",
+    "order:cascade-nudge-on-blocker-close",
+    "seq:84"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-hg1",
+   "title": "order:orphan-sweep",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:48:46Z",
+   "updated_at": "2026-12-21T07:48:50Z",
+   "labels": [
+    "exec",
+    "order-run:orphan-sweep",
+    "order-tracking"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-i0d",
+   "title": "order:mol-dog-doctor",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:43:00Z",
+   "updated_at": "2026-12-21T07:43:02Z",
+   "labels": [
+    "exec",
+    "order-run:mol-dog-doctor",
+    "order-tracking"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-ich",
+   "title": "order:mol-dog-doctor",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:48:21Z",
+   "updated_at": "2026-12-21T07:48:22Z",
+   "labels": [
+    "exec",
+    "order-run:mol-dog-doctor",
+    "order-tracking"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-j75",
+   "title": "order:dolt-health",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:43:46Z",
+   "updated_at": "2026-12-21T07:43:47Z",
+   "labels": [
+    "exec",
+    "order-run:dolt-health",
+    "order-tracking"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-jdi",
+   "title": "order:notify-on-human-gate-creation",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:46:46Z",
+   "updated_at": "2026-12-21T07:46:48Z",
+   "labels": [
+    "exec",
+    "order-run:notify-on-human-gate-creation",
+    "order-tracking",
+    "order:notify-on-human-gate-creation",
+    "seq:129"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-jf1",
+   "title": "order:nudge-mail-sweep",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:48:26Z",
+   "updated_at": "2026-12-21T07:48:29Z",
+   "labels": [
+    "exec",
+    "order-run:nudge-mail-sweep",
+    "order-tracking"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-k7a",
+   "title": "order:order-tracking-sweep",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:44:45Z",
+   "updated_at": "2026-12-21T07:44:48Z",
+   "labels": [
+    "exec",
+    "order-run:order-tracking-sweep",
+    "order-tracking"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-k8y",
+   "title": "order:nudge-on-route",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:48:02Z",
+   "updated_at": "2026-12-21T07:48:05Z",
+   "labels": [
+    "exec",
+    "order-run:nudge-on-route",
+    "order-tracking",
+    "order:nudge-on-route",
+    "seq:253"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-koq",
+   "title": "order:gate-sweep",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:48:06Z",
+   "updated_at": "2026-12-21T07:48:09Z",
+   "labels": [
+    "exec",
+    "order-run:gate-sweep",
+    "order-tracking"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-mpd",
+   "title": "order:nudge-on-route",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:46:59Z",
+   "updated_at": "2026-12-21T07:47:01Z",
+   "labels": [
+    "exec",
+    "order-run:nudge-on-route",
+    "order-tracking",
+    "order:nudge-on-route",
+    "seq:149"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-n93",
+   "title": "order:nudge-on-route",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:43:24Z",
+   "updated_at": "2026-12-21T07:43:25Z",
+   "labels": [
+    "exec",
+    "order-run:nudge-on-route",
+    "order-tracking",
+    "order:nudge-on-route",
+    "seq:48"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-nfm",
+   "title": "order:order-tracking-sweep",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:43:25Z",
+   "updated_at": "2026-12-21T07:43:27Z",
+   "labels": [
+    "exec",
+    "order-run:order-tracking-sweep",
+    "order-tracking"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-o4n",
+   "title": "order:dolt-remotes-patrol",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:42:52Z",
+   "updated_at": "2026-12-21T07:42:53Z",
+   "labels": [
+    "exec",
+    "order-run:dolt-remotes-patrol",
+    "order-tracking"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-p2x",
+   "title": "order:orphan-sweep",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:43:25Z",
+   "updated_at": "2026-12-21T07:43:28Z",
+   "labels": [
+    "exec",
+    "order-run:orphan-sweep",
+    "order-tracking"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-p5l",
+   "title": "order:reaper",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:43:41Z",
+   "updated_at": "2026-12-21T07:43:48Z",
+   "labels": [
+    "exec",
+    "order-run:reaper",
+    "order-tracking"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-rqs",
+   "title": "order:notify-on-human-gate-creation",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:46:16Z",
+   "updated_at": "2026-12-21T07:46:17Z",
+   "labels": [
+    "exec",
+    "order-run:notify-on-human-gate-creation",
+    "order-tracking",
+    "order:notify-on-human-gate-creation",
+    "seq:116"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-u0g",
+   "title": "order:cross-rig-deps",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:43:17Z",
+   "updated_at": "2026-12-21T07:43:18Z",
+   "labels": [
+    "exec",
+    "order-run:cross-rig-deps",
+    "order-tracking"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-w6x",
+   "title": "order:cascade-nudge-on-blocker-close",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:44:46Z",
+   "updated_at": "2026-12-21T07:44:50Z",
+   "labels": [
+    "exec",
+    "order-run:cascade-nudge-on-blocker-close",
+    "order-tracking",
+    "order:cascade-nudge-on-blocker-close",
+    "seq:101"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-yjq",
+   "title": "order:prune-branches",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:43:41Z",
+   "updated_at": "2026-12-21T07:43:42Z",
+   "labels": [
+    "exec",
+    "order-run:prune-branches",
+    "order-tracking"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-yl8",
+   "title": "order:notify-on-human-gate-creation",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:48:19Z",
+   "updated_at": "2026-12-21T07:48:21Z",
+   "labels": [
+    "exec",
+    "order-run:notify-on-human-gate-creation",
+    "order-tracking",
+    "order:notify-on-human-gate-creation",
+    "seq:278"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-z4d",
+   "title": "order:beads-health",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:48:04Z",
+   "updated_at": "2026-12-21T07:48:07Z",
+   "labels": [
+    "exec",
+    "order-run:beads-health",
+    "order-tracking"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-zos",
+   "title": "order:gate-sweep",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:46:16Z",
+   "updated_at": "2026-12-21T07:46:17Z",
+   "labels": [
+    "exec",
+    "order-run:gate-sweep",
+    "order-tracking"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-zww",
+   "title": "order:gate-sweep",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:49:16Z",
+   "updated_at": "2026-12-21T07:49:17Z",
+   "labels": [
+    "exec",
+    "order-run:gate-sweep",
+    "order-tracking"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  },
+  {
+   "id": "pc-wisp-zzz",
+   "title": "order:nudge-on-route",
+   "status": "closed",
+   "issue_type": "task",
+   "priority": 2,
+   "created_at": "2026-12-21T07:45:16Z",
+   "updated_at": "2026-12-21T07:45:17Z",
+   "labels": [
+    "exec",
+    "order-run:nudge-on-route",
+    "order-tracking",
+    "order:nudge-on-route",
+    "seq:106"
+   ],
+   "metadata": {
+    "close_reason": "order dispatch completed: tracking bead lifecycle finished"
+   },
+   "no_history": true
+  }
+ ],
+ "sessions": {
+  "filters": {
+   "state": "all"
+  },
+  "ok": true,
+  "schema_version": "1",
+  "sessions": [
+   {
+    "id": "pc-wisp-2dv",
+    "name": "verifier-1",
+    "template": "verifier-1",
+    "provider": "pocketgrid-opencode",
+    "state": "active",
+    "title": "verifier-1",
+    "alias": "verifier-1",
+    "agent_name": "verifier-1",
+    "transport": "acp",
+    "command": "opencode acp",
+    "work_dir": "/home/runner/work/_temp/pocketgrid-city/work-verifier-1",
+    "session_name": "verifier-1-pc-wisp-2dv",
+    "resume_flag": "--session",
+    "resume_style": "flag",
+    "created_at": "2026-12-21T07:47:40Z",
+    "last_active": "2026-12-21T07:49:20.545780741Z",
+    "attached": false,
+    "closed": false
+   },
+   {
+    "id": "pc-wisp-80h",
+    "name": "infrastructure",
+    "template": "infrastructure",
+    "provider": "pocketgrid-opencode",
+    "state": "active",
+    "title": "infrastructure",
+    "alias": "infrastructure",
+    "agent_name": "infrastructure",
+    "transport": "acp",
+    "command": "opencode acp",
+    "work_dir": "/home/runner/work/_temp/pocketgrid-city/work-infrastructure",
+    "session_name": "infrastructure-pc-wisp-80h",
+    "resume_flag": "--session",
+    "resume_style": "flag",
+    "created_at": "2026-12-21T07:47:38Z",
+    "last_active": "2026-12-21T07:49:24.179719254Z",
+    "attached": false,
+    "closed": false
+   },
+   {
+    "id": "pc-wisp-0h6",
+    "name": "engineer-4",
+    "template": "engineer-4",
+    "provider": "pocketgrid-opencode",
+    "state": "active",
+    "title": "engineer-4",
+    "alias": "engineer-4",
+    "agent_name": "engineer-4",
+    "transport": "acp",
+    "command": "opencode acp",
+    "work_dir": "/home/runner/work/_temp/pocketgrid-city/work-engineer-4",
+    "session_name": "engineer-4-pc-wisp-0h6",
+    "resume_flag": "--session",
+    "resume_style": "flag",
+    "created_at": "2026-12-21T07:47:34Z",
+    "last_active": "2026-12-21T07:49:22.666146139Z",
+    "attached": false,
+    "closed": false
+   },
+   {
+    "id": "pc-wisp-bx9",
+    "name": "engineer-3",
+    "template": "engineer-3",
+    "provider": "pocketgrid-opencode",
+    "state": "active",
+    "title": "engineer-3",
+    "alias": "engineer-3",
+    "agent_name": "engineer-3",
+    "transport": "acp",
+    "command": "opencode acp",
+    "work_dir": "/home/runner/work/_temp/pocketgrid-city/work-engineer-3",
+    "session_name": "engineer-3-pc-wisp-bx9",
+    "resume_flag": "--session",
+    "resume_style": "flag",
+    "created_at": "2026-12-21T07:47:30Z",
+    "last_active": "2026-12-21T07:49:20.551969799Z",
+    "attached": false,
+    "closed": false
+   },
+   {
+    "id": "pc-wisp-a6p",
+    "name": "research-2",
+    "template": "research-2",
+    "provider": "pocketgrid-opencode",
+    "state": "active",
+    "title": "research-2",
+    "alias": "research-2",
+    "agent_name": "research-2",
+    "transport": "acp",
+    "command": "opencode acp",
+    "work_dir": "/home/runner/work/_temp/pocketgrid-city/work-research-2",
+    "session_name": "research-2-pc-wisp-a6p",
+    "resume_flag": "--session",
+    "resume_style": "flag",
+    "created_at": "2026-12-21T07:47:09Z",
+    "last_active": "2026-12-21T07:49:21.284300722Z",
+    "attached": false,
+    "closed": false
+   },
+   {
+    "id": "pc-wisp-3z3",
+    "name": "engineer-2",
+    "template": "engineer-2",
+    "provider": "pocketgrid-opencode",
+    "state": "active",
+    "title": "engineer-2",
+    "alias": "engineer-2",
+    "agent_name": "engineer-2",
+    "transport": "acp",
+    "command": "opencode acp",
+    "work_dir": "/home/runner/work/_temp/pocketgrid-city/work-engineer-2",
+    "session_name": "engineer-2-pc-wisp-3z3",
+    "resume_flag": "--session",
+    "resume_style": "flag",
+    "created_at": "2026-12-21T07:47:06Z",
+    "last_active": "2026-12-21T07:49:13.184928661Z",
+    "attached": false,
+    "closed": false
+   },
+   {
+    "id": "pc-wisp-aqg",
+    "name": "engineer-1",
+    "template": "engineer-1",
+    "provider": "pocketgrid-opencode",
+    "state": "active",
+    "title": "engineer-1",
+    "alias": "engineer-1",
+    "agent_name": "engineer-1",
+    "transport": "acp",
+    "command": "opencode acp",
+    "work_dir": "/home/runner/work/_temp/pocketgrid-city/work-engineer-1",
+    "session_name": "engineer-1-pc-wisp-aqg",
+    "resume_flag": "--session",
+    "resume_style": "flag",
+    "created_at": "2026-12-21T07:47:03Z",
+    "last_active": "2026-12-21T07:49:22.016066931Z",
+    "attached": false,
+    "closed": false
+   },
+   {
+    "id": "pc-wisp-8b7",
+    "name": "research-1",
+    "template": "research-1",
+    "provider": "pocketgrid-opencode",
+    "state": "active",
+    "title": "research-1",
+    "alias": "research-1",
+    "agent_name": "research-1",
+    "transport": "acp",
+    "command": "opencode acp",
+    "work_dir": "/home/runner/work/_temp/pocketgrid-city/work-research-1",
+    "session_name": "research-1-pc-wisp-8b7",
+    "resume_flag": "--session",
+    "resume_style": "flag",
+    "created_at": "2026-12-21T07:46:54Z",
+    "last_active": "2026-12-21T07:49:20.887421484Z",
+    "attached": false,
+    "closed": false
+   },
+   {
+    "id": "pc-wisp-040",
+    "name": "coordinator",
+    "template": "coordinator",
+    "provider": "pocketgrid-opencode",
+    "state": "active",
+    "title": "coordinator",
+    "alias": "coordinator",
+    "agent_name": "coordinator",
+    "transport": "acp",
+    "command": "opencode acp",
+    "work_dir": "/home/runner/work/_temp/pocketgrid-city/work-coordinator",
+    "session_name": "coordinator-pc-wisp-040",
+    "resume_flag": "--session",
+    "resume_style": "flag",
+    "created_at": "2026-12-21T07:42:56Z",
+    "last_active": "2026-12-21T07:48:58.845314147Z",
+    "attached": false,
+    "closed": false
+   }
+  ],
+  "summary": {
+   "total": 9,
+   "active": 9,
+   "suspended": 0,
+   "closed": 0
+  }
+ },
+ "status_text": "pocketgrid-city  /home/runner/work/_temp/pocketgrid-city\n  Controller: supervisor-managed (PID 3619)\n  Authority: supervisor process PID 3619\n  Suspended:  no\n\nAgents:\n  bd.dog                  scaled (min=0, max=2)\n    bd.dog-1              unknown  (partial status)\n    bd.dog-2              unknown  (partial status)\n  core.control-dispatcher  unknown  (partial status)\n  coordinator             scaled (min=1, max=1)\n    coordinator           unknown  (partial status)\n  engineer-1              scaled (min=0, max=1)\n    engineer-1            unknown  (partial status)\n  engineer-2              scaled (min=0, max=1)\n    engineer-2            unknown  (partial status)\n  engineer-3              scaled (min=0, max=1)\n    engineer-3            unknown  (partial status)\n  engineer-4              scaled (min=0, max=1)\n    engineer-4            unknown  (partial status)\n  infrastructure          scaled (min=0, max=1)\n    infrastructure        unknown  (partial status)\n  research-1              scaled (min=0, max=1)\n    research-1            unknown  (partial status)\n  research-2              scaled (min=0, max=1)\n    research-2            unknown  (partial status)\n  verifier-1              scaled (min=0, max=1)\n    verifier-1            unknown  (partial status)\n  verifier-2              scaled (min=0, max=1)\n    verifier-2            unknown  (partial status)\n\n0 running, 13 unknown of 13 agents\n  (sessions: loading session snapshot timed out after 1s)\n\nStore health:\n  Path:        /home/runner/work/_temp/pocketgrid-city/.beads/dolt\n  Size:        15.2 MB\n  Live rows:   49\n  Ratio:       0.3 MB/row  (threshold 1.0 MB/row)\n(cache age: 56s \u2014 reconciler may be lagging)\n",
+ "costs_usage_jsonl": ""
+}
