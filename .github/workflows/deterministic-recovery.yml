@@ -5,6 +5,7 @@ on:
     paths:
       - 'factory/deterministic_reconciliation.py'
       - 'factory/test_deterministic_reconciliation.py'
+      - 'factory/validate_deterministic_restore.sh'
       - '.github/workflows/deterministic-recovery.yml'
 permissions:
   contents: read
