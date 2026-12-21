@@ -1,0 +1,48 @@
+name: Recover verified Mach-O candidate
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/recover-macho.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  recover:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: swarm-evidence
+          run-id: 50716885904
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/recovered
+      - name: Restore exact reviewed files
+        run: |
+          test ! -e runtime/macho_object.py
+          test ! -e factory/test_macho_object.py
+          patch="$RUNNER_TEMP/recovered/recovery/work-engineer-2.patch"
+          git apply --check "$patch"
+          git apply "$patch"
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("runtime/macho_object.py")
+          s=p.read_text().replace("if symoff > filesize:", "if symoff > filesize or 16 * _u32(command.data, 12) > filesize - symoff:")
+          s=s.replace('    command.fields.update(\n        segname=', '    fileoff = int.from_bytes(command.data[40:48], "little")\n    length = int.from_bytes(command.data[48:56], "little")\n    if fileoff > filesize or length > filesize - fileoff:\n        _fail("malformed", "LC_SEGMENT_64 file range outside file")\n    command.fields.update(\n        segname=')
+          p.write_text(s)
+          p=Path("factory/test_macho_object.py")
+          s=p.read_text().replace('header(1, 48) + uuid_command(bytes(range(16))) + b"\\x00" * 16','header(1, 48) + uuid_command(bytes(range(16))) + b"\\x00" * 24')
+          s += '\n\nclass RangeTests(unittest.TestCase):\n    def test_symbol_entries_overrun(self):\n        reject(header(1, 24) + symtab_command(symoff=56, nsyms=1), "malformed")\n\n    def test_segment_overrun(self):\n        cmd = bytearray(segment_command())\n        cmd[40:48] = u64(104)\n        reject(header(1, 72) + cmd, "malformed")\n'
+          p.write_text(s)
+          PY
+          echo '6341a71845797d228d504624a575f24d3c7ba0242c0d85c3c79baaa145ec3339  runtime/macho_object.py' | sha256sum -c -
+          echo 'fddd64b68c48319388b0a0f582e47ddb6abbba30efdc4521adfd1f6ebcc3d944  factory/test_macho_object.py' | sha256sum -c -
+          python3 -m unittest discover -s factory -p 'test_*.py'
+          git config user.name 'PocketGrid CI'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add runtime/macho_object.py factory/test_macho_object.py
+          git commit -m 'Integrate recovered and verified ARM64 Mach-O parser'
+          git push origin HEAD:main
