@@ -63,8 +63,10 @@ x86_64. Target triple for every compile: `arm64-apple-ios17.0`.
 
 Follow research/README.md: record source URL, date, probe commit, environment and raw result
 digest; distinguish observed / vendor-reported / inferred / unverified; never invent
-evidence. Probe commit: `e4fe51fe21b3b08fd95c5663e998c80cfa5782dd` (R1; probe extended from
-`128331a6877c03a7126e4ea4553a16c815560440`). Citations raw evidence in `citations/` with
+evidence. Probe commits: `e4fe51fe21b3b08fd95c5663e998c80cfa5782dd` (R1; probe extended from
+`128331a6877c03a7126e4ea4553a16c815560440`) and `734123ee45d94afabd9d56a7fcdceefd38a3011d`
+(FLAG3/4 fixes: wsp round-trip, wsp/wzr words, bound words, HTML-head citation fetch). Citations raw
+evidence in `citations/` with
 digests in doc sections 7 / 7 / 4 / 6 respectively (arithmetic/logical/stack/call).
 
 ## Files

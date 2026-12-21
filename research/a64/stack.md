@@ -6,8 +6,9 @@ compiler-generated examples from `clang -target arm64-apple-ios17.0 -O0` and `-O
 C fixtures, disassembled with `llvm-objdump-18`. Owned files: `research/a64/` (research-1
 only). No runtime source changes.
 
-Evidence classes: **observed** (local tool output; probe commit
-`e4fe51fe21b3b08fd95c5663e998c80cfa5782dd`; capture digests in section headers),
+Evidence classes: **observed** (local tool output; probe commits
+`e4fe51fe21b3b08fd95c5663e998c80cfa5782dd` and
+`734123ee45d94afabd9d56a7fcdceefd38a3011d` (wsp round-trip words); capture digests in section headers),
 **vendor-reported** (Arm pages / DDI 0487; per-page fetch denied by Arm CDN —
 `citations/arm-cdn-denial.txt`, digest
 `68a4f069f19accc1c33643563e683b4f68414f1f73c11e9818585ce09577210b`), **inferred** (marked).

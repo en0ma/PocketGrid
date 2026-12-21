@@ -5,8 +5,10 @@ immediate / shifted forms**, with compiler-generated examples from
 `clang -target arm64-apple-ios17.0 -O0` and `-O1` on owned C fixtures, disassembled with
 `llvm-objdump`. Owned files: `research/a64/` (research-1 only). No runtime source changes.
 
-Evidence classes used below: **observed** (local tool output, probe commit
-`e4fe51fe21b3b08fd95c5663e998c80cfa5782dd`), **vendor-reported** (Arm instruction pages,
+Evidence classes used below: **observed** (local tool output, probe commits
+`e4fe51fe21b3b08fd95c5663e998c80cfa5782dd` and
+`734123ee45d94afabd9d56a7fcdceefd38a3011d` (bound words, HTML-head citation fetch)),
+**vendor-reported** (Arm instruction pages,
 cited per family), **inferred** (marked). Nothing here is copied from proprietary
 implementations.
 
