@@ -27,10 +27,11 @@ for r in roles:
     d = os.path.join(city, "work-" + r)
     head = run(["git", "-C", d, "rev-parse", "HEAD"]).strip()
     branch = run(["git", "-C", d, "symbolic-ref", "--short", "HEAD"]).strip() or "detached"
+    subj = run(["git", "-C", d, "log", "-1", "--format=%s"]).strip()
     st = run(["git", "-C", d, "status", "--porcelain"])
     dirty = [l for l in st.splitlines()
              if l.strip() and not (l[3:].startswith(".opencode/") or l[3:].startswith("work-"))]
-    wt[r] = {"head": head, "branch": branch, "dirty_entries": dirty[:20]}
+    wt[r] = {"head": head, "branch": branch, "subject": subj, "dirty_entries": dirty[:20]}
 
 def loadjson(raw, default):
     try:
@@ -38,9 +39,10 @@ def loadjson(raw, default):
     except Exception:
         return default
 
-beads_raw = run(["gc", "beads", "list", "--format=json", "--all"])
-sess_raw = run(["gc", "session", "list", "--json", "--state", "all"])
-status_raw = run(["gc", "status"])
+GCBIN = os.environ.get("GC_BIN", "/home/runner/work/_temp/gc-bin/gc")
+beads_raw = run([GCBIN, "beads", "list", "--format=json", "--all"])
+sess_raw = run([GCBIN, "session", "list", "--json", "--state", "all"])
+status_raw = run([GCBIN, "status"])
 costs_raw = ""
 usage = os.path.join(city, ".gc", "usage.jsonl")
 if os.path.exists(usage):
