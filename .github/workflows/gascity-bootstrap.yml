@@ -540,7 +540,18 @@ jobs:
           mkdir -p "$RUNNER_TEMP/native-checkpoint"
           cp "$RUNNER_TEMP/native-live/beads.jsonl" "$RUNNER_TEMP/native-checkpoint/live-beads.jsonl"
           cp "$RUNNER_TEMP/native-live/dependency-ids.txt" "$RUNNER_TEMP/native-checkpoint/dependency-ids.txt"
-          tar -czf "$RUNNER_TEMP/native-checkpoint/store.tar.gz" .beads
+          # Dolt shutdown may finish asynchronously; never publish a changing archive.
+          archived=false
+          for attempt in 1 2 3 4 5; do
+            sleep 3
+            if tar -czf "$RUNNER_TEMP/native-checkpoint/store.tar.gz.tmp" .beads; then
+              mv "$RUNNER_TEMP/native-checkpoint/store.tar.gz.tmp" "$RUNNER_TEMP/native-checkpoint/store.tar.gz"
+              archived=true
+              break
+            fi
+            rm -f "$RUNNER_TEMP/native-checkpoint/store.tar.gz.tmp"
+          done
+          test "$archived" = true
           cp claimed-id.txt worker-demand/result.json "$RUNNER_TEMP/native-checkpoint/"
           cd "$RUNNER_TEMP/native-checkpoint"
           sha256sum store.tar.gz claimed-id.txt result.json live-beads.jsonl dependency-ids.txt > SHA256SUMS
