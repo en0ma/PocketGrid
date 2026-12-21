@@ -91,3 +91,26 @@ jobs:
           grep -F 'implement.iteration.1' "$RUNNER_TEMP/check.txt"
           grep -F 'implement.spec' "$RUNNER_TEMP/check.txt"
           gc formula cook pg-check-smoke
+      - name: Exercise native check runtime without inference
+        timeout-minutes: 4
+        run: |
+          cd "$RUNNER_TEMP/native-city"
+          trap 'gc stop || true' EXIT
+          # Close only the first iteration, simulating a worker reporting completion.
+          # The native controller must execute the failing check and create attempt two.
+          gc start
+          gc beads --help
+          gc beads close gc-8
+          found=false
+          for i in $(seq 1 30); do
+            gc beads list --format=json > "$RUNNER_TEMP/runtime-beads.json"
+            if python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); rows=d if isinstance(d,list) else d.get("beads",d.get("issues",[])); assert any(x.get("ref")=="pg-check-smoke.implement.iteration.2" or x.get("metadata",{}).get("gc.step_ref")=="pg-check-smoke.implement.iteration.2" for x in rows)' "$RUNNER_TEMP/runtime-beads.json"; then
+              found=true
+              break
+            fi
+            sleep 3
+          done
+          cat "$RUNNER_TEMP/runtime-beads.json"
+          test "$found" = true
+          gc stop
+          trap - EXIT
