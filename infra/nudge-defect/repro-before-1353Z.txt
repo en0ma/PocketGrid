@@ -1,0 +1,40 @@
+# repro capture 2026-12-21T13:53:30Z BEFORE fix (infrastructure pc-64h)
+# companion to repro-before.txt (coordinator capture 13:32:36Z); not overwritten
+
+$ date -u
+2026-12-21T13:53:30Z
+
+$ gc nudge status pc-wisp-zzhj5
+AGENT       PENDING  IN_FLIGHT  DEAD  SESSION
+verifier-2  3        0          0     verifier-2-pc-wisp-zzhj5
+
+pending  nudge-5d5e86b36c23  due=now  source=sling  Work slung. Check your hook.
+pending  nudge-3b92c6116622  due=now  source=mail  You have mail from coordinator
+pending  nudge-b34a36c91f1a  due=now  source=mail  You have mail from coordinator
+
+dispatch-tick skips (city-wide, all agents, cumulative):
+  not-delivered=1139
+
+$ gc nudge status pc-wisp-040
+AGENT        PENDING  IN_FLIGHT  DEAD  SESSION
+coordinator  1        0          0     coordinator-pc-wisp-040
+
+pending  nudge-c825714e3dd5  due=now  source=mail  You have mail from engineer-3
+
+dispatch-tick skips (city-wide, all agents, cumulative):
+  not-delivered=1139 -> 1141 (live tick during capture)
+
+$ grep worker.operation nudge failed ownership error sample (events.jsonl, live at capture time)
+{"seq":2294,"ts":"2026-12-21T13:48:05Z","subject":"coordinator-pc-wisp-040","payload":{"op_id":"ff3273ae99ff9e23","operation":"nudge","result":"failed","session_name":"coordinator-pc-wisp-040","provider":"pocketgrid-opencode","started_at":"2026-12-21T13:48:05.394769102Z","finished_at":"2026-12-21T13:48:05.394917534Z","duration_ms":0,"delivered":false,"error":"session not found: ACP provider does not own session \"coordinator-pc-wisp-040\""}}
+{"seq":2296,"ts":"2026-12-21T13:48:15Z","subject":"coordinator-pc-wisp-040",...,"error":"session not found: ACP provider does not own session \"coordinator-pc-wisp-040\""}
+
+$ python3 count nudge ops events.jsonl (all history)
+total nudge ops ok/fail: 27 ok / 815 failed
+ownership failures by subject: research-1-pc-wisp-8b7 190, coordinator-pc-wisp-040 143, engineer-1-pc-wisp-aqg 23,
+ verifier-1-pc-wisp-2dv 40, verifier-2-pc-wisp-zzhj5 283, research-2-pc-wisp-a6p 29, infrastructure-pc-wisp-80h 88,
+ verifier-1-pc-wisp-3c2nf 3, engineer-3-pc-wisp-mlycf 15, verifier-1-pc-wisp-ph0h9 1
+(ownership substring "ACP provider does not own session" in error field)
+
+$ pgrep -af "gc nudge poll" (live sidecar pollers at capture)
+288707 ... gc nudge poll --city /home/runner/work/_temp/pocketgrid-city --session coordinator-pc-wisp-040 pc-wisp-040
+564394 ... gc nudge poll --city /home/runner/work/_temp/pocketgrid-city --session engineer-3-pc-wisp-mlycf pc-wisp-mlycf

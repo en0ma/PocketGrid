@@ -1,0 +1,33 @@
+# repro capture 2026-12-21T13:32:36Z BEFORE fix
+
+$ gc nudge status pc-wisp-zzhj5
+AGENT       PENDING  IN_FLIGHT  DEAD  SESSION
+verifier-2  1        0          0     verifier-2-pc-wisp-zzhj5
+
+pending  nudge-5d5e86b36c23  due=now  source=sling  Work slung. Check your hook.
+
+dispatch-tick skips (city-wide, all agents, cumulative):
+  not-delivered=731
+
+$ gc nudge status pc-wisp-040
+AGENT        PENDING  IN_FLIGHT  DEAD  SESSION
+coordinator  0        0          0     coordinator-pc-wisp-040
+
+dispatch-tick skips (city-wide, all agents, cumulative):
+  not-delivered=731
+
+$ gc nudge status pc-wisp-80h
+AGENT           PENDING  IN_FLIGHT  DEAD  SESSION
+infrastructure  0        2          0     infrastructure-pc-wisp-80h
+
+in-flight  nudge-5b745b373493  lease=2026-12-21T13:34:38Z  source=sling  Work slung. Check your hook.
+in-flight  nudge-da4cd4e9a4d2  lease=2026-12-21T13:34:38Z  source=session  Coordinator: sling pc-64h routed to you (convoy pc-pa1) - fix the nudge delivery defect ANOMALY B blocking dispatch; dispatcher nudge undeliverable due to the defect itself, so read bead pc-64h via bd show pc-64h or gc hook. Scope/acceptance/handoff in the bead.
+
+dispatch-tick skips (city-wide, all agents, cumulative):
+  not-delivered=731
+
+$ grep worker.operation nudge failed verifier-2 recent (events.jsonl)
+{"seq":1617,"type":"worker.operation","ts":"2026-12-21T13:32:16.665509723Z","actor":"worker","subject":"verifier-2-pc-wisp-zzhj5","payload":{"op_id":"a32b178efbc31ff5","operation":"nudge","result":"failed","session_name":"verifier-2-pc-wisp-zzhj5","provider":"pocketgrid-opencode","started_at":"2026-12-21T13:32:16.665238384Z","finished_at":"2026-12-21T13:32:16.665413422Z","duration_ms":0,"delivered":false,"error":"session not found: ACP provider does not own session \"verifier-2-pc-wisp-zzhj5\""}}
+{"seq":1619,"type":"worker.operation","ts":"2026-12-21T13:32:21.712470097Z","actor":"worker","subject":"verifier-2-pc-wisp-zzhj5","payload":{"op_id":"ee6741400ddc835c","operation":"nudge","result":"failed","session_name":"verifier-2-pc-wisp-zzhj5","provider":"pocketgrid-opencode","started_at":"2026-12-21T13:32:21.712240413Z","finished_at":"2026-12-21T13:32:21.712387234Z","duration_ms":0,"delivered":false,"error":"session not found: ACP provider does not own session \"verifier-2-pc-wisp-zzhj5\""}}
+{"seq":1633,"type":"worker.operation","ts":"2026-12-21T13:32:28.62622772Z","actor":"worker","subject":"verifier-2-pc-wisp-zzhj5","payload":{"op_id":"12d9e62545284b02","operation":"nudge","result":"failed","session_name":"verifier-2-pc-wisp-zzhj5","provider":"pocketgrid-opencode","started_at":"2026-12-21T13:32:28.624134857Z","finished_at":"2026-12-21T13:32:28.626139664Z","duration_ms":2,"delivered":false,"error":"session not found: ACP provider does not own session \"verifier-2-pc-wisp-zzhj5\""}}
+{"seq":1654,"type":"worker.operation","ts":"2026-12-21T13:32:42.045959016Z","actor":"worker","subject":"verifier-2-pc-wisp-zzhj5","payload":{"op_id":"a8330990a856e9a8","operation":"nudge","result":"failed","session_name":"verifier-2-pc-wisp-zzhj5","provider":"pocketgrid-opencode","started_at":"2026-12-21T13:32:42.04565632Z","finished_at":"2026-12-21T13:32:42.045850372Z","duration_ms":0,"delivered":false,"error":"session not found: ACP provider does not own session \"verifier-2-pc-wisp-zzhj5\""}}
