@@ -55,3 +55,12 @@ class ObjectExecutionTests(unittest.TestCase):
         with patch("runtime.object_execution.extract", return_value=([section],[symbol])):
             with self.assertRaises(ValueError):
                 execute_object(b"")
+
+    def test_nested_call_guest_saved_link(self):
+        from unittest.mock import patch
+        from types import SimpleNamespace
+        words = [0xd10043ff,0xf90003fe,0x94000004,0xf94003fe,0x910043ff,0xd65f03c0,0x52800540,0xd65f03c0]
+        section = SimpleNamespace(name=b"__text",segment=b"__TEXT",address=0,data=struct.pack("<"+"I"*len(words),*words),relocations=[])
+        symbol = SimpleNamespace(name=b"_entry",kind=15,section=1,value=0)
+        with patch("runtime.object_execution.extract",return_value=([section],[symbol])):
+            self.assertEqual(execute_object(b""),42)

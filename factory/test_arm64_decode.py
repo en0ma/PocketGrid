@@ -14,6 +14,9 @@ class DecodeTests(unittest.TestCase):
         self.assertEqual(decode(0xd2e0003f),Instruction("movz",31,64,1<<48))
         self.assertEqual(decode(0x52a00020).immediate,1<<16)
     def test_reject(self):
-        for word in (True,-1,2**32,0,0x94000000,0x52c00000):
+        for word in (True,-1,2**32,0,0x52c00000):
             with self.assertRaises(ValueError):
                 decode(word)
+
+    def test_bl(self):
+        self.assertEqual(decode(0x97ffffff), Instruction("bl", immediate=-4))
