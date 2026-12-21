@@ -60,3 +60,34 @@ jobs:
           grep -F 'pg-implement.review' "$RUNNER_TEMP/formula.txt"
           grep -F 'workflow-finalize' "$RUNNER_TEMP/formula.txt"
           gc formula cook pg-implement --var feature="Guest memory"
+      - name: Verify native dependency graph and check compiler
+        run: |
+          cd "$RUNNER_TEMP/native-city"
+          gc beads show gc-2 --format=json
+          gc beads show gc-3 --format=json
+          gc beads show gc-4 --format=json
+          cat > formulas/pg-check-smoke.toml <<'TOML'
+          formula = "pg-check-smoke"
+          [requires]
+          formula_compiler = ">=2.0.0"
+          [[steps]]
+          id = "implement"
+          title = "Implement fixture"
+          [steps.check]
+          max_attempts = 2
+          [steps.check.check]
+          mode = "exec"
+          path = "scripts/verify.sh"
+          timeout = "30s"
+          [[steps]]
+          id = "review"
+          title = "Review fixture"
+          needs = ["implement"]
+          TOML
+          mkdir -p scripts
+          printf '#!/bin/sh\nexit 1\n' > scripts/verify.sh
+          chmod +x scripts/verify.sh
+          gc formula show pg-check-smoke | tee "$RUNNER_TEMP/check.txt"
+          grep -F 'implement.iteration.1' "$RUNNER_TEMP/check.txt"
+          grep -F 'implement.spec' "$RUNNER_TEMP/check.txt"
+          gc formula cook pg-check-smoke
