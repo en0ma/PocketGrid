@@ -31,6 +31,8 @@ mkdir "$scratch/ledger"
 cd "$scratch/ledger"
 git init
 bd init --prefix pc --quiet
+bd metrics off
+bd config set types.custom "agent,role,rig,convoy,slot,queue,event,message,molecule,gate,merge-request,session"
 bd import --input "$review/proposed-beads.jsonl"
 bd export --output "$review/native-roundtrip.jsonl"
 python3 - "$review" <<'PY'
