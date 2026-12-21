@@ -42,7 +42,8 @@ stated. Labels: vendor-reported public doc/open source.
 Probe commit `99af29e` (fixtures, probes, recorded outputs); document commit `d91da25`
 (inventory files) in worktree `/home/runner/work/_temp/pocketgrid-city/work-research-2`;
 verification follow-up commit `aa4f29a` re-ran every probe byte-exact (see README
-re-verification note).
+re-verification note); review-gap fix commit `d2e81a5` added the A6 requested native
+probe per the pc-ifz review verdict (docs-only).
 Compiler: Ubuntu clang 18.1.3, target `arm64-apple-ios17.0`; linker
 `/usr/lib/llvm-18/bin/ld64.lld`; host Linux x86_64, no Apple SDK/device.
 Raw outputs `research/objc-macho/recorded/` with sha256 in `recorded/digests.txt`.
