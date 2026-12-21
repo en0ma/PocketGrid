@@ -12,7 +12,7 @@ on:
         type: boolean
         default: false
       approved:
-        description: Approve native swarm (requires dedicated OpenRouter key limit of $5 or less)
+        description: Approve native swarm (requires dedicated OpenRouter key limit of $50 or less)
         type: boolean
         default: false
 permissions:
