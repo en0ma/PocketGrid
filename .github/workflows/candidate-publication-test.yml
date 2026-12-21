@@ -1,0 +1,46 @@
+name: Offline candidate publication
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/candidate-publication-test.yml'
+      - 'factory/publish_candidates.sh'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Test actual token and independent candidate publication
+        env:
+          SWARM_PUBLISH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name 'PocketGrid CI'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          city="$RUNNER_TEMP/test-city"
+          mkdir -p "$city"
+          git worktree add --detach "$city/work-engineer-1" HEAD
+          git worktree add --detach "$city/work-engineer-2" HEAD
+          echo 'offline publication test' > "$city/work-engineer-1/publication-test.txt"
+          git -C "$city/work-engineer-1" add publication-test.txt
+          git -C "$city/work-engineer-1" commit -m 'Offline publication fixture'
+          echo '# offline workflow fixture' >> "$city/work-engineer-2/.github/workflows/swarm.yml"
+          git -C "$city/work-engineer-2" add .github/workflows/swarm.yml
+          git -C "$city/work-engineer-2" commit -m 'Restricted workflow fixture'
+          if bash factory/publish_candidates.sh "$city" "$GITHUB_WORKSPACE"; then
+            echo 'Expected restricted candidate rejection'; exit 1
+          fi
+          ref="refs/heads/agent/$GITHUB_RUN_ID/engineer-1"
+          expected="$(git -C "$city/work-engineer-1" rev-parse HEAD)"
+          actual="$(git ls-remote origin "$ref" | cut -f1)"
+          test "$expected" = "$actual"
+          test -z "$(git ls-remote origin "refs/heads/agent/$GITHUB_RUN_ID/engineer-2")"
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$SWARM_PUBLISH_TOKEN" | base64 -w0)" push origin ":$ref"
+          echo 'PASS: ordinary candidate published, restricted candidate rejected, fixture cleaned up'
