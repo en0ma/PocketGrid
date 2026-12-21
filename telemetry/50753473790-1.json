@@ -1,9 +1,9 @@
 {
-  "timestamp": "2026-12-21T07:56:18.266269+00:00",
+  "timestamp": "2026-12-21T07:57:27.971317+00:00",
   "beads": {
     "statuses": {
       "open": 35,
-      "in_progress": 10
+      "in_progress": 9
     },
     "assigned_by_role": {
       "research-2": {
@@ -28,9 +28,6 @@
         "in_progress": 1,
         "open": 6
       },
-      "engineer-4": {
-        "in_progress": 1
-      },
       "infrastructure": {
         "in_progress": 1
       },
@@ -38,7 +35,7 @@
         "in_progress": 1
       }
     },
-    "total": 45
+    "total": 44
   },
   "key_usage": {
     "usage": 5.022558515,
