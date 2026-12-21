@@ -67,5 +67,6 @@ assert isinstance(ready,list), "Unexpected native ready output"
 assert not quarantine.intersection(r["id"] for r in ready), "Quarantine leaked into ready queue"
 for k in quarantine:
     assert b[k]["status"]=="blocked" and not b[k].get("assignee"), k
+    assert not (b[k].get("metadata") or {}).get("gc.routed_to"), k
 (p/"native-result.txt").write_text("Native roundtrip preserved IDs, status, assignees, dependencies and metadata\n")
 PY
