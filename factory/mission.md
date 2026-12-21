@@ -1,18 +1,17 @@
-# Next swarm mission: executable mobile runtime foundations
+# Product swarm mission: expand verified ARM64 execution
 
-Use ROADMAP.md, research/peach/captures and conformance/reference/captures as evidence. The factory is a means, not the product. Deliver independent implementations and tests, not planning documents alone.
+Baseline: compiled-guest run 50741225107 returned 42. This is MH_OBJECT execution, not IPA compatibility. Inspect current main and CI before starting.
 
-## Parallel deliverables
-- Research 1: inventory observed WASM imports by host service, with capture paths and uncertainty. Produce a machine-readable ABI inventory for PG-04.
-- Research 2: inventory public Apple APIs needed by the owned UIKit fixture; identify missing behavioral probes and implement small Swift probes for PG-02/03.
-- Engineer 1: PG-04 bounded guest memory and typed host-call registry, with deterministic failure tests.
-- Engineer 2: PG-06 parse owned ARM64 Mach-O object headers, sections, symbols and BR26 relocation records. Reject malformed offsets. Use synthetic and compiler-generated fixtures where available.
-- Engineer 3: PG-09 implement a small Foundation behavior supported by the published native capture; compare exact observations.
-- Engineer 4: PG-10/11 extend scene geometry into a retained scene with deterministic ordering and hit testing, preserving existing native comparisons.
-- Verifiers: independently inspect candidate commits, run existing and new tests, add adversarial cases, and record exact commit, commands, results and unresolved limitations in beads and committed review records.
-- Infrastructure: support missing build tools and native probe requests only; ensure checkpoints retain committed deliverables.
+Coordinator: create native beads, assign nonoverlapping file ownership and dependencies. Prefer independently reviewable commits. No infrastructure work unless blocking product delivery.
 
-## Acceptance
-Coordinator creates scoped native beads with dependencies and acceptance criteria. Reviewers must fetch or access candidate commits from shared Git worktrees and test those exact revisions. Do not close work merely because code was generated. Do not claim Mach-O execution from parsing. Do not modify expected native observations to fit implementations. Commit useful partial work before drain. Record blocked tasks and next actions. No unauthorized binaries, secrets or proprietary source.
+Research-1: document public A64 arithmetic, logical, stack and call encodings with compiler-generated examples and citations.
+Research-2: inventory Objective-C ABI and Mach-O executable loading requirements from public sources and owned fixtures.
+Engineer-1: extend decoder in runtime/arm64_decode.py and its tests with arithmetic and logical operations. Publish interface early.
+Engineer-2: implement stack and bounded load/store helpers in runtime/arm64_memory.py and dedicated tests. No edits to decoder or execution engine.
+Engineer-3: implement internal call/return and relocation helpers in runtime/arm64_calls.py and dedicated tests. No edits to decoder or execution engine.
+Engineer-4: implement a Foundation behavior against published native captures, in separately owned files.
+Verifier-1: create compiler-generated arithmetic, stack and internal-call fixtures; independently verify exact candidate SHAs.
+Verifier-2: review malformed inputs, run full regressions, and integrate accepted helpers into execution engine only after dependencies pass.
+Infrastructure: preserve candidate commits and beads, monitor session health and budget, assist blocked builds only.
 
-The session is successful only if at least one product candidate has independently reproducible passing evidence. A successful workflow or high task count is not sufficient.
+Use native Gas City task assignment and Beads dependencies. Commit useful partial work before drain. Record exact SHAs, test commands and results. Never weaken tests or modify native expected observations to fit code. No secrets or unauthorized binaries. No direct agent push to main. Maximum ten agents, 120 minutes, $5 dedicated key cap, ten-minute checkpoints, manual continuation. Acceptance requires at least one independently verified product candidate; report partial success per candidate rather than discarding all work if one agent fails.
