@@ -41,7 +41,7 @@ stated. Labels: vendor-reported public doc/open source.
 
 Probe commit `99af29e` (fixtures, probes, recorded outputs); document commit `d91da25`
 (inventory files) in worktree `/home/runner/work/_temp/pocketgrid-city/work-research-2`;
-verification follow-up commit `3eb512e` re-ran every probe byte-exact (see README
+verification follow-up commit `aa4f29a` re-ran every probe byte-exact (see README
 re-verification note).
 Compiler: Ubuntu clang 18.1.3, target `arm64-apple-ios17.0`; linker
 `/usr/lib/llvm-18/bin/ld64.lld`; host Linux x86_64, no Apple SDK/device.
