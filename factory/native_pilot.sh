@@ -4,6 +4,7 @@ root="$GITHUB_WORKSPACE"
 city="$RUNNER_TEMP/pocketgrid-pilot"
 evidence="$RUNNER_TEMP/swarm-evidence"
 mkdir -p "$evidence"
+export PILOT_EVIDENCE="$evidence"
 export GC_BEADS=bd
 python3 - <<'PY'
 import json, os, urllib.request
@@ -16,9 +17,10 @@ model="$(PYTHONPATH="$root/factory" python3 - <<'PY'
 import json,urllib.request
 from model_router import choose_curated
 with urllib.request.urlopen("https://openrouter.ai/api/v1/models",timeout=30) as r: catalog=json.load(r)["data"]
-print(choose_curated(catalog,0.05)[0])
+print(choose_curated([m for m in catalog if not m["id"].endswith(":free")],0.05)[0])
 PY
 )"
+printf '%s\n' "$model" > "$evidence/model.txt"
 export OPENCODE_CONFIG_CONTENT="$(python3 - "$model" <<'PY'
 import json,sys
 print(json.dumps({"model":"openrouter/"+sys.argv[1],"permission":{"*":"allow"},"share":"disabled"}))
@@ -48,7 +50,13 @@ work_dir = "work-engineer"
 min_active_sessions = 0
 max_active_sessions = 1
 TOML
-trap 'timeout 30 gc stop || true' EXIT
+capture() {
+  timeout 15 gc status > "$evidence/status.txt" 2>&1 || true
+  timeout 15 gc beads list --format=json | python3 "$root/factory/bead_diagnostics.py" > "$evidence/beads-summary.json" || true
+  git -C "$city/work-engineer" status --short > "$evidence/worktree-status.txt" || true
+  python3 "$root/factory/recovery_snapshot.py" "$city" "$evidence/recovery" || true
+}
+trap 'capture; timeout 30 gc stop || true' EXIT
 gc start
 printf '%s\n' 'Implement bounded little-endian u32 access in runtime/guest_memory.py' 'Claim your native task using gc hook --claim --json. Add load_u32/store_u32 and focused tests in factory/test_guest_memory.py. Preserve existing behavior. Run tests, commit locally, close your bead only after success. No other changes, no push.' | gc sling engineer --stdin | tee "$evidence/sling.txt"
 base="$(git -C "$root" rev-parse HEAD)"
@@ -56,8 +64,10 @@ candidate=""
 for i in $(seq 1 60); do
   candidate="$(git -C work-engineer rev-parse HEAD)"
   if test "$candidate" != "$base"; then break; fi
+  if (( i % 6 == 0 )); then capture; cat "$evidence/status.txt"; fi
   sleep 10
 done
+capture
 gc stop
 trap - EXIT
 test "$candidate" != "$base"
