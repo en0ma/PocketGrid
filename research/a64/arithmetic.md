@@ -6,7 +6,7 @@ immediate / shifted forms**, with compiler-generated examples from
 `llvm-objdump`. Owned files: `research/a64/` (research-1 only). No runtime source changes.
 
 Evidence classes used below: **observed** (local tool output, probe commit
-`128331a6877c03a7126e4ea4553a16c815560440`), **vendor-reported** (Arm instruction pages,
+`e4fe51fe21b3b08fd95c5663e998c80cfa5782dd`), **vendor-reported** (Arm instruction pages,
 cited per family), **inferred** (marked). Nothing here is copied from proprietary
 implementations.
 

@@ -6,7 +6,7 @@ register forms** (plus the observed `TST` alias), with compiler-generated exampl
 `llvm-objdump-18`. Owned files: `research/a64/` (research-1 only). No runtime source changes.
 
 Evidence classes used below: **observed** (local tool output; probe commit
-`128331a6877c03a7126e4ea4553a16c815560440`; capture digests in section headers),
+`e4fe51fe21b3b08fd95c5663e998c80cfa5782dd`; capture digests in section headers),
 **vendor-reported** (Arm instruction pages / DDI 0487, cited per section; per-page fetch
 denied by the Arm CDN from this environment — denial evidence `citations/arm-cdn-denial.txt`,
 digest `68a4f069f19accc1c33643563e683b4f68414f1f73c11e9818585ce09577210b`), **inferred**
