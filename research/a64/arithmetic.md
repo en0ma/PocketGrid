@@ -48,7 +48,7 @@ Assembler syntax: `add w0, w1, w2` / `add x0, x1, x2` / `adds w0, w1, w2` /
 `sub w0, w1, w2` / `subs w0, w1, w2` (register form, shift omitted = LSL #0).
 
 Observed encodings (llvm-mc `-show-encoding`, probe commit above; full table
-`probe/encodings.txt`, digest `06f3beba41d3579e4040607a33323e72e4c9dd187fc94a919ec58370e50fde07`):
+`probe/encodings.txt`, digest `2c183f8d24bbfc90bcd1b1892138b79048181cb5972f5cfdd5796188195826f0`):
 
 ```
 add w0, w1, w2   -> 0x0b020020    add x0, x1, x2 -> 0x8b020020
@@ -78,7 +78,7 @@ Reproduce (register form, O0):
 
 ```
 clang -target arm64-apple-ios17.0 -O0 -c research/a64/fixtures/arith.c -o /tmp/a.o
-llvm-objdump-18 -d /tmp/a.o        # line "      14: 0b090100     add w0, w8, w9"
+llvm-objdump-18 -d /tmp/a.o        # exact line: "      14: 0b090100     	add	w0, w8, w9"
 ```
 
 (`bash research/a64/probe/reproduce.sh` regenerates every capture file byte-identically;
@@ -144,12 +144,17 @@ every line above appears in the corresponding digest-identified capture file.
 Layout as section 2 with `shift` != 00 and imm6 amount. Shift type bits 23..22:
 00 LSL, 01 LSR, 10 ASR; **11 is reserved/unallocated for ADD/SUB register forms**
 (vendor-reported; observed: `llvm-mc` rejects `add w0, w1, w2, ror #3` with
-`error: expected 'sxtx' 'uxtx' or 'lsl' ...`, probe run 2026-12-21).
+`error: expected 'sxtx' 'uxtx' or 'lsl' with optional integer in range [0, 4]`, probe run
+2026-12-21; raw error in probe/rejections.txt).
 
 Amount bounds (observed assembler rejections, fail-closed):
-- sf=0 (W): imm6 must be < 32 — `add w0, w1, w2, lsl #32` rejected
-  (`error: expected 'lsl', 'lsr' or 'asr' with optional integer in range [0, 31]`).
-- sf=1 (X): imm6 < 64 — `add x0, x1, x2, lsr #64` rejected (range [0, 63]).
+- sf=0 (W): imm6 must be < 32 — `add w0, w1, w2, lsl #32` rejected with
+  `error: expected 'sxtx' 'uxtx' or 'lsl' with optional integer in range [0, 4]`
+  (llvm-mc ADD-family parser reports the extended-register alternative; the [0,31] W-form
+  bound itself is observed: #31 assembles, #32 rejected — probe run 2026-12-21).
+- sf=1 (X): imm6 < 64 — `add x0, x1, x2, lsr #64` rejected with the same
+  `expected 'sxtx' 'uxtx' or 'lsl' with optional integer in range [0, 4]` message
+  (#63 assembles, #64 rejected; raw errors in probe/rejections.txt).
 
 Observed encodings: `add w0,w1,w2,lsl #3 -> 0x0b020c20`;
 `lsr #2 -> 0x0b420820`-family words in probe table (byte-exact in encodings.txt);
@@ -181,7 +186,7 @@ Compiler idiom `__builtin_add_overflow`:
 -O1: `      70: 2b010008     	adds	w8, w0, w1` + `cset w0, vs`.
 
 Unsigned (`addu_flags(unsigned...)`): same `adds` + `cset w0, hs` (-O1 line
-`      14: 1a9f37e0     	cset	w0, hs` in captures/ovf-style fixture `arith.c` O1).
+`      84: 1a9f37e0     	cset	w0, hs` in captures/arith-O1.txt, _addu_flags).
 
 `subs_flags` (SUB overflow) -O1: `      90: 6b010008     	subs	w8, w0, w1` + `cset w0, vs`;
 `subu_flags`: `subs` + `cset w0, lo` (unsigned borrow).
@@ -196,7 +201,8 @@ CMP/CMN aliases: `CMP Wn|Xn, Rm|imm` = SUBS/ADDS with Rd=WZR/XZR (bits 4..0 = 11
 `cmn w0, #100 -> 0x3101901f`; compiler -O1 lines `      b0: 6b01001f     	cmp	w0, w1`,
 `      bc: 7101901f     	cmp	w0, #0x64`, `      c8: 3101901f     	cmn	w0, #0x64`
 (captures/arith-O1.txt). At -O0 the same source emits explicit `subs`/`adds` with WZR-free
-destinations plus `cset` (lines 268/284/2a0 in captures/arith-O0.txt) — alias only when Rd=31.
+destinations plus `cset` (addresses 0x268/0x284/0x2a0 in captures/arith-O0.txt) — alias only
+when Rd=31.
 
 ---
 
@@ -208,10 +214,12 @@ Decoder must raise (fail closed) on:
 3. bit21 != 0 in register forms — fixed 0; nonzero unallocated (vendor-reported fixed field).
 4. ADD/SUB immediate with class != `10001` bits or sh bit22 with imm12 == 0 && sh == 1?
    (imm12==0 with sh=1 is LSL #0 of zero — degenerate; vendor table treats sh as shift select;
-   note: `add x0,x1,#0,lsl #12` assembles; value 0 — not an error, but decode must keep sh semantics).
+   note: `add x0,x1,#0,lsl #12` assembles; value 0 — not an error, but decode must keep sh
+   semantics; raw word `=0` in probe/encodings.txt).
 5. op/S/sf combos outside {ADD,ADDS,SUB,SUBS} do not exist in class 01011/10001 (op=1,S=any SUB family covered).
 6. W-form (sf=0) ADD/SUB immediate: imm12 fine 0-4095; values >= 4096 need sh=1 (assembler rewrites
-   `add w0, w1, #4096` to `#1, lsl #12` — observed llvm-mc canonicalization).
+   `add w0, w1, #4096` to `#1, lsl #12` — observed llvm-mc canonicalization, raw in
+   probe/encodings.txt `; =4096`).
 7. Logical-immediate-style N!=0 rules do not apply here; arithmetic immediates have no N field.
 
 Unverified/absent: ARM ARM DDI 0487 exact "RESERVED" wording per field not re-fetched per bit;

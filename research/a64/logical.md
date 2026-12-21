@@ -45,12 +45,12 @@ Bit masks: `sf = bit31` (0=32-bit W, 1=64-bit X); `opc = bits 30..29` (00 AND, 0
 10 ASR, **11 ROR — valid here, unlike ADD/SUB**); bit21 = 0 fixed (observed 0 in every probe
 word); `Rm = bits 20..16`; `imm6 = bits 15..10` shift amount (0 = no shift, LSL #0);
 `Rn = bits 9..5`; `Rd = bits 4..0`. WZR/XZR=31 legal as Rm/Rn/Rd (observed `eor w0, w1, wzr`
-assembles).
+assembles, word raw in probe/encodings.txt).
 
 Assembler syntax: `and w0, w1, w2` / `and x0, x1, x2` / `orr` / `eor` / `ands w0, w1, w2`.
 
 Observed encodings (llvm-mc `-show-encoding`, probe commit above; full table
-`probe/encodings.txt`, digest `06f3beba41d3579e4040607a33323e72e4c9dd187fc94a919ec58370e50fde07`;
+`probe/encodings.txt`, digest `2c183f8d24bbfc90bcd1b1892138b79048181cb5972f5cfdd5796188195826f0`;
 byte words little-endian):
 
 ```
@@ -106,17 +106,20 @@ Rm right (vendor-reported; observed words below). Shift type **11 = ROR is alloc
 logical register forms** — decoder must NOT reject it here (contrast ADD/SUB where 11 is
 reserved).
 
-Observed encodings (probe table, digest above): `and w0,w1,w2,lsl #3 -> 0x0a020c20`;
+Observed encodings (probe table, digest above; every word raw in probe/encodings.txt):
+`and w0,w1,w2,lsl #3 -> 0x0a020c20`;
 `orr w0,w1,w2,ror #2 -> 0x2ac20820`; `ands w0,w1,w2,asr #1 -> 0x6a820420`;
-`and w0,w1,w2,lsr #2 -> 0x0a420820` (probe run 2026-12-21);
+`and w0,w1,w2,lsr #2 -> 0x0a420820`;
 `and w0,w1,w2,ror #31 -> 0x0ac27c20`; `and x0,x1,x2,ror #63 -> 0x8ac2fc20`;
-`ands x0,x1,x2,lsr #63 -> 0xea42fc20` (llvm-mc run 2026-12-21).
+`ands x0,x1,x2,lsr #63 -> 0xea42fc20` (llvm-mc runs 2026-12-21).
 
-Amount bounds (observed assembler rejections, fail-closed):
+Amount bounds (observed assembler rejections, fail-closed; raw errors verbatim in
+probe/rejections.txt):
 - sf=0 (W): imm6 must be < 32 — `orr w0, w1, w2, ror #32` rejected
   (`error: expected 'lsl', 'lsr' or 'asr' with optional integer in range [0, 31]`);
   `and w0, w1, w2, ror #63` W likewise rejected.
-- sf=1 (X): imm6 < 64 — `and x0, x1, x2, lsl #64` rejected (range [0, 63]).
+- sf=1 (X): imm6 < 64 — `and x0, x1, x2, lsl #64` rejected (`error: expected 'lsl', 'lsr'
+  or 'asr' with optional integer in range [0, 63]`).
 
 ### Compiler examples (shifted)
 
@@ -180,11 +183,13 @@ it as suspect (fail-closed) pending a native probe.
 -O1 compiles to the alias `      70: 721e001f     	tst	w0, #0x4`.
 (captures/logic-{O0,O1}.txt, digests above; reproduce command family same as section 2.)
 
-Unencodable immediates are rejected by the assembler (observed fail-closed):
+Unencodable immediates are rejected by the assembler (observed fail-closed; raw errors
+verbatim in probe/rejections.txt):
 `and w0, w1, #0x1ff1ff` → `error: expected compatible register or logical immediate`;
 `and x0, x1, #0xffffffffffffffff` (all ones) rejected; `eor w0, w1, #0` rejected;
 `and w0, w1, #0xffffffff` (W all ones) rejected. `ands x0, x1, #0xffffffff` assembles
-(N1 immr00 imms31) — all-ones is encodable only through the 64-bit N=1 pattern observed.
+(word 0xf2407c20, probe/encodings.txt; N1 immr00 imms31) — all-ones is encodable only
+through the 64-bit N=1 pattern observed.
 
 ---
 
@@ -196,8 +201,8 @@ compiler -O1 lines `      80: 6a00003f     	tst	w1, w0` (_ands_reg_flags),
 `      90: 6a08001f     	tst	w0, w8` (_tst_imm, after `mov w8, #0xf0f0`),
 `      70: 721e001f     	tst	w0, #0x4` (_ands_flags) in captures/logic-O1.txt.
 At -O0 the same sources emit explicit `ands` with real destinations plus `cset`/`csinc`
-(lines 1cc/1d0, 1ec/1f0 in captures/logic-O0.txt) — alias only when Rd=31, observed compiler
-choice at -O1.
+(addresses 0x1cc/0x1d0, 0x1ec/0x1f0 in captures/logic-O0.txt) — alias only when Rd=31,
+observed compiler choice at -O1.
 
 ---
 

@@ -30,19 +30,23 @@ x86_64. Target triple for every compile: `arm64-apple-ios17.0`.
 
    Substitute fixture `arith.c|logic.c|stack.c|call.c` and `-O0|-O1` per doc section.
 
-3. llvm-mc encoding table:
+3. llvm-mc encoding table (probe extended 2026-12-21 with every ad-hoc word quoted in the
+   docs so each quoted word has committed raw evidence):
 
    ```
    llvm-mc-18 -triple arm64-apple-ios17.0 -show-encoding research/a64/probe/encodings.s
    ```
 
    output `probe/encodings.txt` (digest
-   `06f3beba41d3579e4040607a33323e72e4c9dd187fc94a919ec58370e50fde07`); byte words
+   `2c183f8d24bbfc90bcd1b1892138b79048181cb5972f5cfdd5796188195826f0`); byte words
    little-endian.
 
-4. Assembler rejection probes (fail-closed notes): assemble the offending line with
-   `llvm-mc-18 -triple arm64-apple-ios17.0` and record the error verbatim; observed
-   rejections quoted per doc section (bounds, unencodable immediates, SP mnemonics).
+4. Assembler rejection probes (fail-closed notes): every offending line quoted in the docs
+   is collected in `probe/rejections.s`; raw verbatim errors captured by
+   `llvm-mc-18 -triple arm64-apple-ios17.0 probe/rejections.s > probe/rejections.txt 2>&1`
+   (exit 1 expected), digest
+   `5d9873a7cda1b4510aa0cae792299f055c2c872a35cbb9e1a39e77b9dad4d314`; observed rejections
+   quoted per doc section (bounds, unencodable immediates, SP mnemonics).
 
 ## Evidence rules
 
@@ -58,6 +62,7 @@ evidence in `citations/` with digests in doc sections 7 / 4 / 6 respectively.
 - `stack.md` SP adjust ADD/SUB immediate SP forms; STP/LDP push/pop pairing
 - `call.md` BL/BLR/RET (+ observed BR/B tail companions)
 - `fixtures/*.c` owned C fixtures (compiler examples)
-- `probe/` owned llvm-mc probe (encodings.s -> encodings.txt) and reproduce.sh
+- `probe/` owned llvm-mc probes: encodings.s -> encodings.txt (accepted words),
+  rejections.s -> rejections.txt (verbatim assembler errors), and reproduce.sh
 - `captures/` raw tool output per fixture per -O level (digests in doc headers)
 - `citations/` raw fetch evidence with digests

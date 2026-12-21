@@ -34,7 +34,7 @@ SP adjusts (flag-free); class bits 28..24 = `10001`; bit23=0; `sh = bit22` (0 im
 Immediate value = imm12 << (12*sh).
 
 Observed encodings (llvm-mc probe, `probe/encodings.txt` digest
-`06f3beba41d3579e4040607a33323e72e4c9dd187fc94a919ec58370e50fde07`):
+`2c183f8d24bbfc90bcd1b1892138b79048181cb5972f5cfdd5796188195826f0`):
 
 ```
 sub sp, sp, #16        -> 0xd10043ff   (sf1 op1 S0 imm12=16 Rn31 Rd31)
@@ -77,7 +77,8 @@ Fail-closed notes (SP adjust):
 - imm12=0 with sh=1 is LSL#12 of zero — value 0, not an error, but decode must keep sh
   semantics (same note as arithmetic.md section 6 item 4).
 - imm12 bounds 0-4095 unsigned; assembler canonicalizes `add sp, sp, #4096` to `#1, lsl #12`
-  (observed llvm-mc canonicalization, arithmetic.md section 6 item 6 family).
+  (observed llvm-mc canonicalization, raw `; =4096` word in probe/encodings.txt; family note
+  arithmetic.md section 6 item 6).
 
 ---
 
@@ -153,12 +154,14 @@ Decoder must raise (fail closed) on:
 4. mode bits 24..23 = `00` unobserved — offset/pre/post only {10,11,01} observed; `00`
    unallocated suspect (fail closed, unverified per-page).
 5. imm7 out of range or misaligned: assembler rejections observed — X pairs
-   `index must be a multiple of 8 in range [-512, 504]` (`stp x0,x1,[sp,#512]`,
+   `error: index must be a multiple of 8 in range [-512, 504].` (`stp x0,x1,[sp,#512]`,
    `[sp,#505]`, `[sp,#-513]`, `[sp,#3]`, `ldp x0,x1,[sp,#-9]!` all rejected); W pairs
-   `multiple of 4 in range [-256, 252]` (`stp w0,w1,[sp,#256]`, `[sp,#254]` rejected;
-   `#252`, `#-256` accepted). Boundary words observed accepted: `stp x0,x1,[sp,#504] ->
-   0xa91f87e0`, `[sp,#-512] -> 0xa92007e0`, `stp w0,w1,[sp,#252] -> 0x291f87e0`,
-   `ldp w0,w1,[sp,#-4]! -> 0x29ff87e0` (llvm-mc runs 2026-12-21).
+   `error: index must be a multiple of 4 in range [-256, 252].` (`stp w0,w1,[sp,#256]`,
+   `[sp,#254]` rejected; `#252`, `#-256` accepted). Boundary words observed accepted:
+   `stp x0,x1,[sp,#504] -> 0xa91f87e0`, `[sp,#-512] -> 0xa92007e0`,
+   `stp w0,w1,[sp,#252] -> 0x291f87e0`, `ldp w0,w1,[sp,#-4]! -> 0x29ff87e0`
+   (llvm-mc runs 2026-12-21; raw errors and accepted words in probe/rejections.txt and
+   probe/encodings.txt).
 6. Rn=31 SP required for the observed push/pop idiom; Rn != 31 pairs exist (vendor) but
    were not probed here — not claimed.
 7. SP adjust: sf=0 with Rn=31 is WZR not SP (see section 1 note 1); S bit29=1 flag-setting

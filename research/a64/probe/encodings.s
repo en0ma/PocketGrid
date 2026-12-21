@@ -57,3 +57,27 @@ ret x30
 br x3
 b label
 label:
+; --- ad-hoc words quoted in research/a64/*.md (re-run 2026-12-21, research-1) ---
+add x0, x1, #0, lsl #12
+add w0, w1, #4096
+add sp, sp, #4096
+and w0, w1, w2, lsr #2
+and w0, w1, w2, ror #31
+and x0, x1, x2, ror #63
+ands x0, x1, x2, lsr #63
+ands w0, w1, #0x55555555
+ands x0, x1, #0xffffffff
+and x0, x1, #0xff
+and x0, x1, #0xffffffff00
+orr x0, x1, #0x8000000000000000
+and w0, w1, #0x80000000
+eor w0, w1, wzr
+stp x0, x1, [sp, #504]
+stp x0, x1, [sp, #-512]
+stp w0, w1, [sp, #252]
+ldp w0, w1, [sp, #-4]!
+stp w0, w1, [sp, #-256]
+blr xzr
+ret x0
+ret xzr
+br xzr

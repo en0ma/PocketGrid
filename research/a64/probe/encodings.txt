@@ -55,3 +55,29 @@
 	b	label                           ; encoding: [A,A,A,0b000101AA]
                                         ;   fixup A - offset: 0, value: label, kind: fixup_aarch64_pcrel_branch26
 label:
+	add	x0, x1, #0, lsl #12             ; encoding: [0x20,0x00,0x40,0x91]
+                                        ; =0
+	add	w0, w1, #1, lsl #12             ; encoding: [0x20,0x04,0x40,0x11]
+                                        ; =4096
+	add	sp, sp, #1, lsl #12             ; encoding: [0xff,0x07,0x40,0x91]
+                                        ; =4096
+	and	w0, w1, w2, lsr #2              ; encoding: [0x20,0x08,0x42,0x0a]
+	and	w0, w1, w2, ror #31             ; encoding: [0x20,0x7c,0xc2,0x0a]
+	and	x0, x1, x2, ror #63             ; encoding: [0x20,0xfc,0xc2,0x8a]
+	ands	x0, x1, x2, lsr #63             ; encoding: [0x20,0xfc,0x42,0xea]
+	ands	w0, w1, #0x55555555             ; encoding: [0x20,0xf0,0x00,0x72]
+	ands	x0, x1, #0xffffffff             ; encoding: [0x20,0x7c,0x40,0xf2]
+	and	x0, x1, #0xff                   ; encoding: [0x20,0x1c,0x40,0x92]
+	and	x0, x1, #0xffffffff00           ; encoding: [0x20,0x7c,0x78,0x92]
+	orr	x0, x1, #0x8000000000000000     ; encoding: [0x20,0x00,0x41,0xb2]
+	and	w0, w1, #0x80000000             ; encoding: [0x20,0x00,0x01,0x12]
+	eor	w0, w1, wzr                     ; encoding: [0x20,0x00,0x1f,0x4a]
+	stp	x0, x1, [sp, #504]              ; encoding: [0xe0,0x87,0x1f,0xa9]
+	stp	x0, x1, [sp, #-512]             ; encoding: [0xe0,0x07,0x20,0xa9]
+	stp	w0, w1, [sp, #252]              ; encoding: [0xe0,0x87,0x1f,0x29]
+	ldp	w0, w1, [sp, #-4]!              ; encoding: [0xe0,0x87,0xff,0x29]
+	stp	w0, w1, [sp, #-256]             ; encoding: [0xe0,0x07,0x20,0x29]
+	blr	xzr                             ; encoding: [0xe0,0x03,0x3f,0xd6]
+	ret	x0                              ; encoding: [0x00,0x00,0x5f,0xd6]
+	ret	xzr                             ; encoding: [0xe0,0x03,0x5f,0xd6]
+	br	xzr                             ; encoding: [0xe0,0x03,0x1f,0xd6]

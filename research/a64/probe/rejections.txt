@@ -1,0 +1,58 @@
+probe/rejections.s:6:17: error: expected 'sxtx' 'uxtx' or 'lsl' with optional integer in range [0, 4]
+add w0, w1, w2, ror #3
+                ^
+probe/rejections.s:7:17: error: expected 'sxtx' 'uxtx' or 'lsl' with optional integer in range [0, 4]
+add w0, w1, w2, lsl #32
+                ^
+probe/rejections.s:8:17: error: expected 'sxtx' 'uxtx' or 'lsl' with optional integer in range [0, 4]
+add x0, x1, x2, lsr #64
+                ^
+probe/rejections.s:10:17: error: expected 'lsl', 'lsr' or 'asr' with optional integer in range [0, 31]
+orr w0, w1, w2, ror #32
+                ^
+probe/rejections.s:11:17: error: expected 'lsl', 'lsr' or 'asr' with optional integer in range [0, 31]
+and w0, w1, w2, ror #63
+                ^
+probe/rejections.s:12:17: error: expected 'lsl', 'lsr' or 'asr' with optional integer in range [0, 63]
+and x0, x1, x2, lsl #64
+                ^
+probe/rejections.s:13:13: error: expected compatible register or logical immediate
+and w0, w1, #0x1ff1ff
+            ^
+probe/rejections.s:14:13: error: expected compatible register or logical immediate
+and x0, x1, #0xffffffffffffffff
+            ^
+probe/rejections.s:15:13: error: expected compatible register or logical immediate
+eor w0, w1, #0
+            ^
+probe/rejections.s:16:13: error: expected compatible register or logical immediate
+and w0, w1, #0xffffffff
+            ^
+probe/rejections.s:18:18: error: index must be a multiple of 8 in range [-512, 504].
+stp x0, x1, [sp, #512]
+                 ^
+probe/rejections.s:19:18: error: index must be a multiple of 8 in range [-512, 504].
+stp x0, x1, [sp, #505]
+                 ^
+probe/rejections.s:20:18: error: index must be a multiple of 8 in range [-512, 504].
+stp x0, x1, [sp, #-513]
+                 ^
+probe/rejections.s:21:18: error: index must be a multiple of 8 in range [-512, 504].
+stp x0, x1, [sp, #3]
+                 ^
+probe/rejections.s:22:18: error: index must be a multiple of 8 in range [-512, 504].
+ldp x0, x1, [sp, #-9]!
+                 ^
+probe/rejections.s:23:18: error: index must be a multiple of 4 in range [-256, 252].
+stp w0, w1, [sp, #256]
+                 ^
+probe/rejections.s:24:18: error: index must be a multiple of 4 in range [-256, 252].
+stp w0, w1, [sp, #254]
+                 ^
+probe/rejections.s:26:5: error: invalid operand for instruction
+blr sp
+    ^
+probe/rejections.s:27:4: error: expected label or encodable integer pc offset
+bl #-1
+   ^
+	.section	__TEXT,__text,regular,pure_instructions

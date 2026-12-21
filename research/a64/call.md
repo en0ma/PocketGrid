@@ -35,12 +35,12 @@ branch range ±128 MiB vendor-reported, **unverified numerically here** (assembl
 labels; relocation observed instead).
 
 Assembler: `bl direct` (label or encodable integer pc offset; `bl #-1` rejected observed:
-`error: expected label or encodable integer pc offset`).
+`error: expected label or encodable integer pc offset`, raw in probe/rejections.txt).
 
 Observed: llvm-mc probe `bl label ; encoding: [A,A,A,0b100101AA]` with
 `fixup A - offset: 0, value: label, kind: fixup_aarch64_pcrel_call26`
 (`probe/encodings.txt`, digest
-`06f3beba41d3579e4040607a33323e72e4c9dd187fc94a919ec58370e50fde07`) — op bits
+`2c183f8d24bbfc90bcd1b1892138b79048181cb5972f5cfdd5796188195826f0`) — op bits
 `100101` literal observed in the encoding placeholder.
 
 Compiler-generated examples (fixture `fixtures/call.c`; exact lines from
@@ -80,9 +80,9 @@ Masks: bits 31..25 = `1101011` fixed; `opc = bits 24..21` (BR=0000, BLR=0001, RE
 bits 20..16 = `11111` fixed; bits 15..10 = `000000` fixed; `Rn = bits 9..5` target register;
 bits 4..0 = `00000` fixed. LR=x30 linked (vendor-reported).
 
-Assembler: `blr x8` ; `blr xzr` assembles (observed `[0xe0,0x03,0x3f,0xd6]` word 0xd63f03e0)
-but `blr sp` rejected (`error: invalid operand for instruction`, observed llvm-mc run
-2026-12-21).
+Assembler: `blr x8` ; `blr xzr` assembles (observed `[0xe0,0x03,0x3f,0xd6]` word 0xd63f03e0,
+probe/encodings.txt) but `blr sp` rejected (`error: invalid operand for instruction`, raw in
+probe/rejections.txt, llvm-mc run 2026-12-21).
 
 Observed encodings: `blr x8 -> 0xd63f0100` (probe table; Rn=8 bits 9..5 = 8).
 
@@ -108,10 +108,11 @@ Bit layout (vendor-reported RET page; observed):
 Masks as section 2 with opc=0010; `Rn = bits 9..5` = x30 LR by default; `ret` and
 `ret x30` assemble to the identical word `0xd65f03c0` (observed probe table lines for both
 mnemonics, bytes `[0xc0,0x03,0x5f,0xd6]`) — default register is LR, encoding field Rn=30.
-`ret x0` assembles (observed `[0x00,0x00,0x5f,0xd6]` word 0xd65f0000, Rn=0) — non-LR return
-assembles but violates the ABI frame-record convention (vendor-reported Apple page: frame
-record rules); decoder must not assume Rn=30 only.
-`ret xzr` assembles observed (`[0xe0,0x03,0x5f,0xd6]` word 0xd65f03e0, Rn=31).
+`ret x0` assembles (observed `[0x00,0x00,0x5f,0xd6]` word 0xd65f0000, Rn=0,
+probe/encodings.txt) — non-LR return assembles but violates the ABI frame-record convention
+(vendor-reported Apple page: frame record rules); decoder must not assume Rn=30 only.
+`ret xzr` assembles observed (`[0xe0,0x03,0x5f,0xd6]` word 0xd65f03e0, Rn=31,
+probe/encodings.txt).
 
 Compiler-generated examples: every non-tail function epilogue ends `ret`:
 `ret_void(void) { return 73; }` -O0 `      84: d65f03c0     	ret` (captures/call-O0.txt
@@ -150,10 +151,12 @@ Decoder must raise (fail closed) on:
 4. imm26 field is 26-bit signed; overflow/truncation not locally testable (relocations
    observed instead) — range ±128 MiB vendor-reported unverified; do not assume bounds
    without native probe.
-5. `blr sp` rejected by assembler (observed `error: invalid operand for instruction`);
-   `blr xzr`, `br xzr`, `ret xzr` all assemble (observed words in sections 2-3) — Rn=31
-   encodes WZR for register branches; the SP-mnemonic rejection is assembler-level, raw
-   Rn=31 BLR word unprobed — unverified whether unallocated.
+5. `blr sp` rejected by assembler (observed `error: invalid operand for instruction`,
+   probe/rejections.txt); `blr xzr` word `0xd63f03e0`, `br xzr` word `0xd61f03e0`,
+   `ret xzr` word `0xd65f03e0` all assemble (observed words, probe/encodings.txt) — Rn=31
+   encodes WZR for register branches; the SP-mnemonic rejection is assembler-level. Whether
+   Rn=31 BLR/BR/RET are architecturally unallocated is unverified (no native probe) — decoder
+   may fail closed pending native measurement rather than assume.
 6. RET with Rn != 30 assembles (observed x0/xzr) — ABI-invalid but encodable; decoder must
    decode, capability/ABI reporting separate (Apple frame-record rules vendor-reported).
 7. Tail-call B after `add` (call_tail -O1) keeps LR of caller — link omitted; decoder must
