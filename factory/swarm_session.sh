@@ -54,18 +54,25 @@ dolt config --global --add user.email '41898282+github-actions[bot]@users.norepl
 gc init "$city" --file "$RUNNER_TEMP/pocketgrid.toml" --no-start
 cd "$city"
 if test -n "${RESUME_RUN_ID:-}"; then
-  echo "Artifact restore requires a validated downloaded checkpoint; legacy branch resume disabled" >&2
-  exit 1
+  checkpoint="$(python3 "$root/factory/select_checkpoint.py" "$RUNNER_TEMP/resume-evidence/checkpoints")"
+  base="$(cat "$checkpoint/base")"
+  git -C "$root" cat-file -e "$base^{commit}"
+  bd import --input "$checkpoint/beads.jsonl"
 fi
 roles=(coordinator research-1 research-2 engineer-1 engineer-2 engineer-3 engineer-4 verifier-1 verifier-2 infrastructure)
 for role in "${roles[@]:0:max}"; do
   mkdir -p "agents/$role"
   if test -n "${RESUME_RUN_ID:-}"; then
-    if git -C "$root" fetch origin "refs/heads/agent/$RESUME_RUN_ID/$role"; then
-      git -C "$root" worktree add --detach "$city/work-$role" FETCH_HEAD
-    else
-      echo "Missing candidate branch for $role; refusing unsafe resume" >&2
-      exit 1
+    head="$(cat "$checkpoint/$role.head")"
+    if test -f "$checkpoint/$role.bundle"; then
+      git -C "$root" bundle verify "$checkpoint/$role.bundle"
+      git -C "$root" fetch "$checkpoint/$role.bundle" HEAD
+    fi
+    git -C "$root" worktree add --detach "$city/work-$role" "$head"
+    if test -s "$checkpoint/recovery/work-$role.patch"; then
+      test "$(cat "$checkpoint/recovery/work-$role.base")" = "$head"
+      git -C "$city/work-$role" apply --check "$checkpoint/recovery/work-$role.patch"
+      git -C "$city/work-$role" apply "$checkpoint/recovery/work-$role.patch"
     fi
   else
     git -C "$root" worktree add --detach "$city/work-$role" HEAD

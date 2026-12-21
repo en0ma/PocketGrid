@@ -1,8 +1,5 @@
 name: PocketGrid swarm
 on:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/swarm.yml']
   workflow_dispatch:
     inputs:
       resume_run_id:
@@ -20,12 +17,13 @@ on:
         default: false
 permissions:
   contents: write
+  actions: read
 concurrency:
   group: pocketgrid-swarm
   cancel-in-progress: false
 jobs:
   swarm:
-    if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.approved == true) || (github.event_name == 'push' && github.event.head_commit.message == 'Authorize PocketGrid swarm session 2026-12-21 A'))
+    if: github.ref == 'refs/heads/main' && inputs.approved == true
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     env:
@@ -80,6 +78,13 @@ jobs:
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: bash factory/parallel_pilot.sh
+      - uses: actions/download-artifact@v4
+        if: inputs.resume_run_id != '' && !inputs.native_pilot
+        with:
+          name: swarm-evidence
+          path: ${{ runner.temp }}/resume-evidence
+          run-id: ${{ inputs.resume_run_id }}
+          github-token: ${{ github.token }}
       - name: Run ten-role native product swarm
         if: github.event_name == 'push' || !inputs.native_pilot
         env:
