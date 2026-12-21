@@ -1,14 +1,11 @@
 {
-  "timestamp": "2026-12-21T14:08:13.366765+00:00",
+  "timestamp": "2026-12-21T14:09:15.615609+00:00",
   "beads": {
     "statuses": {
-      "open": 38,
-      "in_progress": 5
+      "open": 41,
+      "in_progress": 4
     },
     "assigned_by_role": {
-      "verifier-1": {
-        "in_progress": 1
-      },
       "infrastructure": {
         "in_progress": 2
       },
@@ -23,12 +20,12 @@
         "open": 3
       }
     },
-    "total": 43
+    "total": 45
   },
   "key_usage": {
-    "usage": 10.61802703,
+    "usage": 10.68858209,
     "limit": 50,
-    "limit_remaining": 39.38197297
+    "limit_remaining": 39.31141791
   },
   "run_id": "50804973666",
   "attempt": "1"
