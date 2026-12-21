@@ -78,6 +78,10 @@ done
 capture
 gc stop
 trap - EXIT
+candidate="$(git -C work-engineer rev-parse HEAD)"
+if test "$candidate" != "$base"; then
+  git -C work-engineer format-patch --stdout "$base..$candidate" > "$evidence/unaccepted-candidate.patch"
+fi
 test "$candidate" != "$base"
 test "$closed" = true
 git -C work-engineer diff --name-only "$base" "$candidate" > "$evidence/changed.txt"

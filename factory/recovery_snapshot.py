@@ -2,7 +2,7 @@
 import re,subprocess,sys
 from pathlib import Path
 
-ROLE=re.compile(r"work-(coordinator|research-[12]|engineer-[1-4]|verifier-[12]|infrastructure)")
+ROLE=re.compile(r"work-(coordinator|research-[12]|engineer(?:-[1-4])?|verifier-[12]|infrastructure)")
 ROOTS={"runtime","sdk","engine","conformance","research","backends","platform","agents","streaming"}
 SUFFIXES={".py",".swift",".c",".h",".cpp",".hpp",".m",".mm",".rs",".ts",".js",".md",".json",".toml"}
 SECRET=re.compile(rb"(?i)(sk-or-v1-|gh[pousr]_[a-z0-9]+|github_pat_|-----BEGIN [A-Z ]*PRIVATE KEY-----|(?:api[_-]?key|password|secret|token)\s*[:=]\s*[\"'][^\"'\s]{8,})")
@@ -10,7 +10,7 @@ def git(work,*args):
     return subprocess.check_output(["git","-C",str(work),*args],timeout=15)
 def allowed(name):
     p=Path(name)
-    return len(p.parts)>1 and p.parts[0] in ROOTS and p.suffix in SUFFIXES and all(not x.startswith(".") for x in p.parts) and not any(x in name.lower() for x in ("credential","secret","password","token","private_key"))
+    return len(p.parts)>1 and (p.parts[0] in ROOTS or (len(p.parts)==2 and p.parts[0]=="factory" and p.name.startswith("test_") and p.suffix==".py")) and p.suffix in SUFFIXES and all(not x.startswith(".") for x in p.parts) and not any(x in name.lower() for x in ("credential","secret","password","token","private_key"))
 def snapshot(work,dest):
     names=set(git(work,"diff","--name-only","-z","HEAD").decode().split("\0"))
     names.update(git(work,"ls-files","--others","--exclude-standard","-z").decode().split("\0"))
