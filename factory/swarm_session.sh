@@ -43,6 +43,11 @@ if test "${RESUME_RUN_ID:-}" = 50867841821 || test -f "$RUNNER_TEMP/resume-evide
   test -s "$RUNNER_TEMP/resume-evidence/reconciliation.json"
   test "$max" = 10
 fi
+if test "${RELEASE_RECONCILED:-false}" = true; then
+  $gate || { echo "Release requires a reconciliation artifact"; exit 1; }
+  python3 "$root/factory/reconciliation_release.py" "$RUNNER_TEMP/resume-evidence"
+  gate=false
+fi
 initial_max="$max"
 if $gate; then initial_max=1; fi
 cat > "$RUNNER_TEMP/pocketgrid.toml" <<TOML
@@ -140,6 +145,7 @@ else
     gc stop
     python3 "$root/factory/reconciliation_gate.py" verify "$city" "$evidence" "$RESUME_RUN_ID"
     bash "$root/factory/artifact_checkpoint.sh" "$city" "$root" "$evidence"
+    python3 "$root/factory/reconciliation_release.py" "$evidence" seal
     trap - EXIT
     echo "Reconciliation complete; workers remain held pending review."
     exit 0
