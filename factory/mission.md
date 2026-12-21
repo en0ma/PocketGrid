@@ -1,17 +1,19 @@
-# Product swarm mission: expand verified ARM64 execution
+# Product swarm mission: compiler-backed ARM64 function execution
 
-Baseline: compiled-guest run 50741225107 returned 42. This is MH_OBJECT execution, not IPA compatibility. Inspect current main and CI before starting.
+Baseline: main executes a bounded subset of owned ARM64 MH_OBJECT fixtures: MOVZ, arithmetic/logical operations, unsigned-offset LDR/STR, a bounded synthetic stack, direct branches, and internal BL/RET. This is experimental object execution, not IPA or general ABI compatibility.
 
-Coordinator: create native beads, assign nonoverlapping file ownership and dependencies. Prefer independently reviewable commits. No infrastructure work unless blocking product delivery.
+Goal: execute an owned compiler-generated, multi-function ARM64 object through the bounded runtime. The minimum feature set is STP/LDP register-pair instructions, pre-/post-indexed stack addressing, and correct guest x30 link-register semantics. The open x30 finding must be fixed: BL saves an absolute guest return address and RET validates/uses that absolute address.
 
-Research-1: document public A64 arithmetic, logical, stack and call encodings with compiler-generated examples and citations.
-Research-2: inventory Objective-C ABI and Mach-O executable loading requirements from public sources and owned fixtures.
-Engineer-1: extend decoder in runtime/arm64_decode.py and its tests with arithmetic and logical operations. Publish interface early.
-Engineer-2: implement stack and bounded load/store helpers in runtime/arm64_memory.py and dedicated tests. No edits to decoder or execution engine.
-Engineer-3: implement internal call/return and relocation helpers in runtime/arm64_calls.py and dedicated tests. No edits to decoder or execution engine.
-Engineer-4: implement a Foundation behavior against published native captures, in separately owned files.
-Verifier-1: create compiler-generated arithmetic, stack and internal-call fixtures; independently verify exact candidate SHAs.
-Verifier-2: review malformed inputs, run full regressions, and integrate accepted helpers into execution engine only after dependencies pass.
-Infrastructure: preserve candidate commits and beads, monitor session health and budget, assist blocked builds only.
+Coordinator: create native beads with explicit file ownership, dependencies, acceptance criteria, and independent verification. Prefer small, reviewable candidate commits. No infrastructure work unless it blocks the product goal.
 
-Use native Gas City task assignment and Beads dependencies. Commit useful partial work before drain. Record exact SHAs, test commands and results. Never weaken tests or modify native expected observations to fit code. No secrets or unauthorized binaries. No direct agent push to main. Maximum ten agents, 120 minutes, $5 dedicated key cap, ten-minute checkpoints, manual continuation. Acceptance requires at least one independently verified product candidate; report partial success per candidate rather than discarding all work if one agent fails.
+Research-1: document public A64 encodings and semantics for STP/LDP plus pre-/post-indexed addressing; include compiler-generated examples and public citations.
+Research-2: build an owned compiler-generated multi-function Mach-O object fixture and inventory its required relocations/instructions. Record exact compiler command, architecture, object hash, and expected result.
+Engineer-1: extend runtime/arm64_decode.py and its dedicated tests for the required pair and addressing forms. Fail closed for unsupported/reserved encodings. Do not modify the execution engine.
+Engineer-2: extend bounded stack/memory helpers and their dedicated tests for pair-access validation and pre-/post-index stack semantics. Preserve alignment, bounds, and no-write-on-rejection guarantees. Do not modify the decoder or execution engine.
+Engineer-3: integrate accepted decoder and memory interfaces in runtime/object_execution.py. Implement STP/LDP and pre-/post-index execution only after validation, and fix x30 to hold absolute guest addresses across BL/RET. Add execution regressions, including nonzero __text addresses. Do not modify decoder or memory-helper source.
+Engineer-4: add the owned compiler-generated fixture and reproducible end-to-end acceptance test. Keep fixture provenance and expected output explicit.
+Verifier-1: independently inspect exact candidate SHAs, run unit and end-to-end tests, and add malformed-encoding, out-of-bounds, alignment, and x30-observability cases.
+Verifier-2: review relocations, branch targets, instruction-budget behavior, and test isolation; integrate only verified candidates.
+Infrastructure: preserve beads, candidate commits, diagnostics, and ten-minute checkpoints; monitor the session and budget.
+
+Use native Gas City task assignment and Beads dependencies. No direct agent push to main. Maximum ten agents, 120 minutes, $5 dedicated-key cap, and manual continuation only. Never weaken tests or alter expected native observations to fit an implementation. Acceptance requires an independently verified compiler-generated multi-function object execution, with partial results reported separately.
