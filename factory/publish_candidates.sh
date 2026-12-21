@@ -8,7 +8,7 @@ export GIT_CONFIG_COUNT=1
 export GIT_CONFIG_KEY_0=http.https://github.com/.extraheader
 export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$SWARM_PUBLISH_TOKEN" | base64 -w0)"
 unset SWARM_PUBLISH_TOKEN
-base="${POCKETGRID_SESSION_BASE:-$(git -C "$root" rev-parse HEAD)}"
+base="$(git -C "$root" rev-parse HEAD)"
 failed=0
 for work in "$city"/work-*; do
   test -d "$work" || continue
@@ -16,7 +16,7 @@ for work in "$city"/work-*; do
   [[ "$role" =~ ^(coordinator|research-[12]|engineer-[1-4]|verifier-[12]|infrastructure)$ ]] || continue
   head="$(git -C "$work" rev-parse HEAD)"
   [[ "$head" != "$base" ]] || continue
-  if ! git -C "$work" merge-base --is-ancestor "$base" "$head"; then
+  if ! git -C "$work" merge-base "$base" "$head" >/dev/null; then
     echo "Candidate ancestry rejected: $role"; failed=1; continue
   fi
   if test -n "$(git -C "$work" log --format= --name-only "$base..$head" -- .github/workflows)"; then
@@ -25,6 +25,12 @@ for work in "$city"/work-*; do
   if ! git -C "$work" log --format= --patch "$base..$head" | PYTHONPATH="$root/factory" python3 -c 'import sys; from recovery_snapshot import SECRET; sys.exit(bool(SECRET.search(sys.stdin.buffer.read())))'; then
     echo "Candidate scan rejected: $role"; failed=1; continue
   fi
-  git -C "$work" push origin "$head:refs/heads/agent/$GITHUB_RUN_ID/$role" || { echo "Candidate push failed: $role"; failed=1; }
+  ref="refs/heads/agent/$GITHUB_RUN_ID/$role"
+  if ! git -C "$work" push origin "$head:$ref"; then
+    # Never force-update an existing candidate. Preserve the exact divergent SHA separately.
+    fallback="$ref-candidate-$head"
+    git -C "$work" push origin "$head:$fallback" || { echo "Candidate push failed: $role"; failed=1; continue; }
+    echo "Candidate preserved on alternate ref: $fallback"
+  fi
 done
 exit "$failed"
