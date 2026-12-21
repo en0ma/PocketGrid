@@ -128,7 +128,7 @@ Not in scope mnemonics but observed in compiler output; recorded not invented.
 `call_indirect` -O1 tail-calls: `      10: d61f0060     	br	x3` (Rn=3, word 0xd61f0060,
 captures/call-O1.txt line 13) — BR same layout as section 2 with opc=0000.
 `call_tail(int a) { return direct(a + 1); }` -O1 tail-calls: `      18: 14000000     	b	0x18 <_call_tail+0x4>`
-reloc 0x18 `ARM64_RELOC_BRANCH26 _direct` (captures/call-O1.txt line 17 + relocations);
+reloc `0000000000000018 ARM64_RELOC_BRANCH26     _direct` (captures/call-O1.txt line 17 + relocations);
 `call_direct` -O1 likewise `       0: 14000000     	b	0x0 <ltmp0>` reloc 0x0 `_direct`.
 B layout: op bits 31..26 = `000101`, imm26 bits 25..0 (probe `b label ; encoding:
 [A,A,A,0b000101AA] fixup ... fixup_aarch64_pcrel_branch26`); no link, LR untouched
