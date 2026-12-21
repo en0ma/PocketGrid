@@ -22,11 +22,11 @@ def decode(word):
         if shift >= width:
             raise ValueError("reserved MOVZ encoding")
         return Instruction("movz", word & 31, width, ((word >> 5) & 0xffff) << shift)
-    if word & 0xfc000000 == 0x14000000:
+    if word & 0x7c000000 == 0x14000000:
         imm = word & 0x3ffffff
         if imm & 0x2000000:
             imm -= 1 << 26
-        return Instruction("b", immediate=imm * 4)
+        return Instruction("bl" if word >> 31 else "b", immediate=imm * 4)
     if word == 0xd65f03c0:
         return Instruction("ret")
     width = 64 if word >> 31 else 32

@@ -3,6 +3,7 @@ from runtime.macho_records import extract
 from runtime.arm64_decode import decode
 from runtime.guest_memory import GuestMemory
 from runtime.arm64_memory import load, store
+from runtime.arm64_calls import resolve_relocation, check_internal_target
 
 def execute_object(image, *, max_steps=64, entry=b"_entry"):
     if type(max_steps) is not int or not 1 <= max_steps <= 10000:
@@ -16,14 +17,23 @@ def execute_object(image, *, max_steps=64, entry=b"_entry"):
         raise ValueError("invalid text size")
     relocations = {}
     for r in section.relocations:
-        if (r.offset % 4 or r.offset in relocations or not r.external
+        if (r.offset % 4 or r.offset in relocations 
                 or not r.pcrel or r.width != 4 or r.kind != 2):
             raise ValueError("unsupported relocation")
-        symbol = symbols[r.symbol]
-        if symbol.name != b"_host_add" or symbol.kind != 1 or symbol.section != 0:
-            raise ValueError("unapproved host symbol")
-        relocations[r.offset] = symbol.name
+        symbol = symbols[r.symbol] if r.external else None
+        if symbol is not None and symbol.section == 0:
+            if symbol.name != b"_host_add" or symbol.kind != 1:
+                raise ValueError("unapproved host symbol")
+            relocations[r.offset] = None
+        else:
+            if symbol is not None and (symbol.kind & 0x0e != 0x0e or not 1 <= symbol.section <= len(sections) or sections[symbol.section-1] is not section):
+                raise ValueError("unsupported internal symbol")
+            if not r.external and r.symbol != sections.index(section)+1:
+                raise ValueError("unsupported internal section")
+            relocations[r.offset] = resolve_relocation(r, section, sections, symbols) - section.address
     registers = [0] * 31
+    sentinel = (1 << 64) - 1
+    registers[30] = sentinel
     stack_size = 65536
     memory = GuestMemory(stack_size)
     sp = stack_size
@@ -36,9 +46,17 @@ def execute_object(image, *, max_steps=64, entry=b"_entry"):
             raise ValueError("instruction fetch outside text")
         ins = decode(int.from_bytes(section.data[pc:pc+4],"little"))
         if pc in relocations:
-            if ins.op != "b" or ins.immediate != 0:
+            if ins.op not in ("b", "bl") or ins.immediate != 0:
                 raise ValueError("unsupported relocated instruction")
-            return (registers[0]+registers[1]) & ((1<<64)-1)
+            target = relocations[pc]
+            if target is None:
+                if ins.op != "b" or registers[30] != sentinel:
+                    raise ValueError("unsupported host call")
+                return (registers[0]+registers[1]) & ((1<<64)-1)
+            if ins.op == "bl":
+                registers[30] = pc + 4
+            pc = target
+            continue
         if ins.op == "movz":
             if ins.rd != 31:
                 registers[ins.rd] = ins.immediate
@@ -84,7 +102,12 @@ def execute_object(image, *, max_steps=64, entry=b"_entry"):
                 store(memory, 0, stack_size, address, value & ((1 << ins.width)-1), width)
             pc += 4
         elif ins.op == "ret":
-            return registers[0]
-        elif ins.op == "b":
-            pc += ins.immediate
+            if registers[30] == sentinel:
+                return registers[0]
+            pc = check_internal_target(section.address + registers[30], section)
+        elif ins.op in ("b", "bl"):
+            target = check_internal_target(section.address + pc + ins.immediate, section)
+            if ins.op == "bl":
+                registers[30] = pc + 4
+            pc = target
     raise ValueError("instruction budget exhausted")
