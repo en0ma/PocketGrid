@@ -37,10 +37,18 @@ print(json.dumps({"model":"openrouter/"+sys.argv[1],"permission":{"*":"allow"},"
 PY
 )"
 max="$(jq -er '.max_agents | select(. >= 1 and . <= 10)' "$root/factory/config.json")"
+gate=false
+if test "${RESUME_RUN_ID:-}" = 50867841821 || test -f "$RUNNER_TEMP/resume-evidence/reconciliation.json"; then
+  gate=true
+  test -s "$RUNNER_TEMP/resume-evidence/reconciliation.json"
+  test "$max" = 10
+fi
+initial_max="$max"
+if $gate; then initial_max=1; fi
 cat > "$RUNNER_TEMP/pocketgrid.toml" <<TOML
 [workspace]
 provider = "pocketgrid-opencode"
-max_active_sessions = $max
+max_active_sessions = $initial_max
 [beads]
 provider = "bd"
 [session]
@@ -62,7 +70,9 @@ if test -n "${RESUME_RUN_ID:-}"; then
 fi
 roles=(coordinator research-1 research-2 engineer-1 engineer-2 engineer-3 engineer-4 verifier-1 verifier-2 infrastructure)
 for role in "${roles[@]:0:max}"; do
-  mkdir -p "agents/$role"
+  agent_dir="agents/$role"
+  if $gate && test "$role" != coordinator; then agent_dir="$RUNNER_TEMP/held-agents/$role"; fi
+  mkdir -p "$agent_dir"
   if test -n "${RESUME_RUN_ID:-}"; then
     head="$(cat "$checkpoint/$role.head")"
     if test -f "$checkpoint/$role.bundle"; then
@@ -78,11 +88,11 @@ for role in "${roles[@]:0:max}"; do
   else
     git -C "$root" worktree add --detach "$city/work-$role" HEAD
   fi
-  cp "$root/factory/gascity/worker-prompt.md" "agents/$role/prompt.template.md"
-  if test "$role" = coordinator; then cp "$root/factory/gascity/coordinator-prompt.md" "agents/$role/prompt.template.md"; fi
+  cp "$root/factory/gascity/worker-prompt.md" "$agent_dir/prompt.template.md"
+  if test "$role" = coordinator; then cp "$root/factory/gascity/coordinator-prompt.md" "$agent_dir/prompt.template.md"; fi
   minimum=0
   if test "$role" = coordinator; then minimum=1; fi
-  cat > "agents/$role/agent.toml" <<TOML
+  cat > "$agent_dir/agent.toml" <<TOML
 scope = "city"
 provider = "pocketgrid-opencode"
 work_dir = "work-$role"
@@ -106,6 +116,12 @@ trap 'exit 143' TERM
 publish_token="${SWARM_PUBLISH_TOKEN:-}"
 export POCKETGRID_SESSION_BASE="${base:-$(git -C "$root" rev-parse HEAD)}"
 unset SWARM_PUBLISH_TOKEN
+if $gate; then
+  # Workers are not registered during reconciliation, including native scheduling.
+  test "$(find agents -name agent.toml | wc -l)" -eq 1
+  test -f agents/coordinator/agent.toml
+  python3 "$root/factory/reconciliation_gate.py" prepare "$city" "$evidence" "$RESUME_RUN_ID"
+fi
 gc start
 gc status
 gc sling --help
@@ -121,8 +137,16 @@ else
   # A native sling provides a durable wake-up task without replacing product assignments.
   { printf '%s\n' "Resume checkpoint $RESUME_RUN_ID. Inspect existing Beads assignments and preserved worktrees. Reconcile unfinished tasks with current main and the current mission below; do not duplicate them. Verify worker delivery and independently review candidates."; cat "$root/factory/mission.md"; } | gc sling coordinator --stdin
   # Reconstructed ledgers require coordinator reconciliation before worker nudges.
-  if test -f "$RUNNER_TEMP/resume-evidence/reconciliation.json"; then
-    { cat "$root/factory/recovery-run-50804973666.md"; cat "$RUNNER_TEMP/resume-evidence/reconciliation.json"; } | gc sling coordinator --stdin
+  if $gate; then
+    { cat "$root/factory/recovery-run-50804973666.md"; cat "$RUNNER_TEMP/resume-evidence/reconciliation.json"; cat "$evidence/reconciliation-instructions.txt"; } | gc sling coordinator --stdin
+    # Deliberately stop after reconciliation; a separate approved run releases workers.
+    timeout 900 bash -c 'until python3 "$1/factory/reconciliation_gate.py" verify "$2" "$3" "$4"; do sleep 10; done' _ "$root" "$city" "$evidence" "$RESUME_RUN_ID"
+    gc stop
+    python3 "$root/factory/reconciliation_gate.py" verify "$city" "$evidence" "$RESUME_RUN_ID"
+    bash "$root/factory/artifact_checkpoint.sh" "$city" "$root" "$evidence"
+    trap - EXIT
+    echo "Coordinator reconciliation complete; workers remain held. Review artifact before a separately approved resume."
+    exit 0
   else
   # Existing assigned workers may already have sessions; explicitly request continuation.
   bd list --status in_progress --json > "$evidence/resume-assignments.json"
