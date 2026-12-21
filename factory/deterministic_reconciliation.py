@@ -38,9 +38,16 @@ def reconcile(rows):
         if not isinstance(meta,dict):
             raise ValueError("Invalid metadata")
         if row.get("issue_type") in {"session","convoy","message"} or row["id"] in operational_ids:
+            row["status"]="blocked"
+            row.pop("assignee",None)
+            for key in LEASES:
+                row.pop(key,None)
+            for key in CLAIMS:
+                meta.pop(key,None)
+            row["metadata"]=meta
             # Preserve dependency semantics: do not close a historical prerequisite.
             # Quarantine is an explicit review disposition, not a native routing guarantee.
-            decisions.append({"id":row["id"],"action":"quarantine_operational_record","review_required":True,"original_status":row["status"]})
+            decisions.append({"id":row["id"],"action":"quarantine_operational_record","review_required":True,"original_status":next(r["status"] for r in rows if r["id"]==row["id"])})
             continue
         if row.get("status")=="in_progress" or any(key in meta for key in CLAIMS):
             row["status"]="open"
@@ -54,6 +61,7 @@ def reconcile(rows):
             decisions.append({"id":row["id"],"action":"preserve_candidate_pending_review","evidence":EVIDENCE[row["id"]],"review_required":True})
         else:
             decisions.append({"id":row["id"],"action":"preserve_open","review_required":True})
+    assert all(r.get("status")=="blocked" and not r.get("assignee") for r in out if r["id"] in {d["id"] for d in decisions if d["action"]=="quarantine_operational_record"})
     assert [r["id"] for r in out]==ids
     assert [r.get("dependencies") for r in out]==[r.get("dependencies") for r in rows]
     return out,decisions
