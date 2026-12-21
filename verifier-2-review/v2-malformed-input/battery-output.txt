@@ -1,0 +1,7 @@
+TOTAL 361 NONPASS 6
+OTHER:IndexError | save_link short registers
+OTHER:IndexError | restore_link short registers
+NOEXC | branch_link return_at=-1
+NOEXC | branch_link return_at=18446744073709551616
+NOTE | branch_link return_at=-5 wraps -> reg30=18446744073709551611 (range check absent?)
+NOEXC | resolve_relocation site outside section data
