@@ -21,3 +21,16 @@ class RecoveryTests(unittest.TestCase):
         out,decisions=reconcile([{"id":"pc-5tj.4","status":"open"}])
         self.assertEqual(out[0]["status"],"open")
         self.assertTrue(decisions[0]["review_required"])
+
+    def test_quarantine_preserves_dependency(self):
+        rows=[{"id":"pc-39u","issue_type":"convoy","status":"open","assignee":"coordinator","metadata":{"gc.session_id":"old"}},{"id":"product","status":"open","dependencies":[{"depends_on_id":"pc-39u","type":"blocks"}]}]
+        out,decisions=reconcile(rows)
+        self.assertEqual(out[0]["status"],"blocked")
+        self.assertNotIn("assignee",out[0])
+        self.assertNotIn("metadata",out[0])
+        self.assertEqual(out[1],rows[1])
+        self.assertEqual(decisions[0]["original_status"],"open")
+        self.assertEqual(rows[0]["status"],"open")
+    def test_open_stale_claim(self):
+        out,_=reconcile([{"id":"x","status":"open","metadata":{"gc.session_id":"old"}}])
+        self.assertNotIn("metadata",out[0])
