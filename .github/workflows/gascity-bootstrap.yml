@@ -704,3 +704,60 @@ jobs:
           git -C "$root" fetch origin refs/heads/agent/424242/engineer-1
           test "$(git -C "$root" show FETCH_HEAD:candidate.py)" = 'answer = 42'
           echo "Production native checkpoint scripts round trip passed"
+      - name: Native parallel product conformance claims
+        timeout-minutes: 6
+        env:
+          GC_BEADS: bd
+        run: |
+          cd "$RUNNER_TEMP/pocketgrid-bd-city"
+          for role in memory-check geometry-check; do
+            mkdir -p "agents/$role" "worker-$role"
+            cp offline-agent.py "worker-$role/"
+            printf 'scope = "city"\nprovider = "offline-fixture"\nwork_dir = "worker-%s"\nmin_active_sessions = 0\nmax_active_sessions = 1\n' "$role" > "agents/$role/agent.toml"
+          done
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          for role, pattern in [("memory-check","test_guest_memory.py"),("geometry-check","test_native_reference.py")]:
+              p=Path(f"worker-{role}/offline-agent.py")
+              s=p.read_text().replace("import json, sys, pathlib","import json, sys, pathlib, subprocess, time")
+              anchor='        result = {"stopReason":"end_turn"}'
+              assert anchor in s
+              lines=[
+                  'for attempt in range(20):',
+                  '    r=subprocess.run(["gc","hook","--claim","--json"],capture_output=True,text=True,timeout=5)',
+                  '    if r.returncode==0: break',
+                  '    time.sleep(2)',
+                  'claim=json.loads(r.stdout)',
+                  'assert claim["action"]=="work" and claim["assignee"]=='+repr(role),
+                  'bid=claim["bead_id"]',
+                  'root='+repr(os.environ["GITHUB_WORKSPACE"]),
+                  'sha=subprocess.check_output(["git","-C",root,"rev-parse","HEAD"],text=True).strip()',
+                  'run=subprocess.run([sys.executable,"-m","unittest","discover","-s","factory","-p",'+repr(pattern)+'],cwd=root,capture_output=True,text=True,timeout=60)',
+                  'pathlib.Path("product-result.json").write_text(json.dumps({"bead_id":bid,"sha":sha,"role":'+repr(role)+',"exit":run.returncode,"output":run.stderr[-4000:]}))',
+                  'if run.returncode==0: subprocess.run(["bd","close",bid],check=True,stdout=sys.stderr,timeout=20)',
+              ]
+              p.write_text(s.replace(anchor,"".join("        "+line+"\n" for line in lines)+anchor))
+          PY
+          trap 'gc stop || true' EXIT
+          gc start
+          printf '%s\n' 'Verify guest memory product fixture' | gc sling memory-check --stdin
+          printf '%s\n' 'Verify UIKit native reference fixture' | gc sling geometry-check --stdin
+          for i in $(seq 1 60); do
+            if test -f worker-memory-check/product-result.json && test -f worker-geometry-check/product-result.json; then break; fi
+            sleep 2
+          done
+          python3 - <<'PY'
+          import json, os, subprocess
+          from pathlib import Path
+          results=[json.loads(Path(f"worker-{r}/product-result.json").read_text()) for r in ("memory-check","geometry-check")]
+          assert len({r["bead_id"] for r in results})==2
+          for r in results:
+              assert r["sha"]==os.environ["GITHUB_SHA"] and r["exit"]==0, r
+              assert "Ran 0 tests" not in r["output"], r
+              b=json.loads(subprocess.check_output(["gc","beads","show",r["bead_id"],"--format=json"],text=True))
+              assert b["status"]=="closed", b
+              print(r)
+          PY
+          gc stop
+          trap - EXIT
