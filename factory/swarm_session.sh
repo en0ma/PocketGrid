@@ -121,6 +121,8 @@ if $gate; then
   test "$(find agents -name agent.toml | wc -l)" -eq 1
   test -f agents/coordinator/agent.toml
   python3 "$root/factory/reconciliation_gate.py" prepare "$city" "$evidence" "$RESUME_RUN_ID"
+  { cat "$evidence/reconciliation-instructions.txt"; cat "$root/factory/recovery-run-50804973666.md"; cat "$RUNNER_TEMP/resume-evidence/reconciliation.json"; cat "$root/factory/mission.md"; } > agents/coordinator/prompt.template.md
+  cp "$RUNNER_TEMP/resume-evidence/reconciliation.json" "$evidence/reconciliation.json"
 fi
 gc start
 gc status
@@ -133,21 +135,60 @@ if test -z "${RESUME_RUN_ID:-}"; then
 " "Execute PocketGrid product mission"; cat "$root/factory/gascity/coordinator-prompt.md"; printf "
 "; cat "$root/factory/mission.md"; } | gc sling coordinator --stdin
 else
-  # Restore is not delivery: wake the coordinator with the existing mission.
-  # A native sling provides a durable wake-up task without replacing product assignments.
-  { printf '%s\n' "Resume checkpoint $RESUME_RUN_ID. Inspect existing Beads assignments and preserved worktrees. Reconcile unfinished tasks with current main and the current mission below; do not duplicate them. Verify worker delivery and independently review candidates."; cat "$root/factory/mission.md"; } | gc sling coordinator --stdin
-  # Reconstructed ledgers require coordinator reconciliation before worker nudges.
   if $gate; then
-    { cat "$root/factory/recovery-run-50804973666.md"; cat "$RUNNER_TEMP/resume-evidence/reconciliation.json"; cat "$evidence/reconciliation-instructions.txt"; } | gc sling coordinator --stdin
-    # Deliberately stop after reconciliation; a separate approved run releases workers.
-    timeout 900 bash -c 'until python3 "$1/factory/reconciliation_gate.py" verify "$2" "$3" "$4"; do sleep 10; done' _ "$root" "$city" "$evidence" "$RESUME_RUN_ID"
-    gc stop
-    python3 "$root/factory/reconciliation_gate.py" verify "$city" "$evidence" "$RESUME_RUN_ID"
-    bash "$root/factory/artifact_checkpoint.sh" "$city" "$root" "$evidence"
-    trap - EXIT
-    echo "Coordinator reconciliation complete; workers remain held. Review artifact before a separately approved resume."
-    exit 0
+    # One durable task; direct submission only wakes the existing session.
+    { printf '%s\n' "Reconcile recovered ledger $RESUME_RUN_ID"; cat agents/coordinator/prompt.template.md; } | gc sling coordinator --stdin --json > "$evidence/reconciliation-delivery.json"
+    jq -n --arg message "Execute the single reconciliation objective in your startup prompt now. Write the requested acknowledgement and completion marker. Do not delegate." '{message:$message}' > "$RUNNER_TEMP/reconciliation-nudge.json"
+    accepted=false
+    for attempt in 1 2 3; do
+      if curl --fail-with-body --silent --show-error --max-time 15 -X POST -H 'X-GC-Request: pocketgrid-reconciliation' -H 'Content-Type: application/json' --data-binary @"$RUNNER_TEMP/reconciliation-nudge.json" http://127.0.0.1:8372/v0/city/pocketgrid-city/session/coordinator/submit > "$evidence/reconciliation-nudge.json"; then
+        accepted=true
+        break
+      fi
+      sleep 5
+    done
+    echo "Coordinator nudge accepted=$accepted"
+    deadline=$((SECONDS + 900))
+    next_observe=0
+    next_checkpoint=0
+    while (( SECONDS < deadline )); do
+      if test -f "$city/reconciliation-complete.json"; then
+        if python3 "$root/factory/reconciliation_gate.py" verify "$city" "$evidence" "$RESUME_RUN_ID"; then
+          gc stop
+          python3 "$root/factory/reconciliation_gate.py" verify "$city" "$evidence" "$RESUME_RUN_ID"
+          bash "$root/factory/artifact_checkpoint.sh" "$city" "$root" "$evidence"
+          trap - EXIT
+          echo "Reconciliation complete; workers remain held pending review."
+          exit 0
+        fi
+      else
+        echo "Waiting for coordinator completion marker"
+      fi
+      if test -f "$city/reconciliation-ack.json"; then
+        cp "$city/reconciliation-ack.json" "$evidence/reconciliation-ack.json"
+      elif (( SECONDS >= deadline - 780 )); then
+        echo "Coordinator acknowledgement not received within 120 seconds; stopping safely"
+        exit 1
+      fi
+      if (( SECONDS >= next_observe )); then
+        timeout 15 gc status > "$evidence/live-status.txt" 2>&1 || true
+        python3 "$root/factory/agent_progress.py" "$city" "$evidence" || true
+        python3 "$root/factory/swarm_observe.py" "$evidence" || true
+        if test -n "$publish_token" && test -f "$evidence/progress.json"; then
+          SWARM_PUBLISH_TOKEN="$publish_token" python3 "$root/factory/publish_telemetry.py" "$evidence/progress.json" || true
+        fi
+        next_observe=$((SECONDS + 60))
+      fi
+      if (( SECONDS >= next_checkpoint )); then
+        timeout 60 bash "$root/factory/artifact_checkpoint.sh" "$city" "$root" "$evidence" || echo "Periodic reconciliation checkpoint failed"
+        next_checkpoint=$((SECONDS + 120))
+      fi
+      sleep 10
+    done
+    echo "Reconciliation timed out; workers remain held"
+    exit 1
   else
+    { printf '%s\n' "Resume checkpoint $RESUME_RUN_ID. Inspect existing Beads assignments and preserved worktrees. Reconcile unfinished tasks with current main and the current mission below; do not duplicate them."; cat "$root/factory/mission.md"; } | gc sling coordinator --stdin
   # Existing assigned workers may already have sessions; explicitly request continuation.
   bd list --status in_progress --json > "$evidence/resume-assignments.json"
   while read -r role; do
