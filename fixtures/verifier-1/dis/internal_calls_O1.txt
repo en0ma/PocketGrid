@@ -1,0 +1,70 @@
+
+obj/internal_calls_O1.o:	file format mach-o arm64
+
+Disassembly of section __TEXT,__text:
+
+0000000000000000 <ltmp0>:
+       0: a9be4ff4     	stp	x20, x19, [sp, #-0x20]!
+       4: a9017bfd     	stp	x29, x30, [sp, #0x10]
+       8: 910043fd     	add	x29, sp, #0x10
+       c: aa0003f3     	mov	x19, x0
+      10: 94000000     	bl	0x10 <ltmp0+0x10>
+      14: 94000000     	bl	0x14 <ltmp0+0x14>
+      18: aa1303e1     	mov	x1, x19
+      1c: a9417bfd     	ldp	x29, x30, [sp, #0x10]
+      20: a8c24ff4     	ldp	x20, x19, [sp], #0x20
+      24: 14000000     	b	0x24 <ltmp0+0x24>
+
+0000000000000028 <_helper_add>:
+      28: 0b000020     	add	w0, w1, w0
+      2c: d65f03c0     	ret
+
+0000000000000030 <_helper_double>:
+      30: aa0003e1     	mov	x1, x0
+      34: 14000000     	b	0x34 <_helper_double+0x4>
+
+0000000000000038 <_call_recursive>:
+      38: 14000000     	b	0x38 <_call_recursive>
+
+000000000000003c <_fact>:
+      3c: aa0003e8     	mov	x8, x0
+      40: 52800020     	mov	w0, #0x1                ; =1
+      44: f100091f     	cmp	x8, #0x2
+      48: 540000ab     	b.lt	0x5c <_fact+0x20>
+      4c: 9b087c00     	mul	x0, x0, x8
+      50: d1000508     	sub	x8, x8, #0x1
+      54: f100091f     	cmp	x8, #0x2
+      58: 54ffffaa     	b.ge	0x4c <_fact+0x10>
+      5c: d65f03c0     	ret
+
+0000000000000060 <_call_tail>:
+      60: 14000000     	b	0x60 <_call_tail>
+
+0000000000000064 <_tail_helper>:
+      64: 4b010000     	sub	w0, w0, w1
+      68: d65f03c0     	ret
+
+000000000000006c <_entry>:
+      6c: a9bd57f6     	stp	x22, x21, [sp, #-0x30]!
+      70: a9014ff4     	stp	x20, x19, [sp, #0x10]
+      74: a9027bfd     	stp	x29, x30, [sp, #0x20]
+      78: 910083fd     	add	x29, sp, #0x20
+      7c: aa0103f3     	mov	x19, x1
+      80: aa0003f4     	mov	x20, x0
+      84: 94000000     	bl	0x84 <_entry+0x18>
+      88: 94000000     	bl	0x88 <_entry+0x1c>
+      8c: aa1403e1     	mov	x1, x20
+      90: 94000000     	bl	0x90 <_entry+0x24>
+      94: aa0003f5     	mov	x21, x0
+      98: 528000a0     	mov	w0, #0x5                ; =5
+      9c: 94000000     	bl	0x9c <_entry+0x30>
+      a0: aa0003f6     	mov	x22, x0
+      a4: aa1403e0     	mov	x0, x20
+      a8: aa1303e1     	mov	x1, x19
+      ac: 94000000     	bl	0xac <_entry+0x40>
+      b0: 0b0002c8     	add	w8, w22, w0
+      b4: 0b0802a0     	add	w0, w21, w8
+      b8: a9427bfd     	ldp	x29, x30, [sp, #0x20]
+      bc: a9414ff4     	ldp	x20, x19, [sp, #0x10]
+      c0: a8c357f6     	ldp	x22, x21, [sp], #0x30
+      c4: d65f03c0     	ret

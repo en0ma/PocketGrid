@@ -1,0 +1,141 @@
+
+obj/stack_frame_O1.o:	file format mach-o arm64
+
+Disassembly of section __TEXT,__text:
+
+0000000000000000 <ltmp0>:
+       0: 11000408     	add	w8, w0, #0x1
+       4: 11000829     	add	w9, w1, #0x2
+       8: 11000c4a     	add	w10, w2, #0x3
+       c: 0b00002b     	add	w11, w1, w0
+      10: 0b01004c     	add	w12, w2, w1
+      14: 0b00004d     	add	w13, w2, w0
+      18: 0b08012e     	add	w14, w9, w8
+      1c: 0b0b014f     	add	w15, w10, w11
+      20: 0b0d018c     	add	w12, w12, w13
+      24: 0b0e01ed     	add	w13, w15, w14
+      28: 0b0c01b0     	add	w16, w13, w12
+      2c: 0b000211     	add	w17, w16, w0
+      30: 0b010220     	add	w0, w17, w1
+      34: 0b020001     	add	w1, w0, w2
+      38: 0b080028     	add	w8, w1, w8
+      3c: 0b090109     	add	w9, w8, w9
+      40: 0b0a012a     	add	w10, w9, w10
+      44: 0b0b014b     	add	w11, w10, w11
+      48: 0b0e018e     	add	w14, w12, w14
+      4c: 0b0c01ec     	add	w12, w15, w12
+      50: 0b0c01cc     	add	w12, w14, w12
+      54: 0b0d018c     	add	w12, w12, w13
+      58: 0b10018c     	add	w12, w12, w16
+      5c: 0b11018c     	add	w12, w12, w17
+      60: 0b00018c     	add	w12, w12, w0
+      64: 0b01018c     	add	w12, w12, w1
+      68: 0b080188     	add	w8, w12, w8
+      6c: 0b090108     	add	w8, w8, w9
+      70: 0b0a0108     	add	w8, w8, w10
+      74: 0b0b0500     	add	w0, w8, w11, lsl #1
+      78: d65f03c0     	ret
+
+000000000000007c <_stack_local_array>:
+      7c: d10103ff     	sub	sp, sp, #0x40
+      80: a9037bfd     	stp	x29, x30, [sp, #0x30]
+      84: 9100c3fd     	add	x29, sp, #0x30
+      88: d2800008     	mov	x8, #0x0                ; =0
+      8c: 90000009     	adrp	x9, 0x0 <ltmp0>
+      90: f9400129     	ldr	x9, [x9]
+      94: f9400129     	ldr	x9, [x9]
+      98: f81f83a9     	stur	x9, [x29, #-0x8]
+      9c: 2a0003e9     	mov	w9, w0
+      a0: 910023ea     	add	x10, sp, #0x8
+      a4: 0b08012b     	add	w11, w9, w8
+      a8: b828794b     	str	w11, [x10, x8, lsl #2]
+      ac: 91000508     	add	x8, x8, #0x1
+      b0: f100211f     	cmp	x8, #0x8
+      b4: 54ffff81     	b.ne	0xa4 <_stack_local_array+0x28>
+      b8: d2800008     	mov	x8, #0x0                ; =0
+      bc: 52800000     	mov	w0, #0x0                ; =0
+      c0: 910023e9     	add	x9, sp, #0x8
+      c4: b868692a     	ldr	w10, [x9, x8]
+      c8: 0b000140     	add	w0, w10, w0
+      cc: 91001108     	add	x8, x8, #0x4
+      d0: f100811f     	cmp	x8, #0x20
+      d4: 54ffff81     	b.ne	0xc4 <_stack_local_array+0x48>
+      d8: f85f83a8     	ldur	x8, [x29, #-0x8]
+      dc: 90000009     	adrp	x9, 0x0 <ltmp0>
+      e0: f9400129     	ldr	x9, [x9]
+      e4: f9400129     	ldr	x9, [x9]
+      e8: eb08013f     	cmp	x9, x8
+      ec: 54000081     	b.ne	0xfc <_stack_local_array+0x80>
+      f0: a9437bfd     	ldp	x29, x30, [sp, #0x30]
+      f4: 910103ff     	add	sp, sp, #0x40
+      f8: d65f03c0     	ret
+      fc: 94000000     	bl	0xfc <_stack_local_array+0x80>
+
+0000000000000100 <_stack_frame_call>:
+     100: 9b207c28     	smull	x8, w1, w0
+     104: 91000500     	add	x0, x8, #0x1
+     108: d65f03c0     	ret
+
+000000000000010c <_entry>:
+     10c: d10103ff     	sub	sp, sp, #0x40
+     110: a9037bfd     	stp	x29, x30, [sp, #0x30]
+     114: 9100c3fd     	add	x29, sp, #0x30
+     118: d2800009     	mov	x9, #0x0                ; =0
+     11c: 90000008     	adrp	x8, 0x0 <ltmp0>
+     120: f9400108     	ldr	x8, [x8]
+     124: f9400108     	ldr	x8, [x8]
+     128: f81f83a8     	stur	x8, [x29, #-0x8]
+     12c: 0b000028     	add	w8, w1, w0
+     130: 910023ea     	add	x10, sp, #0x8
+     134: 0b09010b     	add	w11, w8, w9
+     138: b829794b     	str	w11, [x10, x9, lsl #2]
+     13c: 91000529     	add	x9, x9, #0x1
+     140: f100213f     	cmp	x9, #0x8
+     144: 54ffff81     	b.ne	0x134 <_entry+0x28>
+     148: d280000a     	mov	x10, #0x0               ; =0
+     14c: 52800009     	mov	w9, #0x0                ; =0
+     150: 910023eb     	add	x11, sp, #0x8
+     154: b86a696c     	ldr	w12, [x11, x10]
+     158: 0b090189     	add	w9, w12, w9
+     15c: 9100114a     	add	x10, x10, #0x4
+     160: f100815f     	cmp	x10, #0x20
+     164: 54ffff81     	b.ne	0x154 <_entry+0x48>
+     168: f85f83aa     	ldur	x10, [x29, #-0x8]
+     16c: 9000000b     	adrp	x11, 0x0 <ltmp0>
+     170: f940016b     	ldr	x11, [x11]
+     174: f940016b     	ldr	x11, [x11]
+     178: eb0a017f     	cmp	x11, x10
+     17c: 54000421     	b.ne	0x200 <_entry+0xf4>
+     180: 0b00002a     	add	w10, w1, w0
+     184: 1100194a     	add	w10, w10, #0x6
+     188: 1100082b     	add	w11, w1, #0x2
+     18c: 1100040c     	add	w12, w0, #0x1
+     190: 0b0c016d     	add	w13, w11, w12
+     194: 1100190e     	add	w14, w8, #0x6
+     198: 0b0d01cf     	add	w15, w14, w13
+     19c: 0b0a01f0     	add	w16, w15, w10
+     1a0: 0b000211     	add	w17, w16, w0
+     1a4: 0b010222     	add	w2, w17, w1
+     1a8: 11000c43     	add	w3, w2, #0x3
+     1ac: 0b0c006c     	add	w12, w3, w12
+     1b0: 0b0b018b     	add	w11, w12, w11
+     1b4: 11001964     	add	w4, w11, #0x6
+     1b8: 0b080148     	add	w8, w10, w8
+     1bc: 0b040108     	add	w8, w8, w4
+     1c0: 1b00342a     	madd	w10, w1, w0, w13
+     1c4: 0b0f01cd     	add	w13, w14, w15
+     1c8: 0b1001ad     	add	w13, w13, w16
+     1cc: 0b1101ad     	add	w13, w13, w17
+     1d0: 0b0d014a     	add	w10, w10, w13
+     1d4: 0b02014a     	add	w10, w10, w2
+     1d8: 0b03014a     	add	w10, w10, w3
+     1dc: 0b0c014a     	add	w10, w10, w12
+     1e0: 0b0b014a     	add	w10, w10, w11
+     1e4: 0b04014a     	add	w10, w10, w4
+     1e8: 0b080548     	add	w8, w10, w8, lsl #1
+     1ec: 0b090108     	add	w8, w8, w9
+     1f0: 11000500     	add	w0, w8, #0x1
+     1f4: a9437bfd     	ldp	x29, x30, [sp, #0x30]
+     1f8: 910103ff     	add	sp, sp, #0x40
+     1fc: d65f03c0     	ret
+     200: 94000000     	bl	0x200 <_entry+0xf4>

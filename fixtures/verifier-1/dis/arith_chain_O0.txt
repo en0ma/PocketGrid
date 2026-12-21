@@ -1,0 +1,152 @@
+
+obj/arith_chain_O0.o:	file format mach-o arm64
+
+Disassembly of section __TEXT,__text:
+
+0000000000000000 <ltmp0>:
+       0: d10043ff     	sub	sp, sp, #0x10
+       4: b9000fe0     	str	w0, [sp, #0xc]
+       8: b9000be1     	str	w1, [sp, #0x8]
+       c: b90007e2     	str	w2, [sp, #0x4]
+      10: b9400fe8     	ldr	w8, [sp, #0xc]
+      14: b9400be9     	ldr	w9, [sp, #0x8]
+      18: 0b090108     	add	w8, w8, w9
+      1c: b90003e8     	str	w8, [sp]
+      20: b94003e8     	ldr	w8, [sp]
+      24: b94007e9     	ldr	w9, [sp, #0x4]
+      28: 0b090108     	add	w8, w8, w9
+      2c: b90003e8     	str	w8, [sp]
+      30: b94003e8     	ldr	w8, [sp]
+      34: b9400fe9     	ldr	w9, [sp, #0xc]
+      38: 6b090108     	subs	w8, w8, w9
+      3c: b90003e8     	str	w8, [sp]
+      40: b94003e8     	ldr	w8, [sp]
+      44: b9400be9     	ldr	w9, [sp, #0x8]
+      48: 6b090108     	subs	w8, w8, w9
+      4c: b90003e8     	str	w8, [sp]
+      50: b94003e8     	ldr	w8, [sp]
+      54: 11001d08     	add	w8, w8, #0x7
+      58: b90003e8     	str	w8, [sp]
+      5c: b94003e8     	ldr	w8, [sp]
+      60: 71000d08     	subs	w8, w8, #0x3
+      64: b90003e8     	str	w8, [sp]
+      68: b94003e0     	ldr	w0, [sp]
+      6c: 910043ff     	add	sp, sp, #0x10
+      70: d65f03c0     	ret
+
+0000000000000074 <_arith64_chain>:
+      74: d10083ff     	sub	sp, sp, #0x20
+      78: f9000fe0     	str	x0, [sp, #0x18]
+      7c: f9000be1     	str	x1, [sp, #0x10]
+      80: f90007e2     	str	x2, [sp, #0x8]
+      84: f9400fe8     	ldr	x8, [sp, #0x18]
+      88: f9400be9     	ldr	x9, [sp, #0x10]
+      8c: 8b090108     	add	x8, x8, x9
+      90: f90003e8     	str	x8, [sp]
+      94: f94003e8     	ldr	x8, [sp]
+      98: f94007e9     	ldr	x9, [sp, #0x8]
+      9c: 8b090108     	add	x8, x8, x9
+      a0: f90003e8     	str	x8, [sp]
+      a4: f94003e8     	ldr	x8, [sp]
+      a8: f9400fe9     	ldr	x9, [sp, #0x18]
+      ac: eb090108     	subs	x8, x8, x9
+      b0: f90003e8     	str	x8, [sp]
+      b4: f94003e8     	ldr	x8, [sp]
+      b8: 910fa108     	add	x8, x8, #0x3e8
+      bc: f90003e8     	str	x8, [sp]
+      c0: f94003e8     	ldr	x8, [sp]
+      c4: d2827109     	mov	x9, #0x1388             ; =5000
+      c8: eb090108     	subs	x8, x8, x9
+      cc: f90003e8     	str	x8, [sp]
+      d0: f94003e0     	ldr	x0, [sp]
+      d4: 910083ff     	add	sp, sp, #0x20
+      d8: d65f03c0     	ret
+
+00000000000000dc <_arith_shifted>:
+      dc: d10043ff     	sub	sp, sp, #0x10
+      e0: b9000fe0     	str	w0, [sp, #0xc]
+      e4: b9000be1     	str	w1, [sp, #0x8]
+      e8: b90007e2     	str	w2, [sp, #0x4]
+      ec: b9400be9     	ldr	w9, [sp, #0x8]
+      f0: b94007e8     	ldr	w8, [sp, #0x4]
+      f4: 13017d08     	asr	w8, w8, #1
+      f8: 0b090908     	add	w8, w8, w9, lsl #2
+      fc: b90003e8     	str	w8, [sp]
+     100: b94003e8     	ldr	w8, [sp]
+     104: b9400be9     	ldr	w9, [sp, #0x8]
+     108: 6b090d08     	subs	w8, w8, w9, lsl #3
+     10c: b90003e8     	str	w8, [sp]
+     110: b94003e8     	ldr	w8, [sp]
+     114: b94007e9     	ldr	w9, [sp, #0x4]
+     118: 0b091108     	add	w8, w8, w9, lsl #4
+     11c: b90003e8     	str	w8, [sp]
+     120: b9400fe8     	ldr	w8, [sp, #0xc]
+     124: b94003e9     	ldr	w9, [sp]
+     128: 0b090100     	add	w0, w8, w9
+     12c: 910043ff     	add	sp, sp, #0x10
+     130: d65f03c0     	ret
+
+0000000000000134 <_arith_imm_forms>:
+     134: d10043ff     	sub	sp, sp, #0x10
+     138: b9000fe0     	str	w0, [sp, #0xc]
+     13c: b9400fe8     	ldr	w8, [sp, #0xc]
+     140: 11000508     	add	w8, w8, #0x1
+     144: b9000be8     	str	w8, [sp, #0x8]
+     148: b9400be8     	ldr	w8, [sp, #0x8]
+     14c: 113ffd08     	add	w8, w8, #0xfff
+     150: b9000be8     	str	w8, [sp, #0x8]
+     154: b9400be8     	ldr	w8, [sp, #0x8]
+     158: 71400508     	subs	w8, w8, #0x1, lsl #12   ; =0x1000
+     15c: b9000be8     	str	w8, [sp, #0x8]
+     160: b9400be8     	ldr	w8, [sp, #0x8]
+     164: 11003108     	add	w8, w8, #0xc
+     168: b9000be8     	str	w8, [sp, #0x8]
+     16c: b9400be8     	ldr	w8, [sp, #0x8]
+     170: 713ffd08     	subs	w8, w8, #0xfff
+     174: b9000be8     	str	w8, [sp, #0x8]
+     178: b9400be0     	ldr	w0, [sp, #0x8]
+     17c: 910043ff     	add	sp, sp, #0x10
+     180: d65f03c0     	ret
+
+0000000000000184 <_entry>:
+     184: d100c3ff     	sub	sp, sp, #0x30
+     188: a9027bfd     	stp	x29, x30, [sp, #0x20]
+     18c: 910083fd     	add	x29, sp, #0x20
+     190: b81fc3a0     	stur	w0, [x29, #-0x4]
+     194: b81f83a1     	stur	w1, [x29, #-0x8]
+     198: b85fc3a0     	ldur	w0, [x29, #-0x4]
+     19c: b85f83a1     	ldur	w1, [x29, #-0x8]
+     1a0: 52800062     	mov	w2, #0x3                ; =3
+     1a4: b9000be2     	str	w2, [sp, #0x8]
+     1a8: 94000000     	bl	0x1a8 <_entry+0x24>
+     1ac: b81f43a0     	stur	w0, [x29, #-0xc]
+     1b0: b85f43a8     	ldur	w8, [x29, #-0xc]
+     1b4: b90007e8     	str	w8, [sp, #0x4]
+     1b8: b89fc3a0     	ldursw	x0, [x29, #-0x4]
+     1bc: b89f83a1     	ldursw	x1, [x29, #-0x8]
+     1c0: d2800062     	mov	x2, #0x3                ; =3
+     1c4: 94000000     	bl	0x1c4 <_entry+0x40>
+     1c8: b94007e8     	ldr	w8, [sp, #0x4]
+     1cc: b9400be2     	ldr	w2, [sp, #0x8]
+     1d0: aa0003e9     	mov	x9, x0
+     1d4: 0b090108     	add	w8, w8, w9
+     1d8: b81f43a8     	stur	w8, [x29, #-0xc]
+     1dc: b85f43a8     	ldur	w8, [x29, #-0xc]
+     1e0: b9000fe8     	str	w8, [sp, #0xc]
+     1e4: b85fc3a0     	ldur	w0, [x29, #-0x4]
+     1e8: b85f83a1     	ldur	w1, [x29, #-0x8]
+     1ec: 94000000     	bl	0x1ec <_entry+0x68>
+     1f0: b9400fe8     	ldr	w8, [sp, #0xc]
+     1f4: 0b000108     	add	w8, w8, w0
+     1f8: b81f43a8     	stur	w8, [x29, #-0xc]
+     1fc: b85f43a8     	ldur	w8, [x29, #-0xc]
+     200: b90013e8     	str	w8, [sp, #0x10]
+     204: b85fc3a0     	ldur	w0, [x29, #-0x4]
+     208: 94000000     	bl	0x208 <_entry+0x84>
+     20c: b94013e8     	ldr	w8, [sp, #0x10]
+     210: 0b000108     	add	w8, w8, w0
+     214: b81f43a8     	stur	w8, [x29, #-0xc]
+     218: b85f43a0     	ldur	w0, [x29, #-0xc]
+     21c: a9427bfd     	ldp	x29, x30, [sp, #0x20]
+     220: 9100c3ff     	add	sp, sp, #0x30
+     224: d65f03c0     	ret
