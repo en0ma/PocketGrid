@@ -75,6 +75,14 @@ PCS r0-r7 parameter registers; the receiver/selector/first-arg mapping itself is
 `inferred` from A1/A2 signatures plus this observed instruction sequence; the
 internal objc_msgSend wrapper (cache search, tagged pointers, arm64e ptrauth
 variants) is **unverified** — no native Apple runtime was executed here.
+Requested native probe: add an owned ObjC probe (owned source plus harness) for
+Apple iOS 17 that sends one message per receiver kind — plain instance,
+tagged-pointer instance, class object — with the msgSend wrapper entry observable
+(breakpoints or symbol interposition on the entry variants) and record which
+wrapper path executes per receiver kind (expected measurement: wrapper-variant
+selection per receiver kind — which entry or cache-search path, including any
+arm64e auth-variant entry distinction, is reached for each receiver kind — not
+the method outcome or lookup result).
 
 **A7. Struct returns on ARM64.** A6 PCS r8 indirect-result role combined with A3
 stretAddr pointer => struct-return messages pass the return buffer pointer where the
