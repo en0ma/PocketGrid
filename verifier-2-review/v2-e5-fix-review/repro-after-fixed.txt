@@ -1,0 +1,40 @@
+== F1 negative aligned offset ==
+F1 off=-4: ValueError | relocation site outside section data
+F1 off=-8: ValueError | relocation site outside section data
+== F2 offset at/past section end ==
+F2 off=64: ValueError | relocation site outside section data
+F2 off=68: ValueError | relocation site outside section data
+F2 off=60 last-insn: NOEXC 4104
+F2 off=62 unaligned: ValueError | unaligned relocation site
+F2 off=-2 unaligned: ValueError | unaligned relocation site
+== F3 branch_link return_at range ==
+F3 return_at=-1: ValueError | invalid return address
+   reg30 untouched: True
+F3 return_at=-5: ValueError | invalid return address
+   reg30 untouched: True
+F3 return_at=-9223372036854775808: ValueError | invalid return address
+   reg30 untouched: True
+F3 return_at=18446744073709551616: ValueError | invalid return address
+   reg30 untouched: True
+F3 return_at=18446744073709551623: ValueError | invalid return address
+   reg30 untouched: True
+F3 return_at=1180591620717411303424: ValueError | invalid return address
+   reg30 untouched: True
+F3 boundary 0 -> reg30 0
+F3 boundary 2^64-1 -> reg30 18446744073709551615
+F3 valid 0x1004 -> reg30 4100
+== F4 short registers ==
+F4 save_link short: ValueError | registers too short
+   LinkSave len after rejected save: 1
+F4 restore_link short: ValueError | registers too short
+   LinkSave len after rejected restore: 1
+   restore-31 after reject -> reg30 99
+== unsupported: tuple full-length registers ==
+restore list ok reg30 
+   tuple restore: TypeError 'tuple' object does not support item assignment
+   tuple save NOEXC consumed? 1
+   tuple branch_link: TypeError 'tuple' object does not support item assignment
+== non-sequence registers ==
+   save_link None ValueError invalid registers
+   save_link 5 ValueError invalid registers
+   save_link 'regs' ValueError registers too short

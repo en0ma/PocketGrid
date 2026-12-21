@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/tmp/opencode/vf-r2-e5/probe_unadapted_fixed.py", line 171, in <module>
+    branch_link(regsb2, -5)
+  File "/tmp/opencode/vf-r2-e5/root-fixed/runtime/arm64_calls.py", line 180, in branch_link
+    raise ValueError("invalid return address")
+ValueError: invalid return address
