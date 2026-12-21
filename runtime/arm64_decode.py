@@ -47,4 +47,8 @@ def decode(word):
             raise ValueError("unsupported logical encoding")
         return Instruction(("and", "orr", "eor")[opc], rd, width,
                            rn=rn, rm=rm, operand="register", shift=shift, shift_kind=kind)
+    if word & 0x3f800000 == 0x39000000:
+        size = 1 << (word >> 30)
+        return Instruction("ldr" if word & (1 << 22) else "str", rd, size * 8,
+                           ((word >> 10) & 4095) * size, rn=rn)
     raise ValueError("unsupported instruction")
