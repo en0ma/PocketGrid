@@ -91,16 +91,39 @@ jobs:
           grep -F 'implement.iteration.1' "$RUNNER_TEMP/check.txt"
           grep -F 'implement.spec' "$RUNNER_TEMP/check.txt"
           gc formula cook pg-check-smoke
+      - name: Install pinned Beads and Dolt
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fL --retry 2 -o bd.tar.gz https://github.com/gastownhall/beads/releases/download/v1.3.2/beads_1.3.2_linux_amd64.tar.gz
+          echo 'c6ea3281f6ff82628351b2d0967c9eb85862c8a0ec0ebc24e63e645c8b02462e  bd.tar.gz' | sha256sum -c -
+          mkdir bd-bin
+          tar -xzf bd.tar.gz -C bd-bin
+          echo "$(dirname "$(find "$RUNNER_TEMP/bd-bin" -type f -name bd -print -quit)")" >> "$GITHUB_PATH"
+          curl -fL --retry 2 -o dolt.tar.gz https://github.com/dolthub/dolt/releases/download/v2.6.0/dolt-linux-amd64.tar.gz
+          echo 'a8d4c2e2e94b85fd3592cb80748044f846ccfd03d25a536ed1f754baf7da6401  dolt.tar.gz' | sha256sum -c -
+          tar -xzf dolt.tar.gz
+          echo "$(dirname "$(find "$RUNNER_TEMP/dolt-linux-amd64" -type f -name dolt -print -quit)")" >> "$GITHUB_PATH"
       - name: Exercise native check runtime without inference
         timeout-minutes: 4
         run: |
-          cd "$RUNNER_TEMP/native-city"
+          export GC_BEADS=bd
+          dolt config --global --add user.name 'PocketGrid CI'
+          dolt config --global --add user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          sed 's/provider = "file"/provider = "bd"/' "$RUNNER_TEMP/native.toml" > "$RUNNER_TEMP/runtime.toml"
+          gc init "$RUNNER_TEMP/runtime-city" --file "$RUNNER_TEMP/runtime.toml" --no-start
+          cd "$RUNNER_TEMP/runtime-city"
+          mkdir -p formulas scripts
+          cp "$RUNNER_TEMP/native-city/formulas/pg-check-smoke.toml" formulas/
+          cp "$RUNNER_TEMP/native-city/scripts/verify.sh" scripts/
+          gc formula cook pg-check-smoke | tee "$RUNNER_TEMP/cooked.txt"
+          iteration="$(awk '$1=="pg-check-smoke.implement.iteration.1" {print $3}' "$RUNNER_TEMP/cooked.txt")"
+          test -n "$iteration"
           trap 'gc stop || true' EXIT
           # Close only the first iteration, simulating a worker reporting completion.
           # The native controller must execute the failing check and create attempt two.
           gc start
           gc beads --help
-          gc beads close gc-8
+          bd close "$iteration"
           found=false
           for i in $(seq 1 30); do
             gc beads list --format=json > "$RUNNER_TEMP/runtime-beads.json"
