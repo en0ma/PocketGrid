@@ -206,6 +206,11 @@ jobs:
             echo "ERROR: failed implementation accepted"
             exit 1
           fi
+          if python3 "$GITHUB_WORKSPACE/factory/outcome_gate.py" "$RUNNER_TEMP/exhausted.json" "$failroot" pg-check-smoke.implement; then
+            echo "ERROR: reusable gate accepted failure"
+            exit 1
+          fi
+          python3 "$GITHUB_WORKSPACE/factory/outcome_gate.py" "$RUNNER_TEMP/control.json" "$root" pg-check-smoke.implement
           echo "Failed candidate rejected by explicit outcome gate"
           jq -e '.status=="closed" and .metadata["gc.outcome"]=="pass"' "$RUNNER_TEMP/control.json"
           gc stop
