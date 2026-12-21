@@ -39,8 +39,10 @@ stated. Labels: vendor-reported public doc/open source.
 
 ## Owned fixtures and probes (observed evidence)
 
-Probe commit `99af29e` (fixtures, probes, recorded outputs) in worktree
-`/home/runner/work/_temp/pocketgrid-city/work-research-2`; document commit cited on
-each file. Compiler: Ubuntu clang 18.1.3, target `arm64-apple-ios17.0`; linker
+Probe commit `99af29e` (fixtures, probes, recorded outputs); document commit `d91da25`
+(inventory files) in worktree `/home/runner/work/_temp/pocketgrid-city/work-research-2`;
+verification follow-up commit `3eb512e` re-ran every probe byte-exact (see README
+re-verification note).
+Compiler: Ubuntu clang 18.1.3, target `arm64-apple-ios17.0`; linker
 `/usr/lib/llvm-18/bin/ld64.lld`; host Linux x86_64, no Apple SDK/device.
 Raw outputs `research/objc-macho/recorded/` with sha256 in `recorded/digests.txt`.
