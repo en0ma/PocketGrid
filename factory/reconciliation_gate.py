@@ -17,7 +17,9 @@ def prepare(city, evidence, run):
     if target.exists():
         raise ValueError("Unexpected existing completion marker")
     (evidence/"reconciliation-instructions.txt").write_text(
-        "COORDINATOR ONLY. Workers are not registered. Do not sling workers or implement product code. "
+         "COORDINATOR ONLY. Workers are not registered. Do not sling workers or implement product code. "
+        "Immediately write a JSON acknowledgement to "+str(city/"reconciliation-ack.json")+" with run_id="+run+". "
+        "This startup objective overrides historical product assignments. "
         "Reconcile all historical open and in-progress tasks with current main, preserved worktrees, "
         "published candidates and recovery instructions. Retain valid assignments, close only proven "
         "completed work, and identify missing work without duplicating tasks. "
