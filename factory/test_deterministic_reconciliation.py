@@ -34,3 +34,13 @@ class RecoveryTests(unittest.TestCase):
     def test_open_stale_claim(self):
         out,_=reconcile([{"id":"x","status":"open","metadata":{"gc.session_id":"old"}}])
         self.assertNotIn("metadata",out[0])
+
+    def test_release_rejects_unresolved_review(self):
+        import tempfile,json
+        from pathlib import Path
+        from deterministic_release_preflight import validate
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            (root/"review.json").write_text(json.dumps({"release_ready":False,"blockers":["missing evidence"]}))
+            with self.assertRaisesRegex(ValueError,"Unresolved recovery blockers"):
+                validate(root)
