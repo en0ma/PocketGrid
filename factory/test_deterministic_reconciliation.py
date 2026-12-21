@@ -23,7 +23,7 @@ class RecoveryTests(unittest.TestCase):
         self.assertTrue(decisions[0]["review_required"])
 
     def test_quarantine_preserves_dependency(self):
-        rows=[{"id":"pc-39u","issue_type":"convoy","status":"open","assignee":"coordinator","metadata":{"gc.session_id":"old"}},{"id":"product","status":"open","dependencies":[{"depends_on_id":"pc-39u","type":"blocks"}]}]
+        rows=[{"id":"pc-39u","issue_type":"convoy","status":"open","assignee":"coordinator","metadata":{"gc.session_id":"old","gc.routed_to":"coordinator"}},{"id":"product","status":"open","dependencies":[{"depends_on_id":"pc-39u","type":"blocks"}]}]
         out,decisions=reconcile(rows)
         self.assertEqual(out[0]["status"],"blocked")
         self.assertNotIn("assignee",out[0])
