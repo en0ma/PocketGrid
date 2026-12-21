@@ -1,0 +1,26 @@
+=== E3 candidate e8da1bb verification (verifier-1) ===
+worktree /tmp/opencode/vf-e3-e8da1bb detached exact e8da1bb07c5f35790ca1af8cf39553443722914e (base 6d82a09)
+
+ factory/test_arm64_calls.py | 364 ++++++++++++++++++++++++++++++++++++++++++++
+ runtime/arm64_calls.py      | 244 +++++++++++++++++++++++++++++
+ 2 files changed, 608 insertions(+)
+
+--- python3 -m unittest factory.test_arm64_calls -v ---
+Ran 40 tests in 0.006s
+OK
+
+--- full suite discover -s factory -p test_*.py ---
+Ran 162 tests in 1.558s
+OK
+
+--- decoder discover test_arm64_decode.py ---
+Ran 4 tests in 0.000s
+OK
+--- decoder exact factory.test_arm64_decode -v ---
+Ran 4 tests in 0.001s
+OK
+--- engine discover test_object_execution.py ---
+Ran 4 tests in 0.001s
+OK
+
+pre-existing quirk direct factory.test_object_execution from root reproduced at baseline 6d82a09 (ModuleNotFoundError test_macho_records) - not candidate-caused
