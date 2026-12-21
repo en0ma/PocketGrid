@@ -30,7 +30,7 @@ def reconcile(rows):
         raise ValueError("Duplicate issue IDs")
     out=copy.deepcopy(rows)
     decisions=[]
-    operational_ids={"pc-39u","pc-mof","pc-sj7","pc-3f4","pc-b8r","pc-umj","pc-710","pc-3zg","pc-77r","pc-40y","pc-ibz","pc-98n","pc-orc"}
+    operational_ids={"pc-9sk","pc-39u","pc-mof","pc-sj7","pc-3f4","pc-b8r","pc-umj","pc-710","pc-3zg","pc-77r","pc-40y","pc-ibz","pc-98n","pc-orc"}
     for row in out:
         if row.get("status") not in ("open","in_progress"):
             continue
