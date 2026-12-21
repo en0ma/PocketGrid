@@ -27,3 +27,11 @@ class GuestMemory:
         if type(value) is not int or not 0 <= value < 2**64:
             raise ValueError("invalid u64")
         self.write(address, value.to_bytes(8, "little"))
+
+    def load_u32(self, address):
+        return int.from_bytes(self.read(address, 4), "little")
+
+    def store_u32(self, address, value):
+        if type(value) is not int or not 0 <= value < 2**32:
+            raise ValueError("invalid u32")
+        self.write(address, value.to_bytes(4, "little"))

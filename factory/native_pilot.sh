@@ -58,12 +58,20 @@ capture() {
 }
 trap 'capture; timeout 30 gc stop || true' EXIT
 gc start
-printf '%s\n' 'Implement bounded little-endian u32 access in runtime/guest_memory.py' 'Claim your native task using gc hook --claim --json. Add load_u32/store_u32 and focused tests in factory/test_guest_memory.py. Preserve existing behavior. Run tests, commit locally, close your bead only after success. No other changes, no push.' | gc sling engineer --stdin | tee "$evidence/sling.txt"
+printf '%s\n' 'Implement bounded little-endian u16 access in runtime/guest_memory.py' 'Claim your native task using gc hook --claim --json. Add load_u16/store_u16 and focused tests in factory/test_guest_memory.py. Preserve existing behavior. Run tests, commit locally, close your bead only after success. No other changes, no push.' | gc sling engineer --stdin | tee "$evidence/sling.txt"
 base="$(git -C "$root" rev-parse HEAD)"
 candidate=""
+bead="$(sed -nE 's/.*Slung ([a-zA-Z0-9-]+) → engineer.*/\1/p' "$evidence/sling.txt" | tail -1)"
+test -n "$bead"
+closed=false
 for i in $(seq 1 60); do
   candidate="$(git -C work-engineer rev-parse HEAD)"
-  if test "$candidate" != "$base"; then break; fi
+  if test "$candidate" != "$base"; then
+    if bd show "$bead" --json | jq -e 'if type=="array" then .[0] else . end | .status=="closed"' >/dev/null; then
+      closed=true
+      break
+    fi
+  fi
   if (( i % 6 == 0 )); then capture; cat "$evidence/status.txt"; fi
   sleep 10
 done
@@ -71,6 +79,7 @@ capture
 gc stop
 trap - EXIT
 test "$candidate" != "$base"
+test "$closed" = true
 git -C work-engineer diff --name-only "$base" "$candidate" > "$evidence/changed.txt"
 python3 - "$evidence/changed.txt" <<'PY'
 import sys
@@ -82,9 +91,9 @@ git -C "$root" worktree add --detach "$RUNNER_TEMP/pilot-review" "$candidate"
 (cd "$RUNNER_TEMP/pilot-review" && python3 - <<'PY'
 from runtime.guest_memory import GuestMemory
 m=GuestMemory(8)
-m.store_u32(1,0x12345678)
-assert m.read(1,4)==bytes.fromhex("78563412")
-assert m.load_u32(1)==0x12345678
+m.store_u16(1,0x1234)
+assert m.read(1,2)==bytes.fromhex("3412")
+assert m.load_u16(1)==0x1234
 PY
 )
 git -C work-engineer format-patch --stdout "$base..$candidate" > "$evidence/candidate.patch"
