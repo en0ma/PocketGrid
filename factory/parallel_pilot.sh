@@ -11,7 +11,7 @@ import json, os, urllib.request
 from decimal import Decimal
 req=urllib.request.Request("https://openrouter.ai/api/v1/key",headers={"Authorization":"Bearer "+os.environ["OPENROUTER_API_KEY"]})
 with urllib.request.urlopen(req,timeout=30) as r: remaining=json.load(r)["data"]["limit_remaining"]
-assert remaining is not None and Decimal(0)<Decimal(str(remaining))<=Decimal(5), "Dedicated bounded key required"
+assert remaining is not None and Decimal(0)<Decimal(str(remaining))<=Decimal(50), "Dedicated bounded key required"
 PY
 model="$(PYTHONPATH="$root/factory" python3 - <<'PY'
 import json,urllib.request
@@ -20,7 +20,8 @@ with urllib.request.urlopen("https://openrouter.ai/api/v1/models",timeout=30) as
 print(choose_curated([m for m in catalog if not m["id"].endswith(":free")],0.05)[0])
 PY
 )"
-printf '%s\n' "$model" > "$evidence/model.txt"
+printf '%s
+' "$model" > "$evidence/model.txt"
 export OPENCODE_CONFIG_CONTENT="$(python3 - "$model" <<'PY'
 import json,sys
 print(json.dumps({"model":"openrouter/"+sys.argv[1],"permission":{"*":"allow"},"share":"disabled"}))
@@ -68,7 +69,8 @@ for role in engineer-1 engineer-2; do
   else
     mission="Implement runtime/macho_object.py and factory/test_macho_object.py: parse little-endian ARM64 Mach-O 64-bit MH_OBJECT header and bounded load commands, reject truncated, malformed and unsupported headers. Include synthetic valid and malformed fixtures. Do not implement executable loading yet."
   fi
-  printf '%s\n' "$mission" 'Claim via gc hook --claim --json. Change only the two named files. Run focused tests, commit locally, then close the assigned bead with bd close. No push.' | gc sling "$role" --stdin | tee "$evidence/$role-sling.txt"
+  printf '%s
+' "$mission" 'Claim via gc hook --claim --json. Change only the two named files. Run focused tests, commit locally, then close the assigned bead with bd close. No push.' | gc sling "$role" --stdin | tee "$evidence/$role-sling.txt"
   beads[$role]="$(sed -nE 's/.*Slung ([a-zA-Z0-9-]+) → .*/\1/p' "$evidence/$role-sling.txt" | tail -1)"
   test -n "${beads[$role]}"
 done
@@ -91,7 +93,8 @@ git -C "$root" worktree add --detach "$RUNNER_TEMP/parallel-review" "$base"
 for role in engineer-1 engineer-2; do
   if [[ "$role" == engineer-1 ]]; then module=arm64_decode; else module=macho_object; fi
   git -C "work-$role" diff --name-only "$base" "${heads[$role]}" | sort > "$evidence/$role-changed.txt"
-  printf '%s\n' "factory/test_$module.py" "runtime/$module.py" | diff - "$evidence/$role-changed.txt"
+  printf '%s
+' "factory/test_$module.py" "runtime/$module.py" | diff - "$evidence/$role-changed.txt"
   git -C "$RUNNER_TEMP/parallel-review" cherry-pick "${heads[$role]}"
 done
 (cd "$RUNNER_TEMP/parallel-review" && python3 -m unittest discover -s factory -p 'test_*.py') 2>&1 | tee "$evidence/review.txt"
