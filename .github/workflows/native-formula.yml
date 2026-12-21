@@ -9,7 +9,7 @@ permissions:
 jobs:
   compile:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -104,7 +104,7 @@ jobs:
           tar -xzf dolt.tar.gz
           echo "$(dirname "$(find "$RUNNER_TEMP/dolt-linux-amd64" -type f -name dolt -print -quit)")" >> "$GITHUB_PATH"
       - name: Exercise native check runtime without inference
-        timeout-minutes: 6
+        timeout-minutes: 10
         run: |
           export GC_BEADS=bd
           dolt config --global --add user.name 'PocketGrid CI'
@@ -154,5 +154,49 @@ jobs:
           test "$passed" = true
           bd ready --json > "$RUNNER_TEMP/ready.json"
           jq -e --arg id "$review" 'any(.[]; .id==$id)' "$RUNNER_TEMP/ready.json"
+          root="$(jq -er '.metadata["gc.root_bead_id"]' "$RUNNER_TEMP/control.json")"
+          bd close "$review"
+          finalized=false
+          for i in $(seq 1 20); do
+            gc beads show "$root" --format=json > "$RUNNER_TEMP/root.json"
+            if jq -e '.status=="closed"' "$RUNNER_TEMP/root.json"; then
+              finalized=true
+              break
+            fi
+            sleep 3
+          done
+          cat "$RUNNER_TEMP/root.json"
+          test "$finalized" = true
+          # Verify hard failure on a separate workflow with both attempts failing.
+          printf '#!/bin/sh\nexit 1\n' > scripts/verify.sh
+          gc formula cook pg-check-smoke | tee "$RUNNER_TEMP/fail-cooked.txt"
+          failroot="$(awk '$1=="pg-check-smoke" {print $3}' "$RUNNER_TEMP/fail-cooked.txt")"
+          first="$(awk '$1=="pg-check-smoke.implement.iteration.1" {print $3}' "$RUNNER_TEMP/fail-cooked.txt")"
+          failcontrol="$(awk '$1=="pg-check-smoke.implement" {print $3}' "$RUNNER_TEMP/fail-cooked.txt")"
+          failreview="$(awk '$1=="pg-check-smoke.review" {print $3}' "$RUNNER_TEMP/fail-cooked.txt")"
+          test -n "$failroot" && test -n "$first" && test -n "$failcontrol" && test -n "$failreview"
+          bd close "$first"
+          retry=""
+          for i in $(seq 1 30); do
+            gc beads list --format=json > "$RUNNER_TEMP/fail-beads.json"
+            retry="$(jq -r --arg root "$failroot" '.[] | select(.metadata["gc.root_bead_id"]==$root and .metadata["gc.step_ref"]=="pg-check-smoke.implement.iteration.2") | .id' "$RUNNER_TEMP/fail-beads.json")"
+            if test -n "$retry"; then break; fi
+            sleep 3
+          done
+          test -n "$retry"
+          bd close "$retry"
+          exhausted=false
+          for i in $(seq 1 30); do
+            gc beads show "$failcontrol" --format=json > "$RUNNER_TEMP/exhausted.json"
+            if jq -e '(.metadata["gc.attempt_log"] | fromjson | length==2 and all(.[]; .outcome=="fail"))' "$RUNNER_TEMP/exhausted.json"; then
+              exhausted=true
+              break
+            fi
+            sleep 3
+          done
+          cat "$RUNNER_TEMP/exhausted.json"
+          test "$exhausted" = true
+          bd ready --json > "$RUNNER_TEMP/fail-ready.json"
+          jq -e --arg id "$failreview" 'all(.[]; .id!=$id)' "$RUNNER_TEMP/fail-ready.json"
           gc stop
           trap - EXIT
