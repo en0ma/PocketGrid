@@ -8,9 +8,9 @@ on:
         type: string
         default: ''
       native_pilot:
-        description: Run bounded native OpenCode product pilot instead of legacy swarm
+        description: Run two-agent diagnostic pilot instead of full product swarm
         type: boolean
-        default: true
+        default: false
       approved:
         description: Approve native swarm (requires dedicated OpenRouter key limit of $5 or less)
         type: boolean
@@ -77,7 +77,7 @@ jobs:
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: bash factory/parallel_pilot.sh
-      - name: Run native coding agent
+      - name: Run ten-role native product swarm
         if: "!inputs.native_pilot"
         env:
           SWARM_PUBLISH_TOKEN: ${{ github.token }}

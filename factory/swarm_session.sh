@@ -45,12 +45,10 @@ provider = "bd"
 [session]
 provider = "acp"
 [providers.pocketgrid-opencode]
-base = ""
-command = "python3"
-args = ["$root/factory/acp_trace.py", "$evidence/acp"]
-prompt_mode = "none"
-supports_acp = true
+base = "builtin:opencode"
 TOML
+git config --global user.name "PocketGrid Agent"
+git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
 dolt config --global --add user.name 'PocketGrid CI'
 dolt config --global --add user.email '41898282+github-actions[bot]@users.noreply.github.com'
 gc init "$city" --file "$RUNNER_TEMP/pocketgrid.toml" --no-start
@@ -142,6 +140,7 @@ while (( SECONDS < deadline )); do
   fi
   last_heads="$heads"
   # Conservative bounded recovery: preserve worktrees and native Beads assignments.
+  mkdir -p "$evidence/acp"
   decision="$(python3 "$root/factory/recovery_policy.py" "$evidence/acp" "$evidence/recovery-policy.json")"
   action="$(jq -er .action <<< "$decision")"
   if test "$action" = stop; then
