@@ -1,8 +1,8 @@
 {
-  "timestamp": "2026-12-21T13:25:21.546175+00:00",
+  "timestamp": "2026-12-21T13:26:25.609050+00:00",
   "beads": {
     "statuses": {
-      "open": 33,
+      "open": 32,
       "in_progress": 3
     },
     "assigned_by_role": {
@@ -24,12 +24,12 @@
         "open": 1
       }
     },
-    "total": 36
+    "total": 35
   },
   "key_usage": {
-    "usage": 7.65249135,
+    "usage": 7.73262079,
     "limit": 50,
-    "limit_remaining": 42.34750865
+    "limit_remaining": 42.26737921
   },
   "run_id": "50804973666",
   "attempt": "1"
