@@ -7,6 +7,10 @@ on:
         required: false
         type: string
         default: ''
+      native_pilot:
+        description: Run bounded native OpenCode product pilot instead of legacy swarm
+        type: boolean
+        default: true
       approved:
         description: Approve native swarm (requires dedicated OpenRouter key limit of $5 or less)
         type: boolean
@@ -67,7 +71,14 @@ jobs:
             test -n "$path"
             echo "$(dirname "$path")" >> "$GITHUB_PATH"
           done
+      - name: Native OpenCode product pilot
+        if: inputs.native_pilot
+        timeout-minutes: 20
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: bash factory/native_pilot.sh
       - name: Run native coding agent
+        if: "!inputs.native_pilot"
         env:
           SWARM_PUBLISH_TOKEN: ${{ github.token }}
           RESUME_RUN_ID: ${{ inputs.resume_run_id }}
