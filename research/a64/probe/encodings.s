@@ -81,3 +81,10 @@ blr xzr
 ret x0
 ret xzr
 br xzr
+; --- stack.md section 1 W-form SP adjust + arithmetic.md section 4 bounds (FLAG4 probe 2026-12-21) ---
+add w0, wsp, #16
+add wsp, wsp, #16
+sub w0, wsp, #16
+add w0, wsp, #4096
+add w0, w1, w2, lsl #31
+add x0, x1, x2, lsr #63

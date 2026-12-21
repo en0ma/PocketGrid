@@ -48,7 +48,7 @@ Assembler syntax: `add w0, w1, w2` / `add x0, x1, x2` / `adds w0, w1, w2` /
 `sub w0, w1, w2` / `subs w0, w1, w2` (register form, shift omitted = LSL #0).
 
 Observed encodings (llvm-mc `-show-encoding`, probe commit above; full table
-`probe/encodings.txt`, digest `2c183f8d24bbfc90bcd1b1892138b79048181cb5972f5cfdd5796188195826f0`):
+`probe/encodings.txt`, digest `c9104e3f52e60e833a3e8b98d4556155fc4fa1ddca68db4143b89f73f18c5aa9`):
 
 ```
 add w0, w1, w2   -> 0x0b020020    add x0, x1, x2 -> 0x8b020020
@@ -84,7 +84,7 @@ llvm-objdump-18 -d /tmp/a.o        # exact line: "      14: 0b090100     	add	w0
 (`bash research/a64/probe/reproduce.sh` regenerates every capture file byte-identically;
 digests above.)
 
-64-bit register form, `add_reg64`: -O0 line `      34: 8b090100     add x0, x8, x9`;
+64-bit register form, `add_reg64`: -O0 line `      34: 8b090100     	add	x0, x8, x9`;
 -O1 line `       8: 8b000020     	add	x0, x1, x0`. Same reproduce command family.
 
 ---
@@ -151,10 +151,14 @@ Amount bounds (observed assembler rejections, fail-closed):
 - sf=0 (W): imm6 must be < 32 — `add w0, w1, w2, lsl #32` rejected with
   `error: expected 'sxtx' 'uxtx' or 'lsl' with optional integer in range [0, 4]`
   (llvm-mc ADD-family parser reports the extended-register alternative; the [0,31] W-form
-  bound itself is observed: #31 assembles, #32 rejected — probe run 2026-12-21).
+  bound itself is observed: `add w0,w1,w2,lsl #31 -> 0x0b027c20` assembles ([0x20,0x7c,0x02,0x0b],
+  probe/encodings.txt digest `c9104e3f52e60e833a3e8b98d4556155fc4fa1ddca68db4143b89f73f18c5aa9`),
+  #32 rejected — probe run 2026-12-21).
 - sf=1 (X): imm6 < 64 — `add x0, x1, x2, lsr #64` rejected with the same
   `expected 'sxtx' 'uxtx' or 'lsl' with optional integer in range [0, 4]` message
-  (#63 assembles, #64 rejected; raw errors in probe/rejections.txt).
+  (`add x0,x1,x2,lsr #63 -> 0x8b42fc20` assembles ([0x20,0xfc,0x42,0x8b], same probe file),
+  #64 rejected; raw errors in probe/rejections.txt digest
+  `2687bb9b00d5bf89503873e44b4954fdaa53c32064f17d21d552589e8e162e82`).
 
 Observed encodings: `add w0,w1,w2,lsl #3 -> 0x0b020c20`;
 `lsr #2 -> 0x0b420820`-family words in probe table (byte-exact in encodings.txt);
@@ -229,12 +233,17 @@ field bounds above are observed via assembler rejections plus vendor page layout
 
 - Arm Architecture Reference Manual for A-profile architecture (DDI 0487),
   https://developer.arm.com/documentation/ddi0487/latest — fetched 2026-12-21; page title
-  observed: "Arm Architecture Reference Manual for A-profile architecture"; meta description:
-  "This Manual describes the Arm architecture v8 ... operation of an Armv8-A and an Armv9-A PE."
-  Raw fetch evidence: citations/ (Apple JSON kept; Arm page CDN denies curl UA — title observed via
-  documentation fetch tool).
+  observed: "Arm Architecture Reference Manual for A-profile architecture"; meta description
+  observed verbatim (HTML head fetch, raw `citations/ddi0487-latest-html.txt`, digest
+  `c42dd62c581b01d070c0e21741f1b7485080f96ab9013d74c4b3061e83cff34f`):
+  "This Manual describes the Arm® architecture v8, Armv8, and the Arm® architecture v9, Armv9. The architecture describes the operation of an Armv8-A and an Armv9-A Processing element (PE)."
+  Raw fetch evidence: citations/ddi0487-latest.txt (text format, title line only, JS-rendered
+  body empty) digest
+  `d427d9f6a8e6660d8c4ddfd6e51203bf596cea7f5814af8e4b207f4d29198021`; Arm page CDN denies
+  curl browser-UA (citations/arm-cdn-denial.txt pattern).
 - Arm A64 ISA instruction pages (supplementary, public): ADD (immediate)
   https://developer.arm.com/documentation/ddi0602/latest/Base-Instructions/ADD--immediate---Add-immediate-value-
+  (URL fetch unable/denied 2026-12-21, CDN; pattern unverified per-page)
   ADD (shifted register), SUB (immediate)/(shifted register) same path pattern; encoding tables
   quoted in sections 2-4 are transcribed from these pages (vendor-reported).
 - Apple: Writing ARM64 code for Apple platforms,

@@ -81,3 +81,10 @@ label:
 	ret	x0                              ; encoding: [0x00,0x00,0x5f,0xd6]
 	ret	xzr                             ; encoding: [0xe0,0x03,0x5f,0xd6]
 	br	xzr                             ; encoding: [0xe0,0x03,0x1f,0xd6]
+	add	w0, wsp, #16                    ; encoding: [0xe0,0x43,0x00,0x11]
+	add	wsp, wsp, #16                   ; encoding: [0xff,0x43,0x00,0x11]
+	sub	w0, wsp, #16                    ; encoding: [0xe0,0x43,0x00,0x51]
+	add	w0, wsp, #1, lsl #12            ; encoding: [0xe0,0x07,0x40,0x11]
+                                        ; =4096
+	add	w0, w1, w2, lsl #31             ; encoding: [0x20,0x7c,0x02,0x0b]
+	add	x0, x1, x2, lsr #63             ; encoding: [0x20,0xfc,0x42,0x8b]

@@ -25,3 +25,5 @@ stp w0, w1, [sp, #254]
 ; call.md sections 1/2/5
 blr sp
 bl #-1
+; stack.md section 1 WZR-operand rejection (FLAG4 probe 2026-12-21)
+add w0, wzr, #16

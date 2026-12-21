@@ -1,0 +1,6 @@
+URL: https://developer.arm.com/documentation/ddi0487/latest
+Fetched: 2026-12-21 by research-1 (OpenCode webfetch tool, format html; landing page body JS-rendered empty app shell)
+Raw result (HTML head excerpt verbatim):
+<title>Arm Architecture Reference Manual for A-profile architecture</title>
+<meta data-rh="true" name="description" content="This Manual describes the Arm® architecture v8, Armv8, and the Arm® architecture v9, Armv9. The architecture describes the operation of an Armv8-A and an Armv9-A Processing element (PE).">
+Observation: page title and meta description observed server-side in HTML head (two fetches 2026-12-21, identical); curl browser-UA fetch denied 403 Akamai same day (see ddi0487-latest.txt text-format record and arm-cdn-denial.txt pattern).

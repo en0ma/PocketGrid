@@ -1,0 +1,11 @@
+
+/tmp/wsp.o:	file format mach-o arm64
+
+Disassembly of section __TEXT,__text:
+
+0000000000000000 <ltmp0>:
+       0: 110043e0     	add	w0, wsp, #0x10
+       4: 110043ff     	add	wsp, wsp, #0x10
+       8: 510043e0     	sub	w0, wsp, #0x10
+       c: 114007e0     	add	w0, wsp, #0x1, lsl #12  ; =0x1000
+      10: 110043ff     	add	wsp, wsp, #0x10

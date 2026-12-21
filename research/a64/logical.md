@@ -50,7 +50,7 @@ assembles, word raw in probe/encodings.txt).
 Assembler syntax: `and w0, w1, w2` / `and x0, x1, x2` / `orr` / `eor` / `ands w0, w1, w2`.
 
 Observed encodings (llvm-mc `-show-encoding`, probe commit above; full table
-`probe/encodings.txt`, digest `2c183f8d24bbfc90bcd1b1892138b79048181cb5972f5cfdd5796188195826f0`;
+`probe/encodings.txt`, digest `c9104e3f52e60e833a3e8b98d4556155fc4fa1ddca68db4143b89f73f18c5aa9`;
 byte words little-endian):
 
 ```

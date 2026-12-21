@@ -27,14 +27,15 @@ Bit layout (same family as arithmetic.md section 3; SP encoded as register numbe
 sf op  S  10001  0   sh imm12  Rn   Rd
 ```
 
-Masks: sf=1 (64-bit X) in every observed SP adjust; op bit30 SUB=1; S bit29 = 0 in compiler
+Masks: sf=1 (64-bit X) in every compiler-generated SP adjust (sf=0 W-form wsp forms probed
+separately, section 1 note 1); op bit30 SUB=1; S bit29 = 0 in compiler
 SP adjusts (flag-free); class bits 28..24 = `10001`; bit23=0; `sh = bit22` (0 imm12<<0,
 1 imm12<<12); `imm12 = bits 21..10` unsigned 0-4095; `Rn = bits 9..5` = 31 = SP;
 `Rd = bits 4..0` = 31 = SP for adjust (Rd=29 frame pointer observed: `add x29, sp, #16`).
 Immediate value = imm12 << (12*sh).
 
 Observed encodings (llvm-mc probe, `probe/encodings.txt` digest
-`2c183f8d24bbfc90bcd1b1892138b79048181cb5972f5cfdd5796188195826f0`):
+`c9104e3f52e60e833a3e8b98d4556155fc4fa1ddca68db4143b89f73f18c5aa9`):
 
 ```
 sub sp, sp, #16        -> 0xd10043ff   (sf1 op1 S0 imm12=16 Rn31 Rd31)
@@ -56,7 +57,9 @@ epilogue `      24: 910083ff     	add	sp, sp, #0x20`.
 `     124: d14007ff     	sub	sp, sp, #0x1, lsl #12   ; =0x1000` then
 `     128: d10043ff     	sub	sp, sp, #0x10`; restore `     180: 914007ff     	add	sp, sp, #0x1, lsl #12   ; =0x1000`
 then `     184: 910043ff     	add	sp, sp, #0x10`. Same split at -O1
-(`      84: d14007ff ... 88: d10043ff ... c8: 914007ff ... cc: 910043ff`).
+(`      84: d14007ff     	sub	sp, sp, #0x1, lsl #12   ; =0x1000` /
+`      88: d10043ff     	sub	sp, sp, #0x10` / `      c8: 914007ff     	add	sp, sp, #0x1, lsl #12   ; =0x1000` /
+`      cc: 910043ff     	add	sp, sp, #0x10`, captures/stack-O1.txt lines 46-47/63-64).
 
 Reproduce:
 
@@ -72,8 +75,17 @@ call boundaries; Apple red zone 128 bytes below SP. Observed compiler adjusts ar
 of 16 in these fixtures (`#0x20/#0x30/#0x40/#0x10`); `#0x8`-granular frames not observed here.
 
 Fail-closed notes (SP adjust):
-- sf=0 (W-form) with Rn=31 decodes WZR, not SP — SP adjust requires sf=1; W-form `add w0,
-  wsp` does not exist (unverified per-page; all observed SP adjusts sf=1).
+- sf=0 (W-form) Rn=31 SP-adjust forms exist and assemble via the `wsp` alias (observed
+  round-trip probe/wsp-roundtrip.txt digest `5d5dfd27eeddee602213684cd12045580c16b6217b32d52152fe1b9125e51cc4`;
+  words in probe/encodings.txt digest `c9104e3f52e60e833a3e8b98d4556155fc4fa1ddca68db4143b89f73f18c5aa9`):
+  `add w0, wsp, #16 -> 0x110043e0` ([0xe0,0x43,0x00,0x11]), `add wsp, wsp, #16 -> 0x110043ff`,
+  `sub w0, wsp, #16 -> 0x510043e0`; llvm-objdump-18 disassembles 0x110043e0 back to
+  `add w0, wsp, #0x10` (round-trip file). The WZR mnemonic is rejected in the SP-typed operand
+  position: `add w0, wzr, #16` -> `error: invalid operand for instruction` (probe/rejections.txt
+  digest `2687bb9b00d5bf89503873e44b4954fdaa53c32064f17d21d552589e8e162e82`). Rn=31 sf=0
+  decodes WSP per observed round-trip, not WZR; decoder must not mis-reject sf=0 Rn=31 forms.
+  Architectural WZR/WSP decode distinction unverified per-page (no native probe); compiler SP
+  adjusts observed sf=1 only.
 - imm12=0 with sh=1 is LSL#12 of zero — value 0, not an error, but decode must keep sh
   semantics (same note as arithmetic.md section 6 item 4).
 - imm12 bounds 0-4095 unsigned; assembler canonicalizes `add sp, sp, #4096` to `#1, lsl #12`
@@ -134,7 +146,7 @@ idiom, `sp_imm_big` -O0 lines `     118: a9be6ffc     	stp	x28, x27, [sp, #-0x20
 Multi-pair `heavy` -O1 push `       c: a9bd57f6     	stp	x22, x21, [sp, #-0x30]!`,
 `      10: a9014ff4     	stp	x20, x19, [sp, #0x10]`, pop `      6c: a9414ff4     	ldp	x20, x19, [sp, #0x10]`,
 `      70: a8c357f6     	ldp	x22, x21, [sp], #0x30`.
-Stack-check guard push also pairs: `sp_imm_big` -O0 `      11c: a9017bfd     	stp	x29, x30, [sp, #0x10]`.
+Stack-check guard push also pairs: `sp_imm_big` -O0 `     11c: a9017bfd     	stp	x29, x30, [sp, #0x10]`.
 
 All lines above verbatim in captures/stack-{O0,O1}.txt (digests in section 1); reproduce
 command family same as section 1 with -O0/-O1.
@@ -164,8 +176,9 @@ Decoder must raise (fail closed) on:
    probe/encodings.txt).
 6. Rn=31 SP required for the observed push/pop idiom; Rn != 31 pairs exist (vendor) but
    were not probed here — not claimed.
-7. SP adjust: sf=0 with Rn=31 is WZR not SP (see section 1 note 1); S bit29=1 flag-setting
-   SP adjust (`subs sp, sp, #16`) not observed from compiler — unverified; do not assume.
+7. SP adjust: sf=0 Rn=31 WSP forms exist (section 1 note 1 observed round-trip; do not mis-reject);
+   compiler SP adjusts observed sf=1 flag-free only; S bit29=1 flag-setting SP adjust
+   (`subs sp, sp, #16`) not observed from compiler — unverified; do not assume.
 
 Unverified/absent: ARM ARM DDI 0487 exact RESERVED wording per field not re-fetched per bit
 (CDN denial); bounds observed via assembler rejections plus vendor page layouts (cited).

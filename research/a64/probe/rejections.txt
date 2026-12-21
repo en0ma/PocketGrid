@@ -55,4 +55,7 @@ blr sp
 probe/rejections.s:27:4: error: expected label or encodable integer pc offset
 bl #-1
    ^
+probe/rejections.s:29:14: error: invalid operand for instruction
+add w0, wzr, #16
+             ^
 	.section	__TEXT,__text,regular,pure_instructions

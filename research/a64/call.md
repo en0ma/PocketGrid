@@ -40,7 +40,7 @@ Assembler: `bl direct` (label or encodable integer pc offset; `bl #-1` rejected 
 Observed: llvm-mc probe `bl label ; encoding: [A,A,A,0b100101AA]` with
 `fixup A - offset: 0, value: label, kind: fixup_aarch64_pcrel_call26`
 (`probe/encodings.txt`, digest
-`2c183f8d24bbfc90bcd1b1892138b79048181cb5972f5cfdd5796188195826f0`) — op bits
+`c9104e3f52e60e833a3e8b98d4556155fc4fa1ddca68db4143b89f73f18c5aa9`) — op bits
 `100101` literal observed in the encoding placeholder.
 
 Compiler-generated examples (fixture `fixtures/call.c`; exact lines from
@@ -51,10 +51,12 @@ Compiler-generated examples (fixture `fixtures/call.c`; exact lines from
 with relocation `0000000000000014 ARM64_RELOC_BRANCH26     _direct` (captures/call-O0.txt
 RELOCATION RECORDS FOR [__text]).
 `call_tail` -O0 (not a tail call at -O0): `      70: 94000000     	bl	0x70 <_call_tail+0x18>`
-reloc at 0x70 `_direct`.
-`call_two` -O0: `      b4: 94000000     	bl	0xb4 <_call_two+0x2c>` reloc 0xb4 `_direct`.
--O1 `call_two`: `      48: 94000000     	bl	0x48 <_call_two+0x24>` reloc 0x48 `_direct`
-(captures/call-O1.txt).
+relocation `0000000000000070 ARM64_RELOC_BRANCH26     _direct` (captures/call-O0.txt
+RELOCATION RECORDS).
+`call_two` -O0: `      b4: 94000000     	bl	0xb4 <_call_two+0x2c>` relocation
+`00000000000000b4 ARM64_RELOC_BRANCH26     _direct`.
+-O1 `call_two`: `      48: 94000000     	bl	0x48 <_call_two+0x24>` relocation
+`0000000000000048 ARM64_RELOC_BRANCH26     _direct` (captures/call-O1.txt).
 
 Reproduce:
 
@@ -130,7 +132,8 @@ Not in scope mnemonics but observed in compiler output; recorded not invented.
 captures/call-O1.txt line 13) — BR same layout as section 2 with opc=0000.
 `call_tail(int a) { return direct(a + 1); }` -O1 tail-calls: `      18: 14000000     	b	0x18 <_call_tail+0x4>`
 reloc `0000000000000018 ARM64_RELOC_BRANCH26     _direct` (captures/call-O1.txt line 17 + relocations);
-`call_direct` -O1 likewise `       0: 14000000     	b	0x0 <ltmp0>` reloc 0x0 `_direct`.
+`call_direct` -O1 likewise `       0: 14000000     	b	0x0 <ltmp0>` relocation
+`0000000000000000 ARM64_RELOC_BRANCH26     _direct` (captures/call-O1.txt).
 B layout: op bits 31..26 = `000101`, imm26 bits 25..0 (probe `b label ; encoding:
 [A,A,A,0b000101AA] fixup ... fixup_aarch64_pcrel_branch26`); no link, LR untouched
 (vendor-reported). At -O0 the same sources emit BL instead of B (observed, section 1) —
