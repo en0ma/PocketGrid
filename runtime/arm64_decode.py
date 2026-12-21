@@ -22,4 +22,6 @@ def decode(word):
         if imm & 0x2000000:
             imm -= 1 << 26
         return Instruction("b", immediate=imm * 4)
+    if word == 0xd65f03c0:
+        return Instruction("ret")
     raise ValueError("unsupported instruction")

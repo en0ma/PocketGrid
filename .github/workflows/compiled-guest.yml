@@ -25,3 +25,15 @@ jobs:
           print("Guest result:",result)
           assert result==42
           PY
+      - name: Compile and execute direct return fixture
+        run: |
+          printf '%s\n' 'long entry(void){return 73;}' > "$RUNNER_TEMP/direct.c"
+          clang -target arm64-apple-ios17.0 -O1 -c "$RUNNER_TEMP/direct.c" -o "$RUNNER_TEMP/direct.o"
+          python3 - "$RUNNER_TEMP/direct.o" <<'PY'
+          import sys
+          from pathlib import Path
+          from runtime.object_execution import execute_object
+          result=execute_object(Path(sys.argv[1]).read_bytes())
+          print("Direct guest result:",result)
+          assert result==73
+          PY

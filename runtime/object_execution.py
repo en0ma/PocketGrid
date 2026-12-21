@@ -2,7 +2,7 @@
 from runtime.macho_records import extract
 from runtime.arm64_decode import decode
 
-def execute_object(image, *, max_steps=64):
+def execute_object(image, *, max_steps=64, entry=b"_entry"):
     if type(max_steps) is not int or not 1 <= max_steps <= 10000:
         raise ValueError("invalid step budget")
     sections, symbols = extract(image)
@@ -22,7 +22,10 @@ def execute_object(image, *, max_steps=64):
             raise ValueError("unapproved host symbol")
         relocations[r.offset] = symbol.name
     registers = [0] * 31
-    pc = 0
+    matches = [s for s in symbols if s.name == entry and s.kind & 0x0e == 0x0e]
+    if len(matches) != 1 or not 1 <= matches[0].section <= len(sections) or sections[matches[0].section-1] is not section:
+        raise ValueError("missing or invalid entry symbol")
+    pc = matches[0].value - section.address
     for _ in range(max_steps):
         if pc < 0 or pc % 4 or pc+4 > len(section.data):
             raise ValueError("instruction fetch outside text")
@@ -35,6 +38,8 @@ def execute_object(image, *, max_steps=64):
             if ins.rd != 31:
                 registers[ins.rd] = ins.immediate
             pc += 4
+        elif ins.op == "ret":
+            return registers[0]
         elif ins.op == "b":
             pc += ins.immediate
     raise ValueError("instruction budget exhausted")
