@@ -1,0 +1,3 @@
+d29929f03fec50ca630d2f236e9c19c0923ef7272cad1b92b2249c283f88cc4a  ./dis/arith_logic_O1.txt
+b5c20eb07da0e2eea4800d9373e1026d0128ca32edd63eac7d117f82b21e29aa  ./obj/arith_logic_O1.o
+85018f4cb239a34913c8df1666b529af6aa6c4c4e1397712fc9c9f7853a5db35  ./src/arith_logic.c
