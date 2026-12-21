@@ -32,6 +32,26 @@ class ObjectExecutionTests(unittest.TestCase):
                 self.assertEqual(execute_object(data), (expected+23)&((1<<64)-1))
     def test_stack_arithmetic_rejected(self):
         data=bytearray(fixture())
-        struct.pack_into("<I",data,208,0xd10043ff)
+        struct.pack_into("<I",data,208,0x910043ff)
         with self.assertRaisesRegex(ValueError,"stack pointer"):
             execute_object(data)
+
+    def test_stack_load_store(self):
+        from unittest.mock import patch
+        from types import SimpleNamespace
+        words = [0xd10043ff, 0x52800540, 0xf90003e0, 0x52800000,
+                 0xf94003e0, 0x910043ff, 0xd65f03c0]
+        section = SimpleNamespace(name=b"__text", segment=b"__TEXT", address=0,
+            data=struct.pack("<"+"I"*len(words), *words), relocations=[])
+        symbol = SimpleNamespace(name=b"_entry", kind=15, section=1, value=0)
+        with patch("runtime.object_execution.extract", return_value=([section],[symbol])):
+            self.assertEqual(execute_object(b""),42)
+    def test_stack_out_of_bounds(self):
+        from unittest.mock import patch
+        from types import SimpleNamespace
+        section = SimpleNamespace(name=b"__text", segment=b"__TEXT", address=0,
+            data=struct.pack("<II",0xf94003e0,0xd65f03c0), relocations=[])
+        symbol = SimpleNamespace(name=b"_entry", kind=15, section=1, value=0)
+        with patch("runtime.object_execution.extract", return_value=([section],[symbol])):
+            with self.assertRaises(ValueError):
+                execute_object(b"")

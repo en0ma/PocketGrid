@@ -1,6 +1,8 @@
 """Bounded laboratory execution of a MOVZ / external tail-branch object."""
 from runtime.macho_records import extract
 from runtime.arm64_decode import decode
+from runtime.guest_memory import GuestMemory
+from runtime.arm64_memory import load, store
 
 def execute_object(image, *, max_steps=64, entry=b"_entry"):
     if type(max_steps) is not int or not 1 <= max_steps <= 10000:
@@ -22,6 +24,9 @@ def execute_object(image, *, max_steps=64, entry=b"_entry"):
             raise ValueError("unapproved host symbol")
         relocations[r.offset] = symbol.name
     registers = [0] * 31
+    stack_size = 65536
+    memory = GuestMemory(stack_size)
+    sp = stack_size
     matches = [s for s in symbols if s.name == entry and s.kind & 0x0e == 0x0e]
     if len(matches) != 1 or not 1 <= matches[0].section <= len(sections) or sections[matches[0].section-1] is not section:
         raise ValueError("missing or invalid entry symbol")
@@ -39,10 +44,9 @@ def execute_object(image, *, max_steps=64, entry=b"_entry"):
                 registers[ins.rd] = ins.immediate
             pc += 4
         elif ins.op in ("add", "sub", "and", "orr", "eor"):
-            if ins.operand == "immediate" and (ins.rn == 31 or ins.rd == 31):
-                raise ValueError("stack pointer arithmetic not yet supported")
+            sp_form = ins.operand == "immediate"
             mask = (1 << ins.width) - 1
-            a = (0 if ins.rn == 31 else registers[ins.rn]) & mask
+            a = ((sp if sp_form else 0) if ins.rn == 31 else registers[ins.rn]) & mask
             if ins.operand == "immediate":
                 b = ins.immediate
             elif ins.operand == "register":
@@ -63,6 +67,21 @@ def execute_object(image, *, max_steps=64, entry=b"_entry"):
                       "eor": lambda: a^b}[ins.op]() & mask
             if ins.rd != 31:
                 registers[ins.rd] = result
+            elif sp_form:
+                if result > stack_size or result % 16:
+                    raise ValueError("invalid stack pointer")
+                sp = result
+            pc += 4
+        elif ins.op in ("ldr", "str"):
+            address = (sp if ins.rn == 31 else registers[ins.rn]) + ins.immediate
+            width = ins.width // 8
+            if ins.op == "ldr":
+                value = load(memory, 0, stack_size, address, width)
+                if ins.rd != 31:
+                    registers[ins.rd] = value
+            else:
+                value = 0 if ins.rd == 31 else registers[ins.rd]
+                store(memory, 0, stack_size, address, value & ((1 << ins.width)-1), width)
             pc += 4
         elif ins.op == "ret":
             return registers[0]
