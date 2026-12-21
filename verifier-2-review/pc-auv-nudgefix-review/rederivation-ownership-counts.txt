@@ -1,0 +1,8 @@
+ownership worker.operations total 833 | pre-fix(<13:54:45Z) 830 | post-fix 3
+last pre-fix: ('2026-12-21T13:54:40.30281408Z', 'coordinator-pc-wisp-040', 2508)
+post-fix recurrences (seq ts subject):
+   ('2026-12-21T14:08:27.393286106Z', 'infrastructure-pc-wisp-80h', 2746)
+   ('2026-12-21T14:13:48.122377842Z', 'infrastructure-pc-wisp-80h', 2880)
+   ('2026-12-21T14:17:53.010245228Z', 'infrastructure-pc-wisp-80h', 2960)
+pre-fix by subject: {'research-1-pc-wisp-8b7': 190, 'coordinator-pc-wisp-040': 157, 'engineer-1-pc-wisp-aqg': 23, 'verifier-1-pc-wisp-2dv': 40, 'verifier-2-pc-wisp-zzhj5': 283, 'research-2-pc-wisp-a6p': 29, 'infrastructure-pc-wisp-80h': 89, 'verifier-1-pc-wisp-3c2nf': 3, 'engineer-3-pc-wisp-mlycf': 15, 'verifier-1-pc-wisp-ph0h9': 1}
+post-fix by subject: {'infrastructure-pc-wisp-80h': 3}

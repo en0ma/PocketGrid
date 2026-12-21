@@ -1,0 +1,14 @@
+window 13:11:50Z-13:54:45Z nudge ops ok 25 failed 682 ownership 682
+
+post-fix ops 13:54:45Z-14:04:03Z (to first claimed clean tick):
+  13:56:52.523 infrastructure-pc-wisp-80h failed delivered= False err= agent "infrastructure-pc-wisp-80h" busy, timed out waiting f
+  13:58:52.944 infrastructure-pc-wisp-80h failed delivered= False err= agent "infrastructure-pc-wisp-80h" busy, timed out waiting f
+  14:00:05.683 coordinator-pc-wisp-040 succeeded delivered= False err= None
+  14:00:17.847 infrastructure-pc-wisp-80h failed delivered= False err= agent "infrastructure-pc-wisp-80h" busy, timed out waiting f
+  14:01:26.618 coordinator-pc-wisp-040 failed delivered= False err= agent "coordinator-pc-wisp-040" busy, timed out waiting for 
+  14:02:32.306 infrastructure-pc-wisp-80h failed delivered= False err= agent "infrastructure-pc-wisp-80h" busy, timed out waiting f
+  14:03:52.603 infrastructure-pc-wisp-80h failed delivered= False err= agent "infrastructure-pc-wisp-80h" busy, timed out waiting f
+
+ownership events 13:54:45Z-14:08:27Z (claimed clean window):
+  OWNERSHIP 2026-12-21T14:08:27.393286106Z
+  count 1
