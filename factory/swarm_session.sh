@@ -101,14 +101,9 @@ gc status
 gc sling --help
 gc beads --help
 gc hook --help
-# Seed independent ready product work; coordinator owns subsequent delegation.
+# Coordinator exclusively owns product task creation and delegation.
 if test -z "${RESUME_RUN_ID:-}"; then
- for role in "${roles[@]:0:max}"; do
-   case "$role" in coordinator|verifier-2|infrastructure) continue ;; esac
-   task="$(grep -i "^$role:" "$root/factory/mission.md")"
-   { printf "%s\n" "Initial product task: $role"; printf "%s\n" "$task"; printf "%s\n" "Claim native work, commit scoped source/tests, record exact SHA and test evidence. Do not modify workflows. Read factory/mission.md for constraints."; } | gc sling "$role" --stdin
- done
- { printf "%s\n" "Execute PocketGrid product mission; initial independent tasks already seeded. Inspect existing beads before delegating; do not duplicate them."; cat "$root/factory/gascity/coordinator-prompt.md"; printf "\n"; cat "$root/factory/mission.md"; } | gc sling coordinator --stdin
+ { printf "%s\n" "Execute PocketGrid product mission"; cat "$root/factory/gascity/coordinator-prompt.md"; printf "\n"; cat "$root/factory/mission.md"; } | gc sling coordinator --stdin
 else
   # Restore is not delivery: wake the coordinator with the existing mission.
   # A native sling provides a durable wake-up task without replacing product assignments.
