@@ -32,6 +32,15 @@ for sha in 444c59522d2788f3cacd0ffac1b44e4382941674 d69b9c69842c45275e9f51e403a4
     printf '%s not-ancestor-of-main\\n' "$sha"
   fi
 done > "$review/candidate-lineage.txt"
+# Test accepted candidates on isolated current-main trees; never publish them.
+for sha in d69b9c69842c45275e9f51e403a465414053e88c 444c59522d2788f3cacd0ffac1b44e4382941674; do
+  git -C "$scratch/clone" worktree add --detach "$scratch/integration-$sha" "$main"
+  if git -C "$scratch/integration-$sha" cherry-pick --no-commit "$sha" > "$review/integration-$sha.txt" 2>&1; then
+    (cd "$scratch/integration-$sha" && python3 -m unittest discover -s factory -p 'test_*.py') >> "$review/integration-$sha.txt" 2>&1 || echo "TEST FAILED" >> "$review/integration-$sha.txt"
+  else
+    echo "INTEGRATION CONFLICT" >> "$review/integration-$sha.txt"
+  fi
+done
 printf 'fresh clone and all worktrees restored\n' > "$review/restore-result.txt"
 git config --global user.name 'PocketGrid offline CI'
 git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
