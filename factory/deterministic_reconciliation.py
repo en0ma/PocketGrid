@@ -30,14 +30,17 @@ def reconcile(rows):
         raise ValueError("Duplicate issue IDs")
     out=copy.deepcopy(rows)
     decisions=[]
+    operational_ids={"pc-39u","pc-mof","pc-sj7","pc-3f4","pc-b8r","pc-umj","pc-710","pc-3zg","pc-77r","pc-40y","pc-ibz","pc-98n","pc-orc"}
     for row in out:
         if row.get("status") not in ("open","in_progress"):
             continue
         meta=row.get("metadata") or {}
         if not isinstance(meta,dict):
             raise ValueError("Invalid metadata")
-        if row.get("issue_type")=="session" or row["id"] in {"pc-39u","pc-mof","pc-sj7","pc-3f4","pc-b8r","pc-umj","pc-710","pc-3zg","pc-77r","pc-40y","pc-ibz","pc-98n","pc-orc"}:
-            decisions.append({"id":row["id"],"action":"quarantine_operational_record","review_required":True})
+        if row.get("issue_type") in {"session","convoy","message"} or row["id"] in operational_ids:
+            # Preserve dependency semantics: do not close a historical prerequisite.
+            # Quarantine is an explicit review disposition, not a native routing guarantee.
+            decisions.append({"id":row["id"],"action":"quarantine_operational_record","review_required":True,"original_status":row["status"]})
             continue
         if row.get("status")=="in_progress" or any(key in meta for key in CLAIMS):
             row["status"]="open"
@@ -68,6 +71,8 @@ def main(root,dest):
     payload="".join(json.dumps(r,sort_keys=True)+"\n" for r in out).encode()
     (dest/"proposed-beads.jsonl").write_bytes(payload)
     report={"source_run":SOURCE,"checkpoint":CHECKPOINT,"source_manifest_sha256":digest((checkpoint/"SHA256SUMS").read_bytes()),"source_ledger_sha256":digest(raw),"proposed_ledger_sha256":digest(payload),"records":len(rows),"decisions":decisions,"missing_commits":["227683f4713ed549e08987ceec0f48e759b932f1","51ef514947351c1502443e4211e7338a00652640"],"release_ready":False,"blockers":["Human review of open tasks and operational records","Exact candidate and independent review verification against current main","Native Beads import and fresh clone restoration test"]}
+    quarantine_ids={d["id"] for d in decisions if d["action"]=="quarantine_operational_record"}
+    (dest/"operational-quarantine.jsonl").write_text("".join(json.dumps(r,sort_keys=True)+"\n" for r in rows if r["id"] in quarantine_ids))
     (dest/"review.json").write_text(json.dumps(report,indent=2)+"\n")
 if __name__=="__main__":
     main(Path(sys.argv[1]),Path(sys.argv[2]))
