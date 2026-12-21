@@ -1,0 +1,28 @@
+name: Deterministic recovery review
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'factory/deterministic_reconciliation.py'
+      - 'factory/test_deterministic_reconciliation.py'
+      - '.github/workflows/deterministic-recovery.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s factory -p 'test_*.py'
+      - uses: actions/download-artifact@v4
+        with:
+          name: swarm-evidence
+          run-id: 50874214787
+          github-token: ${{ github.token }}
+          path: source-evidence
+      - run: python3 factory/deterministic_reconciliation.py source-evidence recovery-review
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deterministic-recovery-review
+          path: recovery-review/
