@@ -164,7 +164,7 @@ else
       else
         echo "Waiting for coordinator completion marker"
       fi
-      if test -f "$city/reconciliation-ack.json"; then
+      if test -f "$city/reconciliation-ack.json" && jq -e --arg run "$RESUME_RUN_ID" '(.run_id|tostring) == $run' "$city/reconciliation-ack.json" >/dev/null 2>&1; then
         cp "$city/reconciliation-ack.json" "$evidence/reconciliation-ack.json"
       elif (( SECONDS >= deadline - 780 )); then
         echo "Coordinator acknowledgement not received within 120 seconds; stopping safely"
