@@ -73,10 +73,10 @@ jobs:
           done
       - name: Native OpenCode product pilot
         if: inputs.native_pilot
-        timeout-minutes: 20
+        timeout-minutes: 35
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-        run: bash factory/native_pilot.sh
+        run: bash factory/parallel_pilot.sh
       - name: Run native coding agent
         if: "!inputs.native_pilot"
         env:
