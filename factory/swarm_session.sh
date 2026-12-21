@@ -119,8 +119,7 @@ if test -z "${RESUME_RUN_ID:-}"; then
 else
   # Restore is not delivery: wake the coordinator with the existing mission.
   # A native sling provides a durable wake-up task without replacing product assignments.
-  printf '%s
-' "Resume checkpoint $RESUME_RUN_ID. Inspect existing Beads assignments and preserved worktrees. Resume unfinished product tasks, do not duplicate them. Verify worker delivery and independently review candidates." | gc sling coordinator --stdin
+  { printf '%s\n' "Resume checkpoint $RESUME_RUN_ID. Inspect existing Beads assignments and preserved worktrees. Reconcile unfinished tasks with current main and the current mission below; do not duplicate them. Verify worker delivery and independently review candidates."; cat "$root/factory/mission.md"; } | gc sling coordinator --stdin
   # Existing assigned workers may already have sessions; explicitly request continuation.
   bd list --status in_progress --json > "$evidence/resume-assignments.json"
   while read -r role; do
@@ -192,9 +191,11 @@ timeout 15 gc session --help > "$evidence/native/session-help.txt" 2>&1 || true
 timeout 15 gc beads list --format=json | python3 "$root/factory/bead_diagnostics.py" > "$evidence/native/beads-summary.json" || true
 gc stop
 python3 "$root/factory/recovery_snapshot.py" "$city" "$evidence/recovery" || true
-SWARM_PUBLISH_TOKEN="$publish_token" bash "$root/factory/artifact_checkpoint.sh" "$city" "$root" "$evidence"
+checkpoint_status=0
+SWARM_PUBLISH_TOKEN="$publish_token" bash "$root/factory/artifact_checkpoint.sh" "$city" "$root" "$evidence" || checkpoint_status=$?
 if test -n "$publish_token"; then
   SWARM_PUBLISH_TOKEN="$publish_token" timeout 90 bash "$root/factory/publish_candidates.sh" "$city" "$root" || echo "Final candidate publication incomplete"
 fi
 trap - EXIT
 unset OPENROUTER_API_KEY OPENCODE_CONFIG_CONTENT
+exit "$checkpoint_status"
