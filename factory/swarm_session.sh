@@ -120,6 +120,10 @@ else
   # Restore is not delivery: wake the coordinator with the existing mission.
   # A native sling provides a durable wake-up task without replacing product assignments.
   { printf '%s\n' "Resume checkpoint $RESUME_RUN_ID. Inspect existing Beads assignments and preserved worktrees. Reconcile unfinished tasks with current main and the current mission below; do not duplicate them. Verify worker delivery and independently review candidates."; cat "$root/factory/mission.md"; } | gc sling coordinator --stdin
+  # Reconstructed ledgers require coordinator reconciliation before worker nudges.
+  if test -f "$RUNNER_TEMP/resume-evidence/reconciliation.json"; then
+    { cat "$root/factory/recovery-run-50804973666.md"; cat "$RUNNER_TEMP/resume-evidence/reconciliation.json"; } | gc sling coordinator --stdin
+  else
   # Existing assigned workers may already have sessions; explicitly request continuation.
   bd list --status in_progress --json > "$evidence/resume-assignments.json"
   while read -r role; do
@@ -134,6 +138,7 @@ else
     done
     echo "Resume delivery $role accepted=$accepted"
   done < <(jq -r '[.[] | .assignee // empty] | unique[]' "$evidence/resume-assignments.json")
+  fi
 fi
 # Collect native state immediately and every minute; preserve a timeline.
 deadline=$((SECONDS + 6000))
