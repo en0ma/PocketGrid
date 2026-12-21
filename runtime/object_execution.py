@@ -1,0 +1,40 @@
+"""Bounded laboratory execution of a MOVZ / external tail-branch object."""
+from runtime.macho_records import extract
+from runtime.arm64_decode import decode
+
+def execute_object(image, *, max_steps=64):
+    if type(max_steps) is not int or not 1 <= max_steps <= 10000:
+        raise ValueError("invalid step budget")
+    sections, symbols = extract(image)
+    text = [s for s in sections if s.name == b"__text" and s.segment == b"__TEXT"]
+    if len(text) != 1:
+        raise ValueError("expected one text section")
+    section = text[0]
+    if not section.data or len(section.data) % 4:
+        raise ValueError("invalid text size")
+    relocations = {}
+    for r in section.relocations:
+        if (r.offset % 4 or r.offset in relocations or not r.external
+                or not r.pcrel or r.width != 4 or r.kind != 2):
+            raise ValueError("unsupported relocation")
+        symbol = symbols[r.symbol]
+        if symbol.name != b"_host_add" or symbol.kind != 1 or symbol.section != 0:
+            raise ValueError("unapproved host symbol")
+        relocations[r.offset] = symbol.name
+    registers = [0] * 31
+    pc = 0
+    for _ in range(max_steps):
+        if pc < 0 or pc % 4 or pc+4 > len(section.data):
+            raise ValueError("instruction fetch outside text")
+        ins = decode(int.from_bytes(section.data[pc:pc+4],"little"))
+        if pc in relocations:
+            if ins.op != "b" or ins.immediate != 0:
+                raise ValueError("unsupported relocated instruction")
+            return (registers[0]+registers[1]) & ((1<<64)-1)
+        if ins.op == "movz":
+            if ins.rd != 31:
+                registers[ins.rd] = ins.immediate
+            pc += 4
+        elif ins.op == "b":
+            pc += ins.immediate
+    raise ValueError("instruction budget exhausted")

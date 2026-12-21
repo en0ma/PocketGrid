@@ -1,0 +1,27 @@
+name: Compiled ARM64 guest fixture
+on:
+  push:
+    branches: [main]
+    paths: ['runtime/**','factory/test_object_execution.py','.github/workflows/compiled-guest.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  execute:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile actual iOS ARM64 object
+        run: |
+          clang --version
+          printf '%s\n' 'extern long host_add(long,long); long entry(void){return host_add(19,23);}' > "$RUNNER_TEMP/fixture.c"
+          clang -target arm64-apple-ios17.0 -O1 -c "$RUNNER_TEMP/fixture.c" -o "$RUNNER_TEMP/fixture.o"
+          python3 - "$RUNNER_TEMP/fixture.o" <<'PY'
+          import sys
+          from pathlib import Path
+          from runtime.object_execution import execute_object
+          result=execute_object(Path(sys.argv[1]).read_bytes())
+          print("Guest result:",result)
+          assert result==42
+          PY
