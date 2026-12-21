@@ -44,7 +44,10 @@ def reconcile(rows):
                 row.pop(key,None)
             for key in CLAIMS:
                 meta.pop(key,None)
-            row["metadata"]=meta
+            if meta:
+                row["metadata"]=meta
+            else:
+                row.pop("metadata",None)
             # Preserve dependency semantics: do not close a historical prerequisite.
             # Quarantine is an explicit review disposition, not a native routing guarantee.
             decisions.append({"id":row["id"],"action":"quarantine_operational_record","review_required":True,"original_status":next(r["status"] for r in rows if r["id"]==row["id"])})
@@ -55,7 +58,10 @@ def reconcile(rows):
                 row.pop(key,None)
             for key in CLAIMS:
                 meta.pop(key,None)
-            row["metadata"]=meta
+            if meta:
+                row["metadata"]=meta
+            else:
+                row.pop("metadata",None)
             decisions.append({"id":row["id"],"action":"reopen_stale_claim","assignee":row.get("assignee"),"evidence":EVIDENCE.get(row["id"],[]),"review_required":True})
         elif row["id"] in EVIDENCE:
             decisions.append({"id":row["id"],"action":"preserve_candidate_pending_review","evidence":EVIDENCE[row["id"]],"review_required":True})
