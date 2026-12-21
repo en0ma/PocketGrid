@@ -25,8 +25,9 @@ for work in "$city"/work-*; do
   head="$(git -C "$work" rev-parse HEAD)"
   printf '%s\n' "$head" > "$stage/$role.head"
   if [[ "$head" != "$base" ]]; then
-    git -C "$work" merge-base --is-ancestor "$base" "$head"
-    git -C "$work" log --format= --patch --no-ext-diff "$base..$head" > "$stage/$role.scan"
+    common="$(git -C "$work" merge-base "$base" "$head")" || { echo "Checkpoint unrelated history: $role" >&2; exit 1; }
+    if git -C "$work" merge-base --is-ancestor "$head" "$base"; then continue; fi
+    git -C "$work" log --format= --patch --no-ext-diff "$common..$head" > "$stage/$role.scan"
     PYTHONPATH="$root/factory" python3 - "$stage/$role.scan" <<'PY'
 import sys
 from pathlib import Path
@@ -34,7 +35,8 @@ from recovery_snapshot import SECRET
 assert not SECRET.search(Path(sys.argv[1]).read_bytes()), "Potential credential in candidate"
 PY
     rm "$stage/$role.scan"
-    git -C "$work" bundle create "$stage/$role.bundle" "$base..HEAD"
+    git -C "$work" bundle create "$stage/$role.bundle" "$common..HEAD"
+    echo "Checkpoint bundle: $role $head (base $common)"
     git -C "$work" bundle verify "$stage/$role.bundle"
   fi
 done
