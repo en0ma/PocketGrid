@@ -1,0 +1,21 @@
+name: Reconciliation offline tests
+on:
+  pull_request:
+    paths:
+      - 'factory/**'
+      - '.github/workflows/reconciliation-tests.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Shell syntax
+        run: |
+          for script in factory/swarm_session.sh factory/artifact_checkpoint.sh factory/publish_candidates.sh; do
+            bash -n "$script"
+          done
+      - name: Factory tests
+        run: python3 -m unittest discover -s factory -p 'test_*.py'
