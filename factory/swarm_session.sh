@@ -60,8 +60,12 @@ roles=(coordinator research-1 research-2 engineer-1 engineer-2 engineer-3 engine
 for role in "${roles[@]:0:max}"; do
   mkdir -p "agents/$role"
   if test -n "${RESUME_RUN_ID:-}"; then
-    git -C "$root" fetch origin "refs/heads/agent/$RESUME_RUN_ID/$role"
-    git -C "$root" worktree add --detach "$city/work-$role" FETCH_HEAD
+    if git -C "$root" fetch origin "refs/heads/agent/$RESUME_RUN_ID/$role"; then
+      git -C "$root" worktree add --detach "$city/work-$role" FETCH_HEAD
+    else
+      echo "Missing candidate branch for $role; refusing unsafe resume" >&2
+      exit 1
+    fi
   else
     git -C "$root" worktree add --detach "$city/work-$role" HEAD
   fi
@@ -97,9 +101,14 @@ gc status
 gc sling --help
 gc beads --help
 gc hook --help
-# Seed one coordinator objective; the coordinator owns subsequent delegation.
+# Seed independent ready product work; coordinator owns subsequent delegation.
 if test -z "${RESUME_RUN_ID:-}"; then
- { printf "%s\n" "Execute PocketGrid product mission"; cat "$root/factory/gascity/coordinator-prompt.md"; printf "\n"; cat "$root/factory/mission.md"; } | gc sling coordinator --stdin
+ for role in "${roles[@]:0:max}"; do
+   case "$role" in coordinator|verifier-2|infrastructure) continue ;; esac
+   task="$(grep -i "^$role:" "$root/factory/mission.md")"
+   { printf "%s\n" "Initial product task: $role"; printf "%s\n" "$task"; printf "%s\n" "Claim native work, commit scoped source/tests, record exact SHA and test evidence. Do not modify workflows. Read factory/mission.md for constraints."; } | gc sling "$role" --stdin
+ done
+ { printf "%s\n" "Execute PocketGrid product mission; initial independent tasks already seeded. Inspect existing beads before delegating; do not duplicate them."; cat "$root/factory/gascity/coordinator-prompt.md"; printf "\n"; cat "$root/factory/mission.md"; } | gc sling coordinator --stdin
 else
   # Restore is not delivery: wake the coordinator with the existing mission.
   # A native sling provides a durable wake-up task without replacing product assignments.
@@ -163,6 +172,7 @@ while (( SECONDS < deadline )); do
         "http://127.0.0.1:8372/v0/city/pocketgrid-city/session/$role/submit" || echo "Recovery prompt not accepted; native assignment retained"
     done < <(jq -r '.roles[]' <<< "$decision")
   fi
+  timeout 15 gc status > "$evidence/live-status.txt" 2>&1 || true
   if python3 "$root/factory/swarm_stall.py" "$evidence/timeline.jsonl"; then
     echo "No observed task or inference activity for 15 intervals; draining"
     break
