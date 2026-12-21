@@ -38,6 +38,7 @@ for sha in d69b9c69842c45275e9f51e403a465414053e88c 444c59522d2788f3cacd0ffac1b4
   if git -C "$scratch/integration-$sha" cherry-pick --no-commit "$sha" > "$review/integration-$sha.txt" 2>&1; then
     (cd "$scratch/integration-$sha" && python3 -m unittest discover -s factory -p 'test_*.py') >> "$review/integration-$sha.txt" 2>&1 || echo "TEST FAILED" >> "$review/integration-$sha.txt"
   else
+    git -C "$scratch/integration-$sha" diff --cc >> "$review/integration-$sha.txt"
     echo "INTEGRATION CONFLICT" >> "$review/integration-$sha.txt"
   fi
 done
