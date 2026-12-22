@@ -44,6 +44,10 @@ def main():
     if exists:
         sys.exit(0 if result else 1)
     print(result)
+    evidence = os.environ.get("CANDIDATE_PR_EVIDENCE")
+    if evidence:
+        with open(evidence, "a", encoding="utf-8") as stream:
+            stream.write(json.dumps({"branch": branch, "head": head, "pr": result, "run": run}, sort_keys=True) + "\n")
     # Explicit dispatch is supported even when token-created PR events do not trigger CI.
     endpoint = "repos/" + repo + "/actions/workflows/verification.yml/runs"
     runs = json.loads(call(["api", "--method", "GET", endpoint, "-f", "head_sha=" + head, "-f", "event=workflow_dispatch"]))
