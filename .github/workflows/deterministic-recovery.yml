@@ -62,6 +62,17 @@ jobs:
           path="$(find "$RUNNER_TEMP/oc-bin" -type f -name opencode -print -quit)"
           test -n "$path"
           echo "$(dirname "$path")" >> "$GITHUB_PATH"
+      - name: Compile and cook native implementation formula without inference
+        env:
+          GC_BEADS: file
+        run: |
+          gc init "$RUNNER_TEMP/formula-city" --no-start
+          cd "$RUNNER_TEMP/formula-city"
+          mkdir -p formulas
+          cp "$GITHUB_WORKSPACE/factory/gascity/formulas/pg-implement.toml" formulas/
+          gc formula show pg-implement --var feature="offline acceptance"
+          gc formula cook pg-implement --var feature="offline acceptance" | tee "$GITHUB_WORKSPACE/recovery-review/formula-cook.txt"
+          grep -F 'pg-implement.integration' "$GITHUB_WORKSPACE/recovery-review/formula-cook.txt"
       - name: Verify fresh clone and native ledger roundtrip
         run: bash factory/validate_deterministic_restore.sh source-evidence recovery-review
       - name: Verify pinned Gas City discovery isolation
