@@ -74,10 +74,13 @@ jobs:
           gc formula cook pg-implement --var feature="offline acceptance" | tee "$GITHUB_WORKSPACE/recovery-review/formula-cook.txt"
           grep -F 'pg-implement.integration' "$GITHUB_WORKSPACE/recovery-review/formula-cook.txt"
       - name: Inspect bundled native scoped work and review quorum
-        env:
-          GC_BEADS: file
         run: |
-          cd "$RUNNER_TEMP/formula-city"
+          git config --global user.name 'PocketGrid offline CI'
+          git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          dolt config --global --add user.name 'PocketGrid offline CI'
+          dolt config --global --add user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          gc init "$RUNNER_TEMP/native-city" --no-start
+          cd "$RUNNER_TEMP/native-city"
           set -o pipefail
           gc formula list | tee "$GITHUB_WORKSPACE/recovery-review/native-formulas.txt"
           gc formula show mol-scoped-work | tee "$GITHUB_WORKSPACE/recovery-review/native-scoped-work.txt"
