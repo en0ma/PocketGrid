@@ -81,14 +81,19 @@ jobs:
           dolt config --global --add user.email '41898282+github-actions[bot]@users.noreply.github.com'
           gc init "$RUNNER_TEMP/native-city" --no-start
           cd "$RUNNER_TEMP/native-city"
+          for role in verifier-1 verifier-2 coordinator; do
+            mkdir -p "agents/$role"
+            printf 'scope = "city"\nprovider = "opencode"\nmin_active_sessions = 0\nmax_active_sessions = 1\n' > "agents/$role/agent.toml"
+            printf 'Offline acceptance fixture; do not start.\n' > "agents/$role/prompt.template.md"
+          done
           set -o pipefail
           gc formula list | tee "$GITHUB_WORKSPACE/recovery-review/native-formulas.txt"
           gc formula show mol-scoped-work | tee "$GITHUB_WORKSPACE/recovery-review/native-scoped-work.txt"
-          gc formula show mol-review-quorum --var lane_one_id=one --var lane_one_provider=pocketgrid-opencode --var lane_one_model=test --var lane_one_target=verifier-1 --var lane_two_id=two --var lane_two_provider=pocketgrid-opencode --var lane_two_model=test --var lane_two_target=verifier-2 --var synthesis_target=coordinator | tee "$GITHUB_WORKSPACE/recovery-review/native-review-quorum.txt"
+          gc formula show mol-review-quorum --var lane_one_id=one --var lane_one_provider=opencode --var lane_one_model=test --var lane_one_target=verifier-1 --var lane_two_id=two --var lane_two_provider=opencode --var lane_two_model=test --var lane_two_target=verifier-2 --var synthesis_target=coordinator | tee "$GITHUB_WORKSPACE/recovery-review/native-review-quorum.txt"
           scoped_source=$(gc bd create "Offline scoped work" --json | jq -er 'if type == "array" then .[0].id else .id end')
           review_source=$(gc bd create "Offline review subject" --json | jq -er 'if type == "array" then .[0].id else .id end')
           gc formula cook mol-scoped-work --attach="$scoped_source" | tee "$GITHUB_WORKSPACE/recovery-review/native-scoped-cook.txt"
-          gc formula cook mol-review-quorum --attach="$review_source" --var lane_one_id=one --var lane_one_provider=pocketgrid-opencode --var lane_one_model=test --var lane_one_target=verifier-1 --var lane_two_id=two --var lane_two_provider=pocketgrid-opencode --var lane_two_model=test --var lane_two_target=verifier-2 --var synthesis_target=coordinator | tee "$GITHUB_WORKSPACE/recovery-review/native-quorum-cook.txt"
+          gc formula cook mol-review-quorum --attach="$review_source" --var lane_one_id=one --var lane_one_provider=opencode --var lane_one_model=test --var lane_one_target=verifier-1 --var lane_two_id=two --var lane_two_provider=opencode --var lane_two_model=test --var lane_two_target=verifier-2 --var synthesis_target=coordinator | tee "$GITHUB_WORKSPACE/recovery-review/native-quorum-cook.txt"
           grep -F 'mol-scoped-work.workspace-setup' "$GITHUB_WORKSPACE/recovery-review/native-scoped-cook.txt"
           grep -F 'mol-review-quorum.synthesize-review-quorum' "$GITHUB_WORKSPACE/recovery-review/native-quorum-cook.txt"
           grep -F workspace-setup "$GITHUB_WORKSPACE/recovery-review/native-scoped-work.txt"
