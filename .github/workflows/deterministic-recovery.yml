@@ -3,7 +3,8 @@ on:
   workflow_dispatch:
   pull_request:
     paths:
-      - 'factory/deterministic_reconciliation.py'
+      - 'runtime/**'
+      - 'factory/**'
       - 'factory/test_deterministic_reconciliation.py'
       - 'factory/validate_deterministic_restore.sh'
       - '.github/workflows/deterministic-recovery.yml'
@@ -41,8 +42,20 @@ jobs:
             test -n "$path"
             echo "$(dirname "$path")" >> "$GITHUB_PATH"
           done
+      - name: Install pinned Gas City release (no provider startup)
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fL --retry 2 -o gc.tar.gz https://github.com/gastownhall/gascity/releases/download/v1.5.3/gascity_1.5.3_linux_amd64.tar.gz
+          echo '4399a4e926cf75338978a0cc0ac29f90448549cc3f61d8947f14672b6b73e4bb  gc.tar.gz' | sha256sum -c -
+          mkdir gc-bin
+          tar -xzf gc.tar.gz -C gc-bin
+          path="$(find "$RUNNER_TEMP/gc-bin" -type f -name gc -print -quit)"
+          test -n "$path"
+          echo "$(dirname "$path")" >> "$GITHUB_PATH"
       - name: Verify fresh clone and native ledger roundtrip
         run: bash factory/validate_deterministic_restore.sh source-evidence recovery-review
+      - name: Verify pinned Gas City discovery isolation
+        run: python3 factory/validate_gascity_isolation.py recovery-review
       - uses: actions/upload-artifact@v4
         if: always()
         with:

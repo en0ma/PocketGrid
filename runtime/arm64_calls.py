@@ -150,19 +150,35 @@ def bl_target(word, pc, section):
     return target
 
 
+def _check_registers(registers):
+    """Fail closed before touching guest registers shorter than the link register."""
+    try:
+        length = len(registers)
+    except TypeError:
+        raise ValueError("invalid registers")
+    if length < LINK_REGISTER + 1:
+        raise ValueError("registers too short")
+    return registers
+
+
 def save_link(link_save, registers):
     """Save the guest link register around an internal branch-link."""
+    _check_registers(registers)
     link_save.save(_check_int(registers[LINK_REGISTER], "invalid link register"))
 
 
 def restore_link(link_save, registers):
     """Restore the saved guest link register after an internal return."""
+    _check_registers(registers)
     registers[LINK_REGISTER] = link_save.restore()
 
 
 def branch_link(registers, return_at):
     """Set the guest link register to the branch-link return address."""
-    registers[LINK_REGISTER] = _mask64(_check_int(return_at, "invalid return address"))
+    _check_int(return_at, "invalid return address")
+    if not 0 <= return_at < (1 << 64):
+        raise ValueError("invalid return address")
+    registers[LINK_REGISTER] = _mask64(return_at)
 
 
 def branch26_field(target, site):
@@ -213,6 +229,8 @@ def resolve_relocation(reloc, section, sections, symbols, addend=0):
             raise ValueError("unsupported non-pc-relative branch relocation")
     if offset % 4:
         raise ValueError("unaligned relocation site")
+    if offset < 0 or offset + BRANCH26_WIDTH > len(section.data):
+        raise ValueError("relocation site outside section data")
     site = _check_int(section.address, "invalid section address") + offset
     if external:
         if not 0 <= symbol_index < len(symbols):
@@ -240,5 +258,7 @@ def resolve_section_relocations(section, sections, symbols, addend=0):
     """
     resolved = {}
     for reloc in section.relocations:
+        if reloc.offset in resolved:
+            raise ValueError("duplicate relocation site")
         resolved[reloc.offset] = resolve_relocation(reloc, section, sections, symbols, addend)
     return resolved

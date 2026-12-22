@@ -33,16 +33,14 @@ for sha in 444c59522d2788f3cacd0ffac1b44e4382941674 d69b9c69842c45275e9f51e403a4
   fi
 done > "$review/candidate-lineage.txt"
 printf '%s\n' "$main" > "$review/integration-main.txt"
-# Test accepted candidates on isolated current-main trees; never publish them.
-for sha in d69b9c69842c45275e9f51e403a465414053e88c 444c59522d2788f3cacd0ffac1b44e4382941674; do
-  git -C "$scratch/clone" worktree add --detach "$scratch/integration-$sha" "$main"
-  if git -C "$scratch/integration-$sha" cherry-pick --no-commit "$sha" > "$review/integration-$sha.txt" 2>&1; then
-    (cd "$scratch/integration-$sha" && python3 -m unittest discover -s factory -p 'test_*.py') >> "$review/integration-$sha.txt" 2>&1 || echo "TEST FAILED" >> "$review/integration-$sha.txt"
-  else
-    git -C "$scratch/integration-$sha" diff --cc >> "$review/integration-$sha.txt"
-    echo "INTEGRATION CONFLICT" >> "$review/integration-$sha.txt"
-  fi
-done
+# Both accepted candidates are evaluated together in the checked-out PR
+# tree; the older engine is semantically ported, not cherry-picked over main.
+test "$main" = ebd3aca06edfd7ec5f1244ddcddb5faf3be45ba5
+git merge-base --is-ancestor "$main" HEAD
+git rev-parse HEAD > "$review/integration-revision.txt"
+(cd "$scratch/clone" && python3 -m unittest discover -s factory -p 'test_*.py') > "$review/combined-integration.txt" 2>&1
+cat "$review/combined-integration.txt"
+printf '%s\n' "combined main-compatible candidate tests passed" > "$review/integration-result.txt"
 printf 'fresh clone and all worktrees restored\n' > "$review/restore-result.txt"
 git config --global user.name 'PocketGrid offline CI'
 git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'

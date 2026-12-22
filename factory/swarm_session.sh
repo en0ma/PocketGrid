@@ -1,5 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
+# This source run has unresolved deterministic recovery decisions. The
+# legacy coordinator marker cannot authorize its release or a paid resume.
+if test "${RESUME_RUN_ID:-}" = 50874214787; then
+  echo "Run 50874214787 is quarantined pending deterministic recovery review" >&2
+  exit 1
+fi
 : "${OPENROUTER_API_KEY:?missing OpenRouter key}"
 root="$GITHUB_WORKSPACE"
 city="$RUNNER_TEMP/pocketgrid-city"

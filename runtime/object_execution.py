@@ -3,7 +3,7 @@ from runtime.macho_records import extract
 from runtime.arm64_decode import decode
 from runtime.guest_memory import GuestMemory
 from runtime.arm64_memory import load, store
-from runtime.arm64_calls import resolve_relocation, check_internal_target
+from runtime.arm64_calls import resolve_relocation, check_internal_target, return_address, branch_link
 
 def execute_object(image, *, max_steps=64, entry=b"_entry"):
     if type(max_steps) is not int or not 1 <= max_steps <= 10000:
@@ -17,9 +17,12 @@ def execute_object(image, *, max_steps=64, entry=b"_entry"):
         raise ValueError("invalid text size")
     relocations = {}
     for r in section.relocations:
-        if (r.offset % 4 or r.offset in relocations 
+        if (type(r.offset) is not int or r.offset < 0 or r.offset + 4 > len(section.data)
+                or r.offset % 4 or r.offset in relocations
                 or not r.pcrel or r.width != 4 or r.kind != 2):
             raise ValueError("unsupported relocation")
+        if r.external and not 0 <= r.symbol < len(symbols):
+            raise ValueError("missing relocation symbol")
         symbol = symbols[r.symbol] if r.external else None
         if symbol is not None and symbol.section == 0:
             if symbol.name != b"_host_add" or symbol.kind != 1:
@@ -54,7 +57,7 @@ def execute_object(image, *, max_steps=64, entry=b"_entry"):
                     raise ValueError("unsupported host call")
                 return (registers[0]+registers[1]) & ((1<<64)-1)
             if ins.op == "bl":
-                registers[30] = pc + 4
+                branch_link(registers, return_address(section.address + pc))
             pc = target
             continue
         if ins.op == "movz":
@@ -104,10 +107,10 @@ def execute_object(image, *, max_steps=64, entry=b"_entry"):
         elif ins.op == "ret":
             if registers[30] == sentinel:
                 return registers[0]
-            pc = check_internal_target(section.address + registers[30], section)
+            pc = check_internal_target(registers[30], section)
         elif ins.op in ("b", "bl"):
             target = check_internal_target(section.address + pc + ins.immediate, section)
             if ins.op == "bl":
-                registers[30] = pc + 4
+                branch_link(registers, return_address(section.address + pc))
             pc = target
     raise ValueError("instruction budget exhausted")
