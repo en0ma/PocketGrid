@@ -5,7 +5,7 @@ import subprocess
 import json
 import sys
 
-def publish(branch, head, repo, run, call):
+def publish(branch, head, repo, run, call, *, exists_only=False):
     if not re.fullmatch(r"[0-9]+", run) or not re.fullmatch(r"[0-9a-f]{40}", head):
         raise ValueError("invalid candidate identity")
     if not re.fullmatch(r"agent/" + run + r"/(?:coordinator|research-[12]|engineer-[1-4]|verifier-[12]|infrastructure)(?:-candidate-" + head + r")?", branch):
@@ -15,6 +15,8 @@ def publish(branch, head, repo, run, call):
     owner = repo.split("/")[0]
     endpoint = "repos/" + repo + "/pulls"
     existing = json.loads(call(["api", "--method", "GET", endpoint, "-f", "state=open", "-f", "base=main", "-f", "head=" + owner + ":" + branch]))
+    if exists_only:
+        return bool(existing)
     if existing:
         return existing[0]["html_url"]
     body = ("Automated candidate; independent verification and CI required before merge.\n\n"
@@ -27,8 +29,24 @@ def publish(branch, head, repo, run, call):
     return result["html_url"]
 
 def main():
-    print(publish(sys.argv[1], sys.argv[2], os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_RUN_ID"],
-                  lambda args: subprocess.check_output(["gh", *args], text=True)))
+    exists = len(sys.argv) == 4 and sys.argv[1] == "--exists"
+    branch, head = sys.argv[2:] if exists else sys.argv[1:]
+    run = os.environ["GITHUB_RUN_ID"]
+    prior = os.environ.get("RESUME_RUN_ID", "")
+    branch_run = branch.split("/")[1]
+    if branch_run not in (run, prior):
+        raise ValueError("candidate outside current or predecessor run")
+    call = lambda args: subprocess.check_output(["gh", *args], text=True)
+    repo = os.environ["GITHUB_REPOSITORY"]
+    result = publish(branch, head, repo, branch_run, call, exists_only=exists)
+    if exists:
+        sys.exit(0 if result else 1)
+    print(result)
+    # Explicit dispatch is supported even when token-created PR events do not trigger CI.
+    endpoint = "repos/" + repo + "/actions/workflows/verification.yml/runs"
+    runs = json.loads(call(["api", "--method", "GET", endpoint, "-f", "head_sha=" + head, "-f", "event=workflow_dispatch"]))
+    if not runs.get("workflow_runs"):
+        call(["api", "--method", "POST", "repos/" + repo + "/actions/workflows/verification.yml/dispatches", "-f", "ref=" + branch])
 
 if __name__ == "__main__":
     main()
