@@ -1,0 +1,29 @@
+import json
+import unittest
+from unittest.mock import Mock
+from candidate_pr import publish
+
+class CandidatePRTests(unittest.TestCase):
+    def test_existing(self):
+        call = Mock(return_value=json.dumps([{"html_url":"existing"}]))
+        self.assertEqual(publish("agent/123/engineer-1","a"*40,"owner/repo","123",call),"existing")
+        self.assertEqual(call.call_count,1)
+
+    def test_create(self):
+        call = Mock(side_effect=["[]", '{"html_url":"new"}'])
+        self.assertEqual(publish("agent/123/engineer-1","a"*40,"owner/repo","123",call),"new")
+        args = call.call_args.args[0]
+        self.assertIn("draft=true",args)
+        self.assertIn("base=main",args)
+        self.assertIn("POST",args)
+
+    def test_invalid(self):
+        call = Mock()
+        for branch in ("main","agent/124/engineer-1","agent/123/unknown","agent/123/engineer-1-candidate-"+"b"*40):
+            with self.assertRaises(ValueError):
+                publish(branch,"a"*40,"owner/repo","123",call)
+        call.assert_not_called()
+
+    def test_fallback(self):
+        call = Mock(return_value='[{"html_url":"fallback"}]')
+        self.assertEqual(publish("agent/123/engineer-1-candidate-"+"a"*40,"a"*40,"owner/repo","123",call),"fallback")
