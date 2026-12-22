@@ -52,6 +52,16 @@ jobs:
           path="$(find "$RUNNER_TEMP/gc-bin" -type f -name gc -print -quit)"
           test -n "$path"
           echo "$(dirname "$path")" >> "$GITHUB_PATH"
+      - name: Install pinned OpenCode for provider resolution only
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fL --retry 2 -o opencode.tar.gz https://github.com/anomalyco/opencode/releases/download/v2.6.6/opencode-linux-x64-baseline.tar.gz
+          echo '66c939505a2f03124afbe472501be419ab12c41458563ae09932c8bc6aa5072e  opencode.tar.gz' | sha256sum -c -
+          mkdir oc-bin
+          tar -xzf opencode.tar.gz -C oc-bin
+          path="$(find "$RUNNER_TEMP/oc-bin" -type f -name opencode -print -quit)"
+          test -n "$path"
+          echo "$(dirname "$path")" >> "$GITHUB_PATH"
       - name: Verify fresh clone and native ledger roundtrip
         run: bash factory/validate_deterministic_restore.sh source-evidence recovery-review
       - name: Verify pinned Gas City discovery isolation
