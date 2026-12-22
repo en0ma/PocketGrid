@@ -24,3 +24,7 @@ def allocate(root, city, task, base):
         return target
     git("worktree","add","--detach",str(target),base)
     return target
+
+if __name__ == "__main__":
+    import sys
+    print(allocate(*sys.argv[1:]))
