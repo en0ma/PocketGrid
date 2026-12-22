@@ -64,3 +64,27 @@ class ObjectExecutionTests(unittest.TestCase):
         symbol = SimpleNamespace(name=b"_entry",kind=15,section=1,value=0)
         with patch("runtime.object_execution.extract",return_value=([section],[symbol])):
             self.assertEqual(execute_object(b""),42)
+
+    def test_absolute_guest_link_register(self):
+        from unittest.mock import patch
+        from runtime.macho_records import Section, Symbol, Relocation
+        # Save caller LR on the guest stack, BL, read LR in callee, restore.
+        for relocated in (False, True):
+            words = [0xd10043ff, 0xf90003fe, 0x94000000 if relocated else 0x94000004,
+                     0xf94003fe, 0x910043ff, 0xd65f03c0, 0x910003c0, 0xd65f03c0]
+            relocs = (Relocation(8, 1, True, 4, True, 2),) if relocated else ()
+            section = Section(b"__text", b"__TEXT", 0x1000, struct.pack("<8I", *words), relocs)
+            symbols = (Symbol(b"_entry", 15, 1, 0x1000), Symbol(b"_callee", 15, 1, 0x1018))
+            with self.subTest(relocated=relocated), patch("runtime.object_execution.extract", return_value=((section,), symbols)):
+                self.assertEqual(execute_object(b""), 0x100c)
+
+    def test_duplicate_and_outside_relocation_rejected(self):
+        from unittest.mock import patch
+        from runtime.macho_records import Section, Symbol, Relocation
+        for offsets in ((-4,), (8,), (0, 0)):
+            section = Section(b"__text", b"__TEXT", 0x1000, struct.pack("<2I", 0x14000000, 0xd65f03c0),
+                              tuple(Relocation(o, 0, True, 4, True, 2) for o in offsets))
+            with self.subTest(offsets=offsets), patch("runtime.object_execution.extract",
+                 return_value=((section,), (Symbol(b"_entry", 15, 1, 0x1000),))):
+                with self.assertRaises(ValueError):
+                    execute_object(b"")

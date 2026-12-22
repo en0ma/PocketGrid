@@ -1,0 +1,73 @@
+name: Deterministic recovery review
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'runtime/**'
+      - 'factory/**'
+      - 'factory/test_deterministic_reconciliation.py'
+      - 'factory/validate_deterministic_restore.sh'
+      - '.github/workflows/deterministic-recovery.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python3 -m unittest discover -s factory -p 'test_*.py'
+      - uses: actions/download-artifact@v4
+        with:
+          name: swarm-evidence
+          run-id: 50874214787
+          github-token: ${{ github.token }}
+          path: source-evidence
+      - run: python3 factory/deterministic_reconciliation.py source-evidence recovery-review
+      - name: Install pinned Beads and Dolt
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fL --retry 2 -o bd.tar.gz https://github.com/gastownhall/beads/releases/download/v1.3.2/beads_1.3.2_linux_amd64.tar.gz
+          echo 'c6ea3281f6ff82628351b2d0967c9eb85862c8a0ec0ebc24e63e645c8b02462e  bd.tar.gz' | sha256sum -c -
+          curl -fL --retry 2 -o dolt.tar.gz https://github.com/dolthub/dolt/releases/download/v2.6.0/dolt-linux-amd64.tar.gz
+          echo 'a8d4c2e2e94b85fd3592cb80748044f846ccfd03d25a536ed1f754baf7da6401  dolt.tar.gz' | sha256sum -c -
+          mkdir bd-bin dolt-bin
+          tar -xzf bd.tar.gz -C bd-bin
+          tar -xzf dolt.tar.gz -C dolt-bin
+          for tool in bd dolt; do
+            path="$(find "$RUNNER_TEMP/$tool-bin" -type f -name "$tool" -print -quit)"
+            test -n "$path"
+            echo "$(dirname "$path")" >> "$GITHUB_PATH"
+          done
+      - name: Install pinned Gas City release (no provider startup)
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fL --retry 2 -o gc.tar.gz https://github.com/gastownhall/gascity/releases/download/v1.5.3/gascity_1.5.3_linux_amd64.tar.gz
+          echo '4399a4e926cf75338978a0cc0ac29f90448549cc3f61d8947f14672b6b73e4bb  gc.tar.gz' | sha256sum -c -
+          mkdir gc-bin
+          tar -xzf gc.tar.gz -C gc-bin
+          path="$(find "$RUNNER_TEMP/gc-bin" -type f -name gc -print -quit)"
+          test -n "$path"
+          echo "$(dirname "$path")" >> "$GITHUB_PATH"
+      - name: Install pinned OpenCode for provider resolution only
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fL --retry 2 -o opencode.tar.gz https://github.com/anomalyco/opencode/releases/download/v2.6.6/opencode-linux-x64-baseline.tar.gz
+          echo '66c939505a2f03124afbe472501be419ab12c41458563ae09932c8bc6aa5072e  opencode.tar.gz' | sha256sum -c -
+          mkdir oc-bin
+          tar -xzf opencode.tar.gz -C oc-bin
+          path="$(find "$RUNNER_TEMP/oc-bin" -type f -name opencode -print -quit)"
+          test -n "$path"
+          echo "$(dirname "$path")" >> "$GITHUB_PATH"
+      - name: Verify fresh clone and native ledger roundtrip
+        run: bash factory/validate_deterministic_restore.sh source-evidence recovery-review
+      - name: Verify pinned Gas City discovery isolation
+        run: python3 factory/validate_gascity_isolation.py recovery-review
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: deterministic-recovery-review
+          path: recovery-review/

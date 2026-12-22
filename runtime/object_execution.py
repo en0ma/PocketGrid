@@ -2,8 +2,8 @@
 from runtime.macho_records import extract
 from runtime.arm64_decode import decode
 from runtime.guest_memory import GuestMemory
-from runtime.arm64_memory import load, store
-from runtime.arm64_calls import resolve_relocation, check_internal_target
+from runtime.arm64_memory import load, store, load_pair, store_pair
+from runtime.arm64_calls import resolve_relocation, check_internal_target, return_address, branch_link
 
 def execute_object(image, *, max_steps=64, entry=b"_entry"):
     if type(max_steps) is not int or not 1 <= max_steps <= 10000:
@@ -17,9 +17,12 @@ def execute_object(image, *, max_steps=64, entry=b"_entry"):
         raise ValueError("invalid text size")
     relocations = {}
     for r in section.relocations:
-        if (r.offset % 4 or r.offset in relocations 
+        if (type(r.offset) is not int or r.offset < 0 or r.offset + 4 > len(section.data)
+                or r.offset % 4 or r.offset in relocations
                 or not r.pcrel or r.width != 4 or r.kind != 2):
             raise ValueError("unsupported relocation")
+        if r.external and not 0 <= r.symbol < len(symbols):
+            raise ValueError("missing relocation symbol")
         symbol = symbols[r.symbol] if r.external else None
         if symbol is not None and symbol.section == 0:
             if symbol.name != b"_host_add" or symbol.kind != 1:
@@ -54,7 +57,7 @@ def execute_object(image, *, max_steps=64, entry=b"_entry"):
                     raise ValueError("unsupported host call")
                 return (registers[0]+registers[1]) & ((1<<64)-1)
             if ins.op == "bl":
-                registers[30] = pc + 4
+                branch_link(registers, return_address(section.address + pc))
             pc = target
             continue
         if ins.op == "movz":
@@ -90,24 +93,49 @@ def execute_object(image, *, max_steps=64, entry=b"_entry"):
                     raise ValueError("invalid stack pointer")
                 sp = result
             pc += 4
-        elif ins.op in ("ldr", "str"):
-            address = (sp if ins.rn == 31 else registers[ins.rn]) + ins.immediate
+        elif ins.op == "lsl":
+            if ins.rd != 31:
+                registers[ins.rd] = ((0 if ins.rn == 31 else registers[ins.rn]) << ins.immediate) & ((1 << ins.width)-1)
+            pc += 4
+        elif ins.op in ("ldr", "str", "ldp", "stp"):
+            base = sp if ins.rn == 31 else registers[ins.rn]
+            target = base + ins.immediate
+            address = base if ins.mode == "post" else target
+            writeback = ins.mode != "offset"
+            if writeback and (not 0 <= target < 1 << 64 or
+                              (ins.rn == 31 and (target > stack_size or target % 16))):
+                raise ValueError("invalid writeback")
             width = ins.width // 8
-            if ins.op == "ldr":
+            mask = (1 << ins.width)-1
+            def reg(index):
+                return (0 if index == 31 else registers[index]) & mask
+            if ins.op == "ldp":
+                first, second = load_pair(memory, 0, stack_size, address, width)
+                if ins.rd != 31:
+                    registers[ins.rd] = first
+                if ins.rt2 != 31:
+                    registers[ins.rt2] = second
+            elif ins.op == "stp":
+                store_pair(memory, 0, stack_size, address, reg(ins.rd), reg(ins.rt2), width)
+            elif ins.op == "ldr":
                 value = load(memory, 0, stack_size, address, width)
                 if ins.rd != 31:
                     registers[ins.rd] = value
             else:
-                value = 0 if ins.rd == 31 else registers[ins.rd]
-                store(memory, 0, stack_size, address, value & ((1 << ins.width)-1), width)
+                store(memory, 0, stack_size, address, reg(ins.rd), width)
+            if writeback:
+                if ins.rn == 31:
+                    sp = target
+                else:
+                    registers[ins.rn] = target
             pc += 4
         elif ins.op == "ret":
             if registers[30] == sentinel:
                 return registers[0]
-            pc = check_internal_target(section.address + registers[30], section)
+            pc = check_internal_target(registers[30], section)
         elif ins.op in ("b", "bl"):
             target = check_internal_target(section.address + pc + ins.immediate, section)
             if ins.op == "bl":
-                registers[30] = pc + 4
+                branch_link(registers, return_address(section.address + pc))
             pc = target
     raise ValueError("instruction budget exhausted")
