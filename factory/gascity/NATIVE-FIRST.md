@@ -10,3 +10,7 @@ Pinned upstream: Gas City v1.5.3.
 - PR pipeline pack is a candidate for evaluation, not an approved dependency; pin and test compatibility first.
 
 Acceptance: compile and materialize native formulas with pinned binaries; demonstrate native claims, scoped worktree lifecycle, review routing and interruption/recovery without paid inference where possible. Never force-remove unpublished work. Do not claim cryptographic reviewer identity from bead metadata. Keep live swarm disabled until reviewed.
+
+## Observed attachment limitation
+
+CI run 51023093563 compiled pg-scoped-work and created 29 records, but a second cook --attach against source nc-t7k created a different root (nc-txn then nc-u7b), each with 29 records. Do not automatically recook on resume. Recover the existing native workflow identity and stop on ambiguity. The repeat-attachment regression remains a failing acceptance check until a supported native invocation or configuration is demonstrated.
