@@ -117,6 +117,28 @@ min_active_sessions = $minimum
 max_active_sessions = 1
 TOML
 done
+# Restore task-owned worktrees before any agent starts.
+if test -n "${RESUME_RUN_ID:-}"; then
+  for record in "$checkpoint"/task-pc-*.head; do
+    test -f "$record" || continue
+    task="${record##*/task-}"
+    task="${task%.head}"
+    [[ "$task" =~ ^pc-[a-z0-9]+(\.[0-9]+)*$ ]] || exit 1
+    head="$(cat "$record")"
+    bundle="$checkpoint/task-$task.bundle"
+    if test -f "$bundle"; then
+      git -C "$root" bundle verify "$bundle"
+      git -C "$root" fetch "$bundle" HEAD
+    fi
+    work="$(python3 "$root/factory/task_worktree.py" "$root" "$city" "$task" "$head")"
+    test "$(git -C "$work" rev-parse HEAD)" = "$head"
+    if test -s "$checkpoint/recovery/$task.patch"; then
+      test "$(cat "$checkpoint/recovery/$task.base")" = "$head"
+      git -C "$work" apply --check "$checkpoint/recovery/$task.patch"
+      git -C "$work" apply "$checkpoint/recovery/$task.patch"
+    fi
+  done
+fi
 # Native work discovery and routing, not direct session prompts.
 shutdown() {
   trap - EXIT INT TERM
