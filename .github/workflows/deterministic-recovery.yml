@@ -97,6 +97,14 @@ jobs:
           gc formula cook mol-review-quorum --attach="$review_source" --var lane_one_id=one --var lane_one_provider=opencode --var lane_one_model=test --var lane_one_target=verifier-1 --var lane_two_id=two --var lane_two_provider=opencode --var lane_two_model=test --var lane_two_target=verifier-2 --var synthesis_target=coordinator | tee "$GITHUB_WORKSPACE/recovery-review/native-quorum-cook.txt"
           grep -Fx 'Created: 29' "$GITHUB_WORKSPACE/recovery-review/native-scoped-cook.txt"
           grep -Fx 'Created: 11' "$GITHUB_WORKSPACE/recovery-review/native-quorum-cook.txt"
+          mkdir -p formulas
+          cp "$GITHUB_WORKSPACE/factory/gascity/formulas/pg-scoped-work.toml" formulas/
+          gc formula show pg-scoped-work | tee "$GITHUB_WORKSPACE/recovery-review/pg-scoped-work.txt"
+          pg_source=$(gc bd create "Offline PocketGrid scoped work" --json | jq -er 'if type == "array" then .[0].id else .id end')
+          gc formula cook pg-scoped-work --attach="$pg_source" | tee "$GITHUB_WORKSPACE/recovery-review/pg-scoped-cook.txt"
+          grep -Fx 'Created: 29' "$GITHUB_WORKSPACE/recovery-review/pg-scoped-cook.txt"
+          gc formula cook pg-scoped-work --attach="$pg_source" | tee "$GITHUB_WORKSPACE/recovery-review/pg-scoped-repeat.txt"
+          test "$(sed -n 's/^Root: //p' "$GITHUB_WORKSPACE/recovery-review/pg-scoped-cook.txt")" = "$(sed -n 's/^Root: //p' "$GITHUB_WORKSPACE/recovery-review/pg-scoped-repeat.txt")"
           bd export --output "$GITHUB_WORKSPACE/recovery-review/native-workflow-ledger.jsonl"
           python3 - "$GITHUB_WORKSPACE/recovery-review/native-workflow-ledger.jsonl" <<'PY'
           import json, sys
