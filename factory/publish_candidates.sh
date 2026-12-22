@@ -7,6 +7,7 @@ root="$2"
 export GIT_CONFIG_COUNT=1
 export GIT_CONFIG_KEY_0=http.https://github.com/.extraheader
 export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$SWARM_PUBLISH_TOKEN" | base64 -w0)"
+export GH_TOKEN="$SWARM_PUBLISH_TOKEN"
 unset SWARM_PUBLISH_TOKEN
 base="$(git -C "$root" rev-parse HEAD)"
 failed=0
@@ -31,6 +32,11 @@ for work in "$city"/work-*; do
     fallback="$ref-candidate-$head"
     git -C "$work" push origin "$head:$fallback" || { echo "Candidate push failed: $role"; failed=1; continue; }
     echo "Candidate preserved on alternate ref: $fallback"
+    ref="$fallback"
+  fi
+  if ! python3 "$root/factory/candidate_pr.py" "${ref#refs/heads/}" "$head"; then
+    echo "Candidate PR publication failed: $role (branch preserved)"
+    failed=1
   fi
 done
 exit "$failed"
