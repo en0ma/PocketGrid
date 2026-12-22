@@ -73,6 +73,9 @@ dolt config --global --add user.name 'PocketGrid CI'
 dolt config --global --add user.email '41898282+github-actions[bot]@users.noreply.github.com'
 gc init "$city" --file "$RUNNER_TEMP/pocketgrid.toml" --no-start
 cd "$city"
+mkdir -p formulas
+cp "$root/factory/gascity/formulas/pg-implement.toml" formulas/
+gc formula show pg-implement --var feature="startup compilation check" > "$evidence/native-formula.txt"
 if test -n "${RESUME_RUN_ID:-}"; then
   checkpoint="$(python3 "$root/factory/select_checkpoint.py" "$RUNNER_TEMP/resume-evidence/checkpoints")"
   base="$(cat "$checkpoint/base")"
