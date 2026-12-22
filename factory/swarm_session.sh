@@ -82,6 +82,9 @@ if test -n "${RESUME_RUN_ID:-}"; then
   base="$(cat "$checkpoint/base")"
   git -C "$root" cat-file -e "$base^{commit}"
   bd import --input "$checkpoint/beads.jsonl"
+  if test -f "$checkpoint/candidate-prs.jsonl.dispatch"; then
+    cp "$checkpoint/candidate-prs.jsonl.dispatch" "$city/candidate-prs.jsonl.dispatch"
+  fi
   if test -f "$checkpoint/candidate-prs.jsonl"; then
     cp "$checkpoint/candidate-prs.jsonl" "$city/candidate-prs.jsonl"
   fi
@@ -210,7 +213,7 @@ fi
 # Collect native state immediately and every minute; preserve a timeline.
 deadline=$((SECONDS + 6000))
 next_checkpoint=$((SECONDS + 600))
-last_heads=""
+last_heads="$(for work in "$city"/work-* "$city"/tasks/pc-*; do test -d "$work" || continue; printf '%s %s\n' "${work##*/}" "$(git -C "$work" rev-parse HEAD)"; done)"
 while (( SECONDS < deadline )); do
   python3 "$root/factory/recovery_snapshot.py" "$city" "$evidence/recovery" || true
   python3 "$root/factory/agent_progress.py" "$city" "$evidence" || echo "Agent progress collection failed"
@@ -218,7 +221,7 @@ while (( SECONDS < deadline )); do
   if test -n "$publish_token" && test -f "$evidence/progress.json"; then
     SWARM_PUBLISH_TOKEN="$publish_token" python3 "$root/factory/publish_telemetry.py" "$evidence/progress.json" || echo "Live publication failed"
   fi
-  heads="$(for role in "${roles[@]:0:max}"; do git -C "$city/work-$role" rev-parse HEAD; done)"
+  heads="$(for work in "$city"/work-* "$city"/tasks/pc-*; do test -d "$work" || continue; test ! -L "$work" || exit 1; printf '%s %s\n' "${work##*/}" "$(git -C "$work" rev-parse HEAD)"; done)"
   if (( SECONDS >= next_checkpoint )) || { test -n "$last_heads" && test "$heads" != "$last_heads"; }; then
     bash "$root/factory/artifact_checkpoint.sh" "$city" "$root" "$evidence" || echo "Checkpoint publication failed"
     if test -n "$publish_token"; then
