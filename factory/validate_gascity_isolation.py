@@ -29,6 +29,22 @@ def discover(city, role, env):
         raise ValueError(f"Hook status disagrees with output: {role}")
     return [x["id"] for x in items]
 
+def setup(city, root, config, env):
+    run(["gc", "init", str(city), "--file", str(config), "--no-start"], root, env)
+    for role in ROLES:
+        agent = city / "agents" / role
+        agent.mkdir(parents=True, exist_ok=True)
+        (city / ("work-" + role)).mkdir()
+        (agent / "prompt.template.md").write_text("Offline discovery test; never start a session.\n")
+        (agent / "agent.toml").write_text(f'''scope = "city"
+provider = "pocketgrid-opencode"
+work_dir = "work-{role}"
+min_active_sessions = 0
+max_active_sessions = 1
+''')
+    run(["bd", "metrics", "off"], city, env)
+    run(["bd", "config", "set", "types.custom", "agent,role,rig,convoy,slot,queue,event,message,molecule,gate,merge-request,session"], city, env)
+
 def main(review):
     review = review.resolve()
     quarantine = {r["id"] for r in rows(review / "operational-quarantine.jsonl")}
@@ -50,32 +66,24 @@ provider = "acp"
 base = "builtin:opencode"
 """)
         version = run(["gc", "version"], root, env).strip()
-        run(["gc", "init", str(city), "--file", str(config), "--no-start"], root, env)
-        for role in ROLES:
-            agent = city / "agents" / role
-            agent.mkdir(parents=True, exist_ok=True)
-            (city / ("work-" + role)).mkdir()
-            (agent / "prompt.template.md").write_text("Offline discovery test; never start a session.\n")
-            (agent / "agent.toml").write_text(f'''scope = "city"
-provider = "pocketgrid-opencode"
-work_dir = "work-{role}"
-min_active_sessions = 0
-max_active_sessions = 1
-''')
-        run(["bd", "metrics", "off"], city, env)
-        run(["bd", "config", "set", "types.custom", "agent,role,rig,convoy,slot,queue,event,message,molecule,gate,merge-request,session"], city, env)
+        setup(city, root, config, env)
         run(["bd", "import", "--input", str(review / "proposed-beads.jsonl")], city, env)
         actual = {role: discover(city, role, env) for role in ROLES}
         for role, ids in actual.items():
             assert not quarantine.intersection(ids), (role, ids)
         # A live positive control for every exact configured role. No claim,
         # sling, gc start, inference credentials or paid runtime are used.
+        # Native work queries can prioritize existing assignments over a fresh
+        # control (observed on coordinator pc-6m7). Test positive/foreign
+        # controls in an independent empty city, not behind that priority tier.
+        control_city = root / "control-city"
+        setup(control_city, root, config, env)
         controls = {}
         for role in ROLES:
             result = json.loads(run(["bd", "create", "Offline positive control " + role,
-                                    "--assignee", role, "--json"], city, env))
+                                    "--assignee", role, "--json"], control_city, env))
             controls[role] = result["id"]
-        observed = {role: discover(city, role, env) for role in ROLES}
+        observed = {role: discover(control_city, role, env) for role in ROLES}
         for role, ids in observed.items():
             assert controls[role] in ids, (role, controls[role], ids)
             assert not quarantine.intersection(ids), (role, ids)
