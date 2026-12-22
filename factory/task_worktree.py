@@ -1,10 +1,12 @@
 """Allocate persistent task worktrees without resetting existing work."""
 import re
+import fcntl
+import os
 import subprocess
 from pathlib import Path
 from task_candidate import TASK
 
-def allocate(root, city, task, base):
+def _allocate(root, city, task, base):
     if not TASK.fullmatch(task) or not re.fullmatch(r"[0-9a-f]{40}",base):
         raise ValueError("invalid task or base")
     root, city = Path(root).resolve(), Path(city).resolve()
@@ -24,6 +26,14 @@ def allocate(root, city, task, base):
         return target
     git("worktree","add","--detach",str(target),base)
     return target
+
+def allocate(root, city, task, base):
+    # Serialize Git worktree registration across concurrent native claims.
+    lock = Path(city).resolve() / ".task-worktree.lock"
+    fd = os.open(lock, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+    with os.fdopen(fd, "w") as stream:
+        fcntl.flock(stream, fcntl.LOCK_EX)
+        return _allocate(root, city, task, base)
 
 if __name__ == "__main__":
     import sys
