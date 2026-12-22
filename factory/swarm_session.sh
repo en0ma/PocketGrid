@@ -153,6 +153,7 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 # Do not intentionally pass the publishing token to Gas City agents.
 publish_token="${SWARM_PUBLISH_TOKEN:-}"
+export POCKETGRID_ROOT="$root" POCKETGRID_CITY="$city"
 export POCKETGRID_SESSION_BASE="${base:-$(git -C "$root" rev-parse HEAD)}"
 unset SWARM_PUBLISH_TOKEN
 if test -f "$city/candidate-prs.jsonl"; then
