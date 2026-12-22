@@ -130,6 +130,10 @@ trap 'exit 143' TERM
 publish_token="${SWARM_PUBLISH_TOKEN:-}"
 export POCKETGRID_SESSION_BASE="${base:-$(git -C "$root" rev-parse HEAD)}"
 unset SWARM_PUBLISH_TOKEN
+if test -f "$city/candidate-prs.jsonl"; then
+  GH_TOKEN="$publish_token" python3 "$root/factory/reconcile_candidate_prs.py" "$city/candidate-prs.jsonl" "$evidence/pr-reconciliation.json"
+  cp "$evidence/pr-reconciliation.json" "$city/pr-reconciliation.json"
+fi
 if $gate; then
   # Workers are not registered during reconciliation, including native scheduling.
   test "$(find agents -name agent.toml | wc -l)" -eq 1
