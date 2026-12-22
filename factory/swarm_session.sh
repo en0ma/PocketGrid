@@ -78,6 +78,9 @@ if test -n "${RESUME_RUN_ID:-}"; then
   base="$(cat "$checkpoint/base")"
   git -C "$root" cat-file -e "$base^{commit}"
   bd import --input "$checkpoint/beads.jsonl"
+  if test -f "$checkpoint/candidate-prs.jsonl"; then
+    cp "$checkpoint/candidate-prs.jsonl" "$city/candidate-prs.jsonl"
+  fi
 fi
 roles=(coordinator research-1 research-2 engineer-1 engineer-2 engineer-3 engineer-4 verifier-1 verifier-2 infrastructure)
 for role in "${roles[@]:0:max}"; do
