@@ -27,9 +27,18 @@ for work in "$city"/work-*; do
     echo "Candidate scan rejected: $role"; failed=1; continue
   fi
   ref="refs/heads/agent/$GITHUB_RUN_ID/$role"
+  # Reuse only an immediate predecessor's open PR and fast-forwardable ref.
+  if [[ "${RESUME_RUN_ID:-}" =~ ^[0-9]+$ ]]; then
+    prior="agent/$RESUME_RUN_ID/$role"
+    if git -C "$work" fetch origin "refs/heads/$prior" >/dev/null 2>&1 &&
+       git -C "$work" merge-base --is-ancestor FETCH_HEAD "$head" &&
+       python3 "$root/factory/candidate_pr.py" --exists "$prior" "$head"; then
+      ref="refs/heads/$prior"
+    fi
+  fi
   if ! git -C "$work" push origin "$head:$ref"; then
     # Never force-update an existing candidate. Preserve the exact divergent SHA separately.
-    fallback="$ref-candidate-$head"
+    fallback="refs/heads/agent/$GITHUB_RUN_ID/$role-candidate-$head"
     git -C "$work" push origin "$head:$fallback" || { echo "Candidate push failed: $role"; failed=1; continue; }
     echo "Candidate preserved on alternate ref: $fallback"
     ref="$fallback"
