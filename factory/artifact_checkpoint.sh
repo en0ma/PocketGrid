@@ -40,6 +40,9 @@ PY
     git -C "$work" bundle verify "$stage/$role.bundle"
   fi
 done
+if test -f "$city/pr-reconciliation.json"; then
+  cp "$city/pr-reconciliation.json" "$stage/pr-reconciliation.json"
+fi
 if test -f "$city/candidate-prs.jsonl"; then
   cp "$city/candidate-prs.jsonl" "$stage/candidate-prs.jsonl"
 fi
