@@ -74,7 +74,8 @@ dolt config --global --add user.email '41898282+github-actions[bot]@users.norepl
 gc init "$city" --file "$RUNNER_TEMP/pocketgrid.toml" --no-start
 cd "$city"
 mkdir -p formulas
-cp "$root/factory/gascity/formulas/pg-implement.toml" formulas/
+cp "$root/factory/gascity/formulas/pg-implement.toml" "$root/factory/gascity/formulas/pg-scoped-work.toml" formulas/
+gc formula show pg-scoped-work > "$evidence/native-scoped-work.txt"
 gc formula show pg-implement --var feature="startup compilation check" > "$evidence/native-formula.txt"
 if test -n "${RESUME_RUN_ID:-}"; then
   checkpoint="$(python3 "$root/factory/select_checkpoint.py" "$RUNNER_TEMP/resume-evidence/checkpoints")"
@@ -117,6 +118,28 @@ min_active_sessions = $minimum
 max_active_sessions = 1
 TOML
 done
+# Restore task-owned worktrees before any agent starts.
+if test -n "${RESUME_RUN_ID:-}"; then
+  for record in "$checkpoint"/task-pc-*.head; do
+    test -f "$record" || continue
+    task="${record##*/task-}"
+    task="${task%.head}"
+    [[ "$task" =~ ^pc-[a-z0-9]+(\.[0-9]+)*$ ]] || exit 1
+    head="$(cat "$record")"
+    bundle="$checkpoint/task-$task.bundle"
+    if test -f "$bundle"; then
+      git -C "$root" bundle verify "$bundle"
+      git -C "$root" fetch "$bundle" HEAD
+    fi
+    work="$(python3 "$root/factory/task_worktree.py" "$root" "$city" "$task" "$head")"
+    test "$(git -C "$work" rev-parse HEAD)" = "$head"
+    if test -s "$checkpoint/recovery/$task.patch"; then
+      test "$(cat "$checkpoint/recovery/$task.base")" = "$head"
+      git -C "$work" apply --check "$checkpoint/recovery/$task.patch"
+      git -C "$work" apply "$checkpoint/recovery/$task.patch"
+    fi
+  done
+fi
 # Native work discovery and routing, not direct session prompts.
 shutdown() {
   trap - EXIT INT TERM
@@ -131,6 +154,7 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 # Do not intentionally pass the publishing token to Gas City agents.
 publish_token="${SWARM_PUBLISH_TOKEN:-}"
+export POCKETGRID_ROOT="$root" POCKETGRID_CITY="$city"
 export POCKETGRID_SESSION_BASE="${base:-$(git -C "$root" rev-parse HEAD)}"
 unset SWARM_PUBLISH_TOKEN
 if test -f "$city/candidate-prs.jsonl"; then

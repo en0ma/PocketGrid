@@ -18,10 +18,16 @@ raw=Path(sys.argv[1]).read_bytes()
 assert not SECRET.search(raw), "Potential credential in task state"
 assert all(json.loads(x).get("id") for x in raw.splitlines() if x.strip())
 PY
-for work in "$city"/work-*; do
+for work in "$city"/work-* "$city"/tasks/pc-*; do
   test -d "$work" || continue
-  role="${work##*/work-}"
-  [[ "$role" =~ ^(coordinator|research-[12]|engineer-[1-4]|verifier-[12]|infrastructure)$ ]] || continue
+  if [[ "$work" == "$city"/tasks/* ]]; then
+    [[ "${work##*/}" =~ ^pc-[a-z0-9]+(\.[0-9]+)*$ ]] || exit 1
+    role="task-${work##*/}"
+  else
+    role="${work##*/work-}"
+    [[ "$role" =~ ^(coordinator|research-[12]|engineer-[1-4]|verifier-[12]|infrastructure)$ ]] || continue
+  fi
+  test ! -L "$work"
   head="$(git -C "$work" rev-parse HEAD)"
   printf '%s\n' "$head" > "$stage/$role.head"
   if [[ "$head" != "$base" ]]; then

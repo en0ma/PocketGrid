@@ -73,6 +73,49 @@ jobs:
           gc formula show pg-implement --var feature="offline acceptance"
           gc formula cook pg-implement --var feature="offline acceptance" | tee "$GITHUB_WORKSPACE/recovery-review/formula-cook.txt"
           grep -F 'pg-implement.integration' "$GITHUB_WORKSPACE/recovery-review/formula-cook.txt"
+      - name: Inspect bundled native scoped work and review quorum
+        run: |
+          git config --global user.name 'PocketGrid offline CI'
+          git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          dolt config --global --add user.name 'PocketGrid offline CI'
+          dolt config --global --add user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          gc init "$RUNNER_TEMP/native-city" --no-start
+          cd "$RUNNER_TEMP/native-city"
+          printf '\n[providers.opencode]\nbase = "builtin:opencode"\n' >> city.toml
+          for role in verifier-1 verifier-2 coordinator; do
+            mkdir -p "agents/$role"
+            printf 'scope = "city"\nprovider = "opencode"\nmin_active_sessions = 0\nmax_active_sessions = 1\n' > "agents/$role/agent.toml"
+            printf 'Offline acceptance fixture; do not start.\n' > "agents/$role/prompt.template.md"
+          done
+          set -o pipefail
+          gc formula list | tee "$GITHUB_WORKSPACE/recovery-review/native-formulas.txt"
+          gc formula show mol-scoped-work | tee "$GITHUB_WORKSPACE/recovery-review/native-scoped-work.txt"
+          gc formula show mol-review-quorum --var lane_one_id=one --var lane_one_provider=opencode --var lane_one_model=test --var lane_one_target=verifier-1 --var lane_two_id=two --var lane_two_provider=opencode --var lane_two_model=test --var lane_two_target=verifier-2 --var synthesis_target=coordinator | tee "$GITHUB_WORKSPACE/recovery-review/native-review-quorum.txt"
+          scoped_source=$(gc bd create "Offline scoped work" --json | jq -er 'if type == "array" then .[0].id else .id end')
+          review_source=$(gc bd create "Offline review subject" --json | jq -er 'if type == "array" then .[0].id else .id end')
+          gc formula cook mol-scoped-work --attach="$scoped_source" | tee "$GITHUB_WORKSPACE/recovery-review/native-scoped-cook.txt"
+          gc formula cook mol-review-quorum --attach="$review_source" --var lane_one_id=one --var lane_one_provider=opencode --var lane_one_model=test --var lane_one_target=verifier-1 --var lane_two_id=two --var lane_two_provider=opencode --var lane_two_model=test --var lane_two_target=verifier-2 --var synthesis_target=coordinator | tee "$GITHUB_WORKSPACE/recovery-review/native-quorum-cook.txt"
+          grep -Fx 'Created: 29' "$GITHUB_WORKSPACE/recovery-review/native-scoped-cook.txt"
+          grep -Fx 'Created: 11' "$GITHUB_WORKSPACE/recovery-review/native-quorum-cook.txt"
+          mkdir -p formulas
+          cp "$GITHUB_WORKSPACE/factory/gascity/formulas/pg-scoped-work.toml" formulas/
+          gc formula show pg-scoped-work | tee "$GITHUB_WORKSPACE/recovery-review/pg-scoped-work.txt"
+          pg_source=$(gc bd create "Offline PocketGrid scoped work" --json | jq -er 'if type == "array" then .[0].id else .id end')
+          pg_convoy=$(gc convoy create "Offline scoped input" "$pg_source" --owned --json | jq -er .convoy_id)
+          gc formula cook pg-scoped-work --attach="$pg_convoy" | tee "$GITHUB_WORKSPACE/recovery-review/pg-scoped-cook.txt"
+          grep -Fx 'Created: 29' "$GITHUB_WORKSPACE/recovery-review/pg-scoped-cook.txt"
+          gc formula cook pg-scoped-work --attach="$pg_convoy" | tee "$GITHUB_WORKSPACE/recovery-review/pg-scoped-repeat.txt"
+          test "$(sed -n 's/^Root: //p' "$GITHUB_WORKSPACE/recovery-review/pg-scoped-cook.txt")" = "$(sed -n 's/^Root: //p' "$GITHUB_WORKSPACE/recovery-review/pg-scoped-repeat.txt")"
+          bd export --output "$GITHUB_WORKSPACE/recovery-review/native-workflow-ledger.jsonl"
+          python3 - "$GITHUB_WORKSPACE/recovery-review/native-workflow-ledger.jsonl" <<'PY'
+          import json, sys
+          rows = [json.loads(line) for line in open(sys.argv[1])]
+          titles = {row.get("title") for row in rows}
+          for title in ("Set up a worktree and branch", "Review lane one", "Review lane two", "Synthesize review quorum"):
+              assert title in titles, (title, sorted(str(t) for t in titles))
+          PY
+          grep -F workspace-setup "$GITHUB_WORKSPACE/recovery-review/native-scoped-work.txt"
+          grep -F synthesize-review-quorum "$GITHUB_WORKSPACE/recovery-review/native-review-quorum.txt"
       - name: Verify fresh clone and native ledger roundtrip
         run: bash factory/validate_deterministic_restore.sh source-evidence recovery-review
       - name: Verify pinned Gas City discovery isolation

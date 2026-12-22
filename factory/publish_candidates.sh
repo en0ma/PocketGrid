@@ -15,10 +15,18 @@ failed=0
 ledger="$(mktemp)"
 trap 'rm -f "$ledger"' EXIT
 (cd "$city" && bd export --output "$ledger") || exit 1
-for work in "$city"/work-*; do
+for work in "$city"/work-* "$city"/tasks/pc-*; do
   test -d "$work" || continue
-  role="${work##*/work-}"
-  [[ "$role" =~ ^(coordinator|research-[12]|engineer-[1-4]|verifier-[12]|infrastructure)$ ]] || continue
+  owned=""
+  if [[ "$work" == "$city"/tasks/* ]]; then
+    owned="${work##*/}"
+    [[ "$owned" =~ ^pc-[a-z0-9]+(\.[0-9]+)*$ ]] || exit 1
+    role="coordinator"
+  else
+    role="${work##*/work-}"
+    [[ "$role" =~ ^(coordinator|research-[12]|engineer-[1-4]|verifier-[12]|infrastructure)$ ]] || continue
+  fi
+  test ! -L "$work"
   head="$(git -C "$work" rev-parse HEAD)"
   [[ "$head" != "$base" ]] || continue
   if ! git -C "$work" merge-base "$base" "$head" >/dev/null; then
@@ -32,6 +40,9 @@ for work in "$city"/work-*; do
   fi
   ref="refs/heads/agent/$GITHUB_RUN_ID/$role"
   task="$(python3 "$root/factory/task_candidate.py" "$work" "$base" "$head" "$ledger")" || task=""
+  if [[ -n "$owned" && "$owned" != "$task" ]]; then
+    echo "Task attribution mismatch: $owned"; failed=1; continue
+  fi
   if test -n "$task"; then
     ref="refs/heads/agent/tasks/$task"
   fi
@@ -49,6 +60,9 @@ for work in "$city"/work-*; do
   fi
   if ! git -C "$work" push origin "$head:$ref"; then
     # Never force-update an existing candidate. Preserve the exact divergent SHA separately.
+    if test -n "$owned"; then
+      echo "Task branch diverged: $owned; checkpoint retained"; failed=1; continue
+    fi
     fallback="refs/heads/agent/$GITHUB_RUN_ID/$role-candidate-$head"
     git -C "$work" push origin "$head:$fallback" || { echo "Candidate push failed: $role"; failed=1; continue; }
     echo "Candidate preserved on alternate ref: $fallback"
