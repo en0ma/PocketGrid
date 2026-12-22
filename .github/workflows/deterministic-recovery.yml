@@ -101,9 +101,10 @@ jobs:
           cp "$GITHUB_WORKSPACE/factory/gascity/formulas/pg-scoped-work.toml" formulas/
           gc formula show pg-scoped-work | tee "$GITHUB_WORKSPACE/recovery-review/pg-scoped-work.txt"
           pg_source=$(gc bd create "Offline PocketGrid scoped work" --json | jq -er 'if type == "array" then .[0].id else .id end')
-          gc formula cook pg-scoped-work --attach="$pg_source" | tee "$GITHUB_WORKSPACE/recovery-review/pg-scoped-cook.txt"
+          pg_convoy=$(gc convoy create "Offline scoped input" "$pg_source" --owned --json | jq -er .convoy_id)
+          gc formula cook pg-scoped-work --attach="$pg_convoy" | tee "$GITHUB_WORKSPACE/recovery-review/pg-scoped-cook.txt"
           grep -Fx 'Created: 29' "$GITHUB_WORKSPACE/recovery-review/pg-scoped-cook.txt"
-          gc formula cook pg-scoped-work --attach="$pg_source" | tee "$GITHUB_WORKSPACE/recovery-review/pg-scoped-repeat.txt"
+          gc formula cook pg-scoped-work --attach="$pg_convoy" | tee "$GITHUB_WORKSPACE/recovery-review/pg-scoped-repeat.txt"
           test "$(sed -n 's/^Root: //p' "$GITHUB_WORKSPACE/recovery-review/pg-scoped-cook.txt")" = "$(sed -n 's/^Root: //p' "$GITHUB_WORKSPACE/recovery-review/pg-scoped-repeat.txt")"
           bd export --output "$GITHUB_WORKSPACE/recovery-review/native-workflow-ledger.jsonl"
           python3 - "$GITHUB_WORKSPACE/recovery-review/native-workflow-ledger.jsonl" <<'PY'
