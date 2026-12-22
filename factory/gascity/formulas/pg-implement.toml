@@ -18,3 +18,9 @@ id = "review"
 title = "Review {{feature}}"
 needs = ["implement"]
 description = "Independently inspect candidate SHA and reproduce tests. Do not accept your own implementation."
+
+[[steps]]
+id = "integration"
+title = "Check integration evidence for {{feature}}"
+needs = ["review"]
+description = "Coordinator: compare the independent review SHA with the current draft PR head and exact-SHA CI evidence. Leave blocked if evidence is absent, stale or rejected. Record readiness for human merge; never merge or approve remotely."

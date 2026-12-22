@@ -73,11 +73,17 @@ dolt config --global --add user.name 'PocketGrid CI'
 dolt config --global --add user.email '41898282+github-actions[bot]@users.noreply.github.com'
 gc init "$city" --file "$RUNNER_TEMP/pocketgrid.toml" --no-start
 cd "$city"
+mkdir -p formulas
+cp "$root/factory/gascity/formulas/pg-implement.toml" formulas/
+gc formula show pg-implement --var feature="startup compilation check" > "$evidence/native-formula.txt"
 if test -n "${RESUME_RUN_ID:-}"; then
   checkpoint="$(python3 "$root/factory/select_checkpoint.py" "$RUNNER_TEMP/resume-evidence/checkpoints")"
   base="$(cat "$checkpoint/base")"
   git -C "$root" cat-file -e "$base^{commit}"
   bd import --input "$checkpoint/beads.jsonl"
+  if test -f "$checkpoint/candidate-prs.jsonl"; then
+    cp "$checkpoint/candidate-prs.jsonl" "$city/candidate-prs.jsonl"
+  fi
 fi
 roles=(coordinator research-1 research-2 engineer-1 engineer-2 engineer-3 engineer-4 verifier-1 verifier-2 infrastructure)
 for role in "${roles[@]:0:max}"; do
@@ -127,6 +133,10 @@ trap 'exit 143' TERM
 publish_token="${SWARM_PUBLISH_TOKEN:-}"
 export POCKETGRID_SESSION_BASE="${base:-$(git -C "$root" rev-parse HEAD)}"
 unset SWARM_PUBLISH_TOKEN
+if test -f "$city/candidate-prs.jsonl"; then
+  GH_TOKEN="$publish_token" python3 "$root/factory/reconcile_candidate_prs.py" "$city/candidate-prs.jsonl" "$evidence/pr-reconciliation.json"
+  cp "$evidence/pr-reconciliation.json" "$city/pr-reconciliation.json"
+fi
 if $gate; then
   # Workers are not registered during reconciliation, including native scheduling.
   test "$(find agents -name agent.toml | wc -l)" -eq 1

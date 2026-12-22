@@ -40,6 +40,12 @@ PY
     git -C "$work" bundle verify "$stage/$role.bundle"
   fi
 done
+if test -f "$city/pr-reconciliation.json"; then
+  cp "$city/pr-reconciliation.json" "$stage/pr-reconciliation.json"
+fi
+if test -f "$city/candidate-prs.jsonl"; then
+  cp "$city/candidate-prs.jsonl" "$stage/candidate-prs.jsonl"
+fi
 python3 "$root/factory/recovery_snapshot.py" "$city" "$stage/recovery"
 (cd "$stage" && find . -type f -print0 | sort -z | xargs -0 sha256sum > "$stage/../.manifest-$$")
 mv "$stage/../.manifest-$$" "$stage/SHA256SUMS"

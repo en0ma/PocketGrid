@@ -21,7 +21,8 @@ on:
         default: false
 permissions:
   contents: write
-  actions: read
+  pull-requests: write
+  actions: write
 concurrency:
   group: pocketgrid-swarm
   cancel-in-progress: false
