@@ -1,0 +1,31 @@
+name: Candidate acceptance
+on:
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        required: true
+        type: string
+      verification_run_id:
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+jobs:
+  acceptance:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Authenticate exact-head verification and owner review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ inputs.pr_number }}
+          VERIFY_RUN: ${{ inputs.verification_run_id }}
+          REPO: ${{ github.repository }}
+          REVIEWER: ${{ github.repository_owner }}
+          TRUSTED_SHA: ${{ github.sha }}
+        run: python3 factory/check_candidate_acceptance.py "$REPO" "$PR_NUMBER" "$VERIFY_RUN" "$TRUSTED_SHA" "$REVIEWER"
