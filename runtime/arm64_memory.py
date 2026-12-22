@@ -173,3 +173,77 @@ def stack_pop(mem, base, size, sp, width):
     _check_aligned(sp, width)
     value = int.from_bytes(mem.read(sp, width), "little")
     return value, sp + width
+
+
+# Reconstructed from the surviving independent review, not the lost commit.
+def load_pair(mem, base, size, address, width):
+    width = _check_width(width, _STACK_WIDTHS)
+    _check_region(base, size)
+    _check_window(base, size, address, 2 * width)
+    _check_aligned(address, 2 * width)
+    data = mem.read(address, 2 * width)
+    return (int.from_bytes(data[:width], "little"),
+            int.from_bytes(data[width:], "little"))
+
+
+def store_pair(mem, base, size, address, first, second, width):
+    width = _check_width(width, _STACK_WIDTHS)
+    _check_region(base, size)
+    _check_window(base, size, address, 2 * width)
+    _check_aligned(address, 2 * width)
+    _check_value(first, width)
+    _check_value(second, width)
+    mem.write(address, first.to_bytes(width, "little") +
+              second.to_bytes(width, "little"))
+
+
+def _indexed(sp, offset, width, pre):
+    _check_width(width, _STACK_WIDTHS)
+    if type(sp) is not int or type(offset) is not int:
+        raise ValueError("integer stack pointer and offset required")
+    target = sp + offset
+    return (target if pre else sp), target
+
+
+def stack_push_pre(mem, base, size, sp, value, width, offset):
+    address, target = _indexed(sp, offset, width, True)
+    store(mem, base, size, address, value, width)
+    return target
+
+
+def stack_push_post(mem, base, size, sp, value, width, offset):
+    address, target = _indexed(sp, offset, width, False)
+    store(mem, base, size, address, value, width)
+    return target
+
+
+def stack_pop_pre(mem, base, size, sp, width, offset):
+    address, target = _indexed(sp, offset, width, True)
+    return load(mem, base, size, address, width), target
+
+
+def stack_pop_post(mem, base, size, sp, width, offset):
+    address, target = _indexed(sp, offset, width, False)
+    return load(mem, base, size, address, width), target
+
+
+def store_pair_pre(mem, base, size, sp, first, second, width, offset):
+    address, target = _indexed(sp, offset, width, True)
+    store_pair(mem, base, size, address, first, second, width)
+    return target
+
+
+def store_pair_post(mem, base, size, sp, first, second, width, offset):
+    address, target = _indexed(sp, offset, width, False)
+    store_pair(mem, base, size, address, first, second, width)
+    return target
+
+
+def load_pair_pre(mem, base, size, sp, width, offset):
+    address, target = _indexed(sp, offset, width, True)
+    return load_pair(mem, base, size, address, width), target
+
+
+def load_pair_post(mem, base, size, sp, width, offset):
+    address, target = _indexed(sp, offset, width, False)
+    return load_pair(mem, base, size, address, width), target
