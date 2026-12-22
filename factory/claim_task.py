@@ -6,8 +6,10 @@ from pathlib import Path
 from task_worktree import allocate
 
 def claim(root, city, base):
-    raw = subprocess.check_output(["gc","hook","--claim","--json"],cwd=city,text=True)
+    raw = subprocess.check_output(["gc","hook","--claim","--json"],text=True)
     result = json.loads(raw)
+    if not isinstance(result, dict):
+        raise ValueError("unexpected native hook response")
     if result.get("action") != "work":
         return result
     task = result["bead_id"]
