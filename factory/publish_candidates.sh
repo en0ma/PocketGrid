@@ -9,6 +9,7 @@ export GIT_CONFIG_KEY_0=http.https://github.com/.extraheader
 export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$SWARM_PUBLISH_TOKEN" | base64 -w0)"
 export GH_TOKEN="$SWARM_PUBLISH_TOKEN"
 unset SWARM_PUBLISH_TOKEN
+export CANDIDATE_PR_EVIDENCE="$city/candidate-prs.jsonl"
 base="$(git -C "$root" rev-parse HEAD)"
 failed=0
 ledger="$(mktemp)"
