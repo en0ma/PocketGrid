@@ -11,6 +11,9 @@ export GH_TOKEN="$SWARM_PUBLISH_TOKEN"
 unset SWARM_PUBLISH_TOKEN
 base="$(git -C "$root" rev-parse HEAD)"
 failed=0
+ledger="$(mktemp)"
+trap 'rm -f "$ledger"' EXIT
+(cd "$city" && bd export --output "$ledger") || exit 1
 for work in "$city"/work-*; do
   test -d "$work" || continue
   role="${work##*/work-}"
@@ -27,8 +30,12 @@ for work in "$city"/work-*; do
     echo "Candidate scan rejected: $role"; failed=1; continue
   fi
   ref="refs/heads/agent/$GITHUB_RUN_ID/$role"
+  task="$(python3 "$root/factory/task_candidate.py" "$work" "$base" "$head" "$ledger")" || task=""
+  if test -n "$task"; then
+    ref="refs/heads/agent/tasks/$task"
+  fi
   # Reuse only an immediate predecessor's open PR and fast-forwardable ref.
-  if [[ "${RESUME_RUN_ID:-}" =~ ^[0-9]+$ ]]; then
+  if [[ -z "$task" && "${RESUME_RUN_ID:-}" =~ ^[0-9]+$ ]]; then
     prior="agent/$RESUME_RUN_ID/$role"
     if git -C "$work" fetch origin "refs/heads/$prior" >/dev/null 2>&1 &&
        git -C "$work" merge-base --is-ancestor FETCH_HEAD "$head" &&
