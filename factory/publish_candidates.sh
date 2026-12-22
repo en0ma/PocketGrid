@@ -44,6 +44,9 @@ for work in "$city"/work-*; do
       ref="refs/heads/$prior"
     fi
   fi
+  if git -C "$work" merge-base --is-ancestor "$head" "$base"; then
+    continue
+  fi
   if ! git -C "$work" push origin "$head:$ref"; then
     # Never force-update an existing candidate. Preserve the exact divergent SHA separately.
     fallback="refs/heads/agent/$GITHUB_RUN_ID/$role-candidate-$head"
