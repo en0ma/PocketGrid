@@ -2,7 +2,7 @@
 from runtime.macho_records import extract
 from runtime.arm64_decode import decode
 from runtime.guest_memory import GuestMemory
-from runtime.arm64_memory import load, store
+from runtime.arm64_memory import load, store, load_pair, store_pair
 from runtime.arm64_calls import resolve_relocation, check_internal_target, return_address, branch_link
 
 def execute_object(image, *, max_steps=64, entry=b"_entry"):
@@ -93,16 +93,41 @@ def execute_object(image, *, max_steps=64, entry=b"_entry"):
                     raise ValueError("invalid stack pointer")
                 sp = result
             pc += 4
-        elif ins.op in ("ldr", "str"):
-            address = (sp if ins.rn == 31 else registers[ins.rn]) + ins.immediate
+        elif ins.op == "lsl":
+            if ins.rd != 31:
+                registers[ins.rd] = ((0 if ins.rn == 31 else registers[ins.rn]) << ins.immediate) & ((1 << ins.width)-1)
+            pc += 4
+        elif ins.op in ("ldr", "str", "ldp", "stp"):
+            base = sp if ins.rn == 31 else registers[ins.rn]
+            target = base + ins.immediate
+            address = base if ins.mode == "post" else target
+            writeback = ins.mode != "offset"
+            if writeback and (not 0 <= target < 1 << 64 or
+                              (ins.rn == 31 and (target > stack_size or target % 16))):
+                raise ValueError("invalid writeback")
             width = ins.width // 8
-            if ins.op == "ldr":
+            mask = (1 << ins.width)-1
+            def reg(index):
+                return (0 if index == 31 else registers[index]) & mask
+            if ins.op == "ldp":
+                first, second = load_pair(memory, 0, stack_size, address, width)
+                if ins.rd != 31:
+                    registers[ins.rd] = first
+                if ins.rt2 != 31:
+                    registers[ins.rt2] = second
+            elif ins.op == "stp":
+                store_pair(memory, 0, stack_size, address, reg(ins.rd), reg(ins.rt2), width)
+            elif ins.op == "ldr":
                 value = load(memory, 0, stack_size, address, width)
                 if ins.rd != 31:
                     registers[ins.rd] = value
             else:
-                value = 0 if ins.rd == 31 else registers[ins.rd]
-                store(memory, 0, stack_size, address, value & ((1 << ins.width)-1), width)
+                store(memory, 0, stack_size, address, reg(ins.rd), width)
+            if writeback:
+                if ins.rn == 31:
+                    sp = target
+                else:
+                    registers[ins.rn] = target
             pc += 4
         elif ins.op == "ret":
             if registers[30] == sentinel:
