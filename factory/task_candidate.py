@@ -19,3 +19,14 @@ def candidate(work, base, head, known_ids):
         return subprocess.check_output(["git","-C",work,*args],text=True)
     commits = git("rev-list",base+".."+head).splitlines()
     return identify([git("show","-s","--format=%B",sha) for sha in commits],known_ids)
+
+if __name__ == "__main__":
+    import json
+    import sys
+    from pathlib import Path
+    work, base, head, ledger = sys.argv[1:]
+    ids = {json.loads(line)["id"] for line in Path(ledger).read_text().splitlines() if line.strip()}
+    task = candidate(work, base, head, ids)
+    if task is None:
+        sys.exit(1)
+    print(task)
