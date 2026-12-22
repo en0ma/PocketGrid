@@ -48,6 +48,12 @@ def main():
     if evidence:
         with open(evidence, "a", encoding="utf-8") as stream:
             stream.write(json.dumps({"branch": branch, "head": head, "pr": result, "run": run}, sort_keys=True) + "\n")
+    if branch_run == "tasks":
+        # Execute the trusted main workflow, never a candidate-controlled workflow.
+        call(["api", "--method", "POST", "repos/" + repo + "/actions/workflows/isolated-verifier.yml/dispatches",
+              "-f", "ref=main", "-f", "inputs[candidate_sha]=" + head,
+              "-f", "inputs[task]=" + branch.removeprefix("agent/tasks/")])
+        return
     # Explicit dispatch is supported even when token-created PR events do not trigger CI.
     endpoint = "repos/" + repo + "/actions/workflows/verification.yml/runs"
     runs = json.loads(call(["api", "--method", "GET", endpoint, "-f", "head_sha=" + head, "-f", "event=workflow_dispatch"]))
