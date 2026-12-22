@@ -82,6 +82,9 @@ if test -n "${RESUME_RUN_ID:-}"; then
   base="$(cat "$checkpoint/base")"
   git -C "$root" cat-file -e "$base^{commit}"
   bd import --input "$checkpoint/beads.jsonl"
+  if test -f "$checkpoint/candidate-prs.jsonl.dispatch"; then
+    cp "$checkpoint/candidate-prs.jsonl.dispatch" "$city/candidate-prs.jsonl.dispatch"
+  fi
   if test -f "$checkpoint/candidate-prs.jsonl"; then
     cp "$checkpoint/candidate-prs.jsonl" "$city/candidate-prs.jsonl"
   fi
