@@ -4,11 +4,13 @@ import re
 import subprocess
 import json
 import sys
+from task_candidate import TASK
 
 def publish(branch, head, repo, run, call, *, exists_only=False):
     if not re.fullmatch(r"[0-9]+", run) or not re.fullmatch(r"[0-9a-f]{40}", head):
         raise ValueError("invalid candidate identity")
-    if not re.fullmatch(r"agent/" + run + r"/(?:coordinator|research-[12]|engineer-[1-4]|verifier-[12]|infrastructure)(?:-candidate-" + head + r")?", branch):
+    task_branch = branch.startswith("agent/tasks/") and TASK.fullmatch(branch.removeprefix("agent/tasks/"))
+    if not task_branch and not re.fullmatch(r"agent/" + run + r"/(?:coordinator|research-[12]|engineer-[1-4]|verifier-[12]|infrastructure)(?:-candidate-" + head + r")?", branch):
         raise ValueError("invalid candidate branch")
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo):
         raise ValueError("invalid repository")
@@ -34,11 +36,11 @@ def main():
     run = os.environ["GITHUB_RUN_ID"]
     prior = os.environ.get("RESUME_RUN_ID", "")
     branch_run = branch.split("/")[1]
-    if branch_run not in (run, prior):
+    if branch_run not in (run, prior, "tasks"):
         raise ValueError("candidate outside current or predecessor run")
     call = lambda args: subprocess.check_output(["gh", *args], text=True)
     repo = os.environ["GITHUB_REPOSITORY"]
-    result = publish(branch, head, repo, branch_run, call, exists_only=exists)
+    result = publish(branch, head, repo, run if branch_run == "tasks" else branch_run, call, exists_only=exists)
     if exists:
         sys.exit(0 if result else 1)
     print(result)
