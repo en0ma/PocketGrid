@@ -73,6 +73,16 @@ jobs:
           gc formula show pg-implement --var feature="offline acceptance"
           gc formula cook pg-implement --var feature="offline acceptance" | tee "$GITHUB_WORKSPACE/recovery-review/formula-cook.txt"
           grep -F 'pg-implement.integration' "$GITHUB_WORKSPACE/recovery-review/formula-cook.txt"
+      - name: Inspect bundled native scoped work and review quorum
+        env:
+          GC_BEADS: file
+        run: |
+          cd "$RUNNER_TEMP/formula-city"
+          gc formula list | tee "$GITHUB_WORKSPACE/recovery-review/native-formulas.txt"
+          gc formula show mol-scoped-work --var convoy_id=pc-test | tee "$GITHUB_WORKSPACE/recovery-review/native-scoped-work.txt"
+          gc formula show mol-review-quorum --var convoy_id=pc-test --var lane_one_id=one --var lane_one_provider=pocketgrid-opencode --var lane_one_model=test --var lane_one_target=verifier-1 --var lane_two_id=two --var lane_two_provider=pocketgrid-opencode --var lane_two_model=test --var lane_two_target=verifier-2 --var synthesis_target=coordinator | tee "$GITHUB_WORKSPACE/recovery-review/native-review-quorum.txt"
+          grep -F workspace-setup "$GITHUB_WORKSPACE/recovery-review/native-scoped-work.txt"
+          grep -F synthesize-review-quorum "$GITHUB_WORKSPACE/recovery-review/native-review-quorum.txt"
       - name: Verify fresh clone and native ledger roundtrip
         run: bash factory/validate_deterministic_restore.sh source-evidence recovery-review
       - name: Verify pinned Gas City discovery isolation
