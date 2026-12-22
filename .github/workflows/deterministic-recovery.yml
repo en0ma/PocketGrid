@@ -95,8 +95,16 @@ jobs:
           review_source=$(gc bd create "Offline review subject" --json | jq -er 'if type == "array" then .[0].id else .id end')
           gc formula cook mol-scoped-work --attach="$scoped_source" | tee "$GITHUB_WORKSPACE/recovery-review/native-scoped-cook.txt"
           gc formula cook mol-review-quorum --attach="$review_source" --var lane_one_id=one --var lane_one_provider=opencode --var lane_one_model=test --var lane_one_target=verifier-1 --var lane_two_id=two --var lane_two_provider=opencode --var lane_two_model=test --var lane_two_target=verifier-2 --var synthesis_target=coordinator | tee "$GITHUB_WORKSPACE/recovery-review/native-quorum-cook.txt"
-          grep -F 'mol-scoped-work.workspace-setup' "$GITHUB_WORKSPACE/recovery-review/native-scoped-cook.txt"
-          grep -F 'mol-review-quorum.synthesize-review-quorum' "$GITHUB_WORKSPACE/recovery-review/native-quorum-cook.txt"
+          grep -Fx 'Created: 29' "$GITHUB_WORKSPACE/recovery-review/native-scoped-cook.txt"
+          grep -Fx 'Created: 11' "$GITHUB_WORKSPACE/recovery-review/native-quorum-cook.txt"
+          bd export --output "$GITHUB_WORKSPACE/recovery-review/native-workflow-ledger.jsonl"
+          python3 - "$GITHUB_WORKSPACE/recovery-review/native-workflow-ledger.jsonl" <<'PY'
+          import json, sys
+          rows = [json.loads(line) for line in open(sys.argv[1])]
+          titles = {row.get("title") for row in rows}
+          for title in ("Set up a worktree and branch", "Review lane one", "Review lane two", "Synthesize review quorum"):
+              assert title in titles, (title, sorted(str(t) for t in titles))
+          PY
           grep -F workspace-setup "$GITHUB_WORKSPACE/recovery-review/native-scoped-work.txt"
           grep -F synthesize-review-quorum "$GITHUB_WORKSPACE/recovery-review/native-review-quorum.txt"
       - name: Verify fresh clone and native ledger roundtrip
