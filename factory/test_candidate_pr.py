@@ -27,3 +27,9 @@ class CandidatePRTests(unittest.TestCase):
     def test_fallback(self):
         call = Mock(return_value='[{"html_url":"fallback"}]')
         self.assertEqual(publish("agent/123/engineer-1-candidate-"+"a"*40,"a"*40,"owner/repo","123",call),"fallback")
+
+    def test_exists_only_never_creates(self):
+        for response, expected in [("[]",False), ('[{"html_url":"old"}]',True)]:
+            call = Mock(return_value=response)
+            self.assertEqual(publish("agent/123/engineer-1","a"*40,"owner/repo","123",call,exists_only=True),expected)
+            self.assertEqual(call.call_count,1)
