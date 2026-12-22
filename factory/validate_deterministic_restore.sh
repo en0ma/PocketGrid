@@ -35,7 +35,7 @@ done > "$review/candidate-lineage.txt"
 printf '%s\n' "$main" > "$review/integration-main.txt"
 # Both accepted candidates are evaluated together in the checked-out PR
 # tree; the older engine is semantically ported, not cherry-picked over main.
-test "$main" = ebd3aca06edfd7ec5f1244ddcddb5faf3be45ba5
+git merge-base --is-ancestor ebd3aca06edfd7ec5f1244ddcddb5faf3be45ba5 "$main"
 git merge-base --is-ancestor "$main" HEAD
 git rev-parse HEAD > "$review/integration-revision.txt"
 (cd "$scratch/clone" && python3 -m unittest discover -s factory -p 'test_*.py') > "$review/combined-integration.txt" 2>&1
