@@ -81,6 +81,7 @@ jobs:
           dolt config --global --add user.email '41898282+github-actions[bot]@users.noreply.github.com'
           gc init "$RUNNER_TEMP/native-city" --no-start
           cd "$RUNNER_TEMP/native-city"
+          printf '\n[providers.opencode]\nbase = "builtin:opencode"\n' >> city.toml
           for role in verifier-1 verifier-2 coordinator; do
             mkdir -p "agents/$role"
             printf 'scope = "city"\nprovider = "opencode"\nmin_active_sessions = 0\nmax_active_sessions = 1\n' > "agents/$role/agent.toml"
