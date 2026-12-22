@@ -33,3 +33,9 @@ class CandidatePRTests(unittest.TestCase):
             call = Mock(return_value=response)
             self.assertEqual(publish("agent/123/engineer-1","a"*40,"owner/repo","123",call,exists_only=True),expected)
             self.assertEqual(call.call_count,1)
+
+    def test_stable_task_across_runs(self):
+        for run in ("123","456"):
+            call=Mock(return_value='[{"html_url":"same"}]')
+            self.assertEqual(publish("agent/tasks/pc-abc.2","a"*40,"owner/repo",run,call),"same")
+            self.assertIn("head=owner:agent/tasks/pc-abc.2",call.call_args.args[0])
