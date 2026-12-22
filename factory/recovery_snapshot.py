@@ -33,7 +33,7 @@ def snapshot(work,dest):
     tmp.replace(out)
     (dest/(work.name+".base")).write_bytes(git(work,"rev-parse","HEAD"))
 if __name__=="__main__":
-    for work in Path(sys.argv[1]).glob("work-*"):
-        if ROLE.fullmatch(work.name):
+    for work in [*Path(sys.argv[1]).glob("work-*"), *Path(sys.argv[1]).glob("tasks/pc-*")]:
+        if not work.is_symlink() and (ROLE.fullmatch(work.name) or re.fullmatch(r"pc-[a-z0-9]+(?:\.[0-9]+)*",work.name)):
             try: snapshot(work,Path(sys.argv[2]))
             except (OSError,subprocess.SubprocessError,UnicodeError): print("Recovery snapshot failed:",work.name)
