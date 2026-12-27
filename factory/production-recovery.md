@@ -15,3 +15,29 @@ The old run `50874214787` cannot be resumed from its raw artifact, even with the
 5. Future resumes use the newest completed swarm checkpoint. Never send an older source checkpoint over later work. Missing historical SHAs remain missing; no automatic product task closures are authorized.
 
 The review artifact is not a worker-release credential. The owner dispatch and exact digest are required; a PR or CI run never authorizes paid inference. Re-run the offline review for changed main trees. If the original source artifact expired, the offline workflow can find a previous successful review containing the immutable source, or accept an explicit `archived_review_run_id`. The source checksum is pinned regardless of the archive that supplied it.
+
+## Publication credential and checkpoint failures
+
+The production publisher uses the automatically issued GitHub Actions
+`github.token` (passed as `GH_TOKEN`). No personal access token or custom
+publication secret is required. Only separate trusted publication jobs have
+Contents, Pull requests and Actions write permissions. The swarm job keeps
+its read-only GitHub permissions.
+
+The owner can run the **PocketGrid swarm** workflow on main with
+`publication_preflight_only=true` and `approved=false` to authenticate the
+built-in token and exercise a Git push dry-run without starting inference or
+creating refs. This does not prove branch rules, PR creation or dispatch
+authorization. GitHub's repository Actions setting must permit automated PR
+creation; ordinary automation-created PR workflows can require human approval.
+The publisher explicitly dispatches the isolated task verifier on trusted
+main, independently of ordinary push/PR triggers. If PR publication is
+blocked, candidate branches and verification dispatches are still preserved,
+and the job records each failure rather than silently succeeding.
+
+A candidate history scan failure intentionally drains the swarm without
+uploading the flagged history. The log identifies the role and exact HEAD
+without printing matching bytes. Recover the newest complete checksum-verified
+checkpoint; do not disable the secret scan or treat the last telemetry HEAD
+as a recovered commit. Check separately whether the flagged HEAD survives in
+a trusted Git object store before deciding whether it was a false positive.

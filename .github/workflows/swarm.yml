@@ -25,6 +25,10 @@ on:
         description: Run two-agent diagnostic pilot instead of full product swarm
         type: boolean
         default: false
+      publication_preflight_only:
+        description: Check built-in GitHub publication access without starting inference
+        type: boolean
+        default: false
       approved:
         description: Approve native swarm (requires dedicated OpenRouter key limit of $50 or less)
         type: boolean
@@ -37,8 +41,25 @@ concurrency:
   group: pocketgrid-swarm
   cancel-in-progress: false
 jobs:
+  publication-preflight:
+    if: github.ref == 'refs/heads/main' && (inputs.approved == true || inputs.publication_preflight_only == true)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        if: '!inputs.native_pilot || inputs.publication_preflight_only'
+        with:
+          persist-credentials: false
+      - name: Check built-in publication access before paid inference
+        if: '!inputs.native_pilot || inputs.publication_preflight_only'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 factory/publish_checkpoint.py --preflight
   swarm:
-    if: github.ref == 'refs/heads/main' && inputs.approved == true
+    needs: publication-preflight
+    if: github.ref == 'refs/heads/main' && inputs.approved == true && !inputs.publication_preflight_only
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     env:
@@ -169,12 +190,13 @@ jobs:
           retention-days: 7
   publish:
     needs: swarm
-    if: always() && github.ref == 'refs/heads/main' && inputs.approved && !inputs.native_pilot && needs.swarm.result != 'skipped' && (inputs.resume_run_id != '50867841821' || inputs.release_reconciled)
+    if: always() && github.ref == 'refs/heads/main' && inputs.approved && !inputs.native_pilot && !inputs.publication_preflight_only && needs.swarm.result != 'skipped' && needs.swarm.result != 'cancelled' && (inputs.resume_run_id != '50867841821' || inputs.release_reconciled)
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
-      contents: read
-      actions: read
+      contents: write
+      actions: write
+      pull-requests: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -195,7 +217,7 @@ jobs:
         run: python3 factory/collect_periodic_checkpoints.py "$RUNNER_TEMP/publish-periodic" "$RUNNER_TEMP/publish-evidence/checkpoints"
       - name: Publish immutable candidate objects
         env:
-          SWARM_PUBLISH_TOKEN: ${{ secrets.SWARM_PUBLISH_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: python3 factory/publish_checkpoint.py "$RUNNER_TEMP/publish-evidence/checkpoints" "$RUNNER_TEMP/candidate-prs.jsonl"
       - uses: actions/upload-artifact@v4
         if: always()
