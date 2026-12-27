@@ -1,6 +1,12 @@
 name: Deterministic recovery review
 on:
   workflow_dispatch:
+    inputs:
+      archived_review_run_id:
+        description: Optional earlier review containing the digest-pinned source checkpoint
+        required: false
+        type: string
+        default: ''
   pull_request:
     paths:
       - 'runtime/**'
@@ -26,6 +32,12 @@ jobs:
           run-id: 50874214787
           github-token: ${{ github.token }}
           path: source-evidence
+        continue-on-error: true
+      - name: Recover digest-pinned source (including archived review fallback)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARCHIVED_REVIEW_RUN_ID: ${{ inputs.archived_review_run_id }}
+        run: python3 factory/recover_review_source.py source-evidence
       - run: python3 factory/deterministic_reconciliation.py source-evidence recovery-review
       - name: Install pinned Beads and Dolt
         run: |
@@ -120,8 +132,13 @@ jobs:
         run: bash factory/validate_deterministic_restore.sh source-evidence recovery-review
       - name: Verify pinned Gas City discovery isolation
         run: python3 factory/validate_gascity_isolation.py recovery-review
+      - name: Archive exact source checkpoint and write unsigned approval request
+        run: python3 factory/production_recovery.py stage recovery-review source-evidence
+      - name: Exercise production release offline with synthetic authorization
+        run: python3 factory/test_production_recovery_fixture.py recovery-review --native
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: deterministic-recovery-review
           path: recovery-review/
+          retention-days: 90

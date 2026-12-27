@@ -1,9 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
-# This source run has unresolved deterministic recovery decisions. The
-# legacy coordinator marker cannot authorize its release or a paid resume.
+# The historical run can only enter via a checkpoint-bound offline release.
+deterministic=false
 if test "${RESUME_RUN_ID:-}" = 50874214787; then
-  echo "Run 50874214787 is quarantined pending deterministic recovery review" >&2
+  python3 "$GITHUB_WORKSPACE/factory/production_recovery.py" verify "$RUNNER_TEMP/deterministic-review" "$RUNNER_TEMP/resume-evidence"
+  deterministic=true
+elif test -n "${DETERMINISTIC_REVIEW_RUN_ID:-}${DETERMINISTIC_APPROVAL_SHA256:-}"; then
+  echo "Deterministic release inputs require the quarantined source run" >&2
   exit 1
 fi
 : "${OPENROUTER_API_KEY:?missing OpenRouter key}"
@@ -50,7 +53,7 @@ if test "${RESUME_RUN_ID:-}" = 50867841821 || test -f "$RUNNER_TEMP/resume-evide
   test -s "$RUNNER_TEMP/resume-evidence/reconciliation.json"
   test "$max" = 10
 fi
-if test "${RELEASE_RECONCILED:-false}" = true; then
+if test "${RELEASE_RECONCILED:-false}" = true && ! $deterministic; then
   $gate || { echo "Release requires a reconciliation artifact"; exit 1; }
   python3 "$root/factory/reconciliation_release.py" "$RUNNER_TEMP/resume-evidence"
   gate=false
@@ -85,7 +88,19 @@ if test -n "${RESUME_RUN_ID:-}"; then
   # Validate native scoped-task closures against live GitHub evidence before
   # importing the ledger or allowing any agent to claim downstream work.
   python3 "$root/factory/native_acceptance_guard.py" "$checkpoint"
+  if $deterministic; then
+    # Match the native offline review's provider store configuration.
+    test "$max" = 10
+    bd metrics off
+    bd config set types.custom "agent,role,rig,convoy,slot,queue,event,message,molecule,gate,merge-request,session"
+  fi
   bd import --input "$checkpoint/beads.jsonl"
+  if $deterministic; then
+    bd export --output "$evidence/production-native-roundtrip.jsonl"
+    bd ready --json --limit 0 > "$evidence/production-native-ready.json"
+    python3 "$root/factory/production_recovery.py" native "$checkpoint/beads.jsonl" "$evidence/production-native-roundtrip.jsonl" "$evidence/production-native-ready.json"
+    cp "$RUNNER_TEMP/resume-evidence/deterministic-release.json" "$evidence/deterministic-release.json"
+  fi
   if test -f "$checkpoint/candidate-prs.jsonl.dispatch"; then
     cp "$checkpoint/candidate-prs.jsonl.dispatch" "$city/candidate-prs.jsonl.dispatch"
   fi
@@ -175,6 +190,10 @@ if $gate; then
   python3 "$root/factory/reconciliation_gate.py" prepare "$city" "$evidence" "$RESUME_RUN_ID"
   { cat "$evidence/reconciliation-instructions.txt"; cat "$root/factory/recovery-run-50804973666.md"; cat "$RUNNER_TEMP/resume-evidence/reconciliation.json"; cat "$root/factory/mission.md"; } > agents/coordinator/prompt.template.md
   cp "$RUNNER_TEMP/resume-evidence/reconciliation.json" "$evidence/reconciliation.json"
+fi
+if $deterministic; then
+  # Discover actual restored native assignments without starting providers.
+  python3 "$root/factory/production_recovery.py" routing "$city" "$RUNNER_TEMP/deterministic-review"
 fi
 gc start
 gc status
