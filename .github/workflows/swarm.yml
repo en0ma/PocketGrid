@@ -11,6 +11,16 @@ on:
         description: Release workers from a reviewed sealed reconciliation checkpoint
         type: boolean
         default: false
+      deterministic_review_run_id:
+        description: Completed deterministic recovery review run (required for 50874214787)
+        required: false
+        type: string
+        default: ''
+      deterministic_approval_sha256:
+        description: Exact approval SHA256 from that review request (owner authorization)
+        required: false
+        type: string
+        default: ''
       native_pilot:
         description: Run two-agent diagnostic pilot instead of full product swarm
         type: boolean
@@ -40,6 +50,24 @@ jobs:
           fetch-depth: 0
       - name: Verify existing infrastructure
         run: python3 -m unittest discover -s factory -p 'test_*.py'
+      - name: Validate release input shape
+        env:
+          RESUME_RUN_ID: ${{ inputs.resume_run_id }}
+          RELEASE_RECONCILED: ${{ inputs.release_reconciled }}
+          DETERMINISTIC_REVIEW_RUN_ID: ${{ inputs.deterministic_review_run_id }}
+          DETERMINISTIC_APPROVAL_SHA256: ${{ inputs.deterministic_approval_sha256 }}
+          NATIVE_PILOT: ${{ inputs.native_pilot }}
+        run: |
+          if test "$RESUME_RUN_ID" = 50874214787; then
+            test "$RELEASE_RECONCILED" = true
+            test "$NATIVE_PILOT" = false
+            [[ "$DETERMINISTIC_REVIEW_RUN_ID" =~ ^[0-9]+$ ]]
+            [[ "$DETERMINISTIC_APPROVAL_SHA256" =~ ^[0-9a-f]{64}$ ]]
+            test "$GITHUB_ACTOR" = "$GITHUB_REPOSITORY_OWNER"
+            test "$GITHUB_TRIGGERING_ACTOR" = "$GITHUB_REPOSITORY_OWNER"
+          else
+            test -z "$DETERMINISTIC_REVIEW_RUN_ID$DETERMINISTIC_APPROVAL_SHA256"
+          fi
       - name: Install prerequisites
         run: sudo apt-get update && sudo apt-get install -y tmux jq lsof libicu-dev
       - name: Install pinned Gas City release
@@ -84,7 +112,7 @@ jobs:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: bash factory/parallel_pilot.sh
       - uses: actions/download-artifact@v4
-        if: inputs.resume_run_id != '' && !inputs.native_pilot
+        if: inputs.resume_run_id != '' && inputs.resume_run_id != '50874214787' && !inputs.native_pilot
         with:
           name: swarm-evidence
           path: ${{ runner.temp }}/resume-evidence
@@ -95,7 +123,7 @@ jobs:
         if: '!inputs.native_pilot'
         run: npm install --prefix factory/checkpoint-action --ignore-scripts --no-audit --no-fund --save-exact @actions/artifact@2.3.2
       - uses: actions/download-artifact@v4
-        if: inputs.resume_run_id != '' && !inputs.native_pilot
+        if: inputs.resume_run_id != '' && inputs.resume_run_id != '50874214787' && !inputs.native_pilot
         with:
           pattern: swarm-checkpoint-*
           path: ${{ runner.temp }}/resume-periodic
@@ -103,13 +131,33 @@ jobs:
           github-token: ${{ github.token }}
         continue-on-error: true
       - name: Recover durable checkpoints
-        if: inputs.resume_run_id != '' && !inputs.native_pilot
+        if: inputs.resume_run_id != '' && inputs.resume_run_id != '50874214787' && !inputs.native_pilot
         run: python3 factory/collect_periodic_checkpoints.py "$RUNNER_TEMP/resume-periodic" "$RUNNER_TEMP/resume-evidence/checkpoints"
+      - uses: actions/download-artifact@v4
+        if: inputs.resume_run_id == '50874214787' && !inputs.native_pilot
+        with:
+          name: deterministic-recovery-review
+          path: ${{ runner.temp }}/deterministic-review
+          run-id: ${{ inputs.deterministic_review_run_id }}
+          github-token: ${{ github.token }}
+      - name: Authenticate and derive historical recovery without inference
+        if: inputs.resume_run_id == '50874214787' && !inputs.native_pilot
+        env:
+          RESUME_RUN_ID: ${{ inputs.resume_run_id }}
+          RELEASE_RECONCILED: ${{ inputs.release_reconciled }}
+          SWARM_APPROVED: ${{ inputs.approved }}
+          DETERMINISTIC_REVIEW_RUN_ID: ${{ inputs.deterministic_review_run_id }}
+          DETERMINISTIC_APPROVAL_SHA256: ${{ inputs.deterministic_approval_sha256 }}
+          GH_TOKEN: ${{ github.token }}
+        run: python3 factory/production_recovery.py prepare "$RUNNER_TEMP/deterministic-review" "$RUNNER_TEMP/resume-evidence"
       - name: Run ten-role native product swarm
         if: github.event_name == 'push' || !inputs.native_pilot
         env:
           RESUME_RUN_ID: ${{ inputs.resume_run_id }}
           RELEASE_RECONCILED: ${{ inputs.release_reconciled }}
+          SWARM_APPROVED: ${{ inputs.approved }}
+          DETERMINISTIC_REVIEW_RUN_ID: ${{ inputs.deterministic_review_run_id }}
+          DETERMINISTIC_APPROVAL_SHA256: ${{ inputs.deterministic_approval_sha256 }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           GH_TOKEN: ${{ github.token }}
         uses: ./factory/checkpoint-action
