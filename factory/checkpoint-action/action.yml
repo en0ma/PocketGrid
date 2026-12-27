@@ -1,0 +1,5 @@
+name: Native swarm with durable checkpoints
+description: Run native Gas City and upload completed checkpoint directories while it runs
+runs:
+  using: node20
+  main: index.js

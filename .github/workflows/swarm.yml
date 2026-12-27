@@ -22,6 +22,7 @@ on:
 permissions:
   contents: read
   actions: read
+  pull-requests: read
 concurrency:
   group: pocketgrid-swarm
   cancel-in-progress: false
@@ -89,16 +90,68 @@ jobs:
           path: ${{ runner.temp }}/resume-evidence
           run-id: ${{ inputs.resume_run_id }}
           github-token: ${{ github.token }}
+        continue-on-error: true
+      - name: Install checkpoint uploader
+        if: '!inputs.native_pilot'
+        run: npm install --prefix factory/checkpoint-action --ignore-scripts --no-audit --no-fund --save-exact @actions/artifact@2.3.2
+      - uses: actions/download-artifact@v4
+        if: inputs.resume_run_id != '' && !inputs.native_pilot
+        with:
+          pattern: swarm-checkpoint-*
+          path: ${{ runner.temp }}/resume-periodic
+          run-id: ${{ inputs.resume_run_id }}
+          github-token: ${{ github.token }}
+        continue-on-error: true
+      - name: Recover durable checkpoints
+        if: inputs.resume_run_id != '' && !inputs.native_pilot
+        run: python3 factory/collect_periodic_checkpoints.py "$RUNNER_TEMP/resume-periodic" "$RUNNER_TEMP/resume-evidence/checkpoints"
       - name: Run ten-role native product swarm
         if: github.event_name == 'push' || !inputs.native_pilot
         env:
           RESUME_RUN_ID: ${{ inputs.resume_run_id }}
           RELEASE_RECONCILED: ${{ inputs.release_reconciled }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-        run: bash factory/swarm_session.sh
+          GH_TOKEN: ${{ github.token }}
+        uses: ./factory/checkpoint-action
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: swarm-evidence
           path: ${{ runner.temp }}/swarm-evidence/
+          retention-days: 7
+  publish:
+    needs: swarm
+    if: always() && github.ref == 'refs/heads/main' && inputs.approved && !inputs.native_pilot && needs.swarm.result != 'skipped' && (inputs.resume_run_id != '50867841821' || inputs.release_reconciled)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: swarm-evidence
+          path: ${{ runner.temp }}/publish-evidence
+        continue-on-error: true
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: swarm-checkpoint-*
+          path: ${{ runner.temp }}/publish-periodic
+        continue-on-error: true
+      - name: Collect complete checkpoints
+        run: python3 factory/collect_periodic_checkpoints.py "$RUNNER_TEMP/publish-periodic" "$RUNNER_TEMP/publish-evidence/checkpoints"
+      - name: Publish immutable candidate objects
+        env:
+          SWARM_PUBLISH_TOKEN: ${{ secrets.SWARM_PUBLISH_TOKEN }}
+        run: python3 factory/publish_checkpoint.py "$RUNNER_TEMP/publish-evidence/checkpoints" "$RUNNER_TEMP/candidate-prs.jsonl"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trusted-publication-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/candidate-prs.jsonl
           retention-days: 7

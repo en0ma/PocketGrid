@@ -6,7 +6,7 @@ import tempfile
 from pathlib import Path
 from verification_provenance import verified, approved
 
-def check(repo, number, run_id, trusted_sha, reviewers):
+def check(repo, number, run_id, trusted_sha, reviewers, *, expected_head=None, expected_task=None):
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo):
         raise ValueError("invalid repository")
     if not str(number).isdigit() or not str(run_id).isdigit():
@@ -21,6 +21,10 @@ def check(repo, number, run_id, trusted_sha, reviewers):
         return False
     head=pr["head"]["sha"]
     task=branch.removeprefix("agent/tasks/")
+    if expected_head is not None and head != expected_head:
+        return False
+    if expected_task is not None and task != expected_task:
+        return False
     workflow=api("actions/workflows/isolated-verifier.yml")
     run=api("actions/runs/"+str(run_id))
     jobs=api("actions/runs/"+str(run_id)+"/attempts/"+str(run["run_attempt"])+"/jobs?per_page=100")["jobs"]

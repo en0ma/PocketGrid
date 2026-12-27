@@ -1,4 +1,5 @@
 name: Isolated candidate verification
+run-name: Verify ${{ inputs.task }} ${{ inputs.candidate_sha }}
 on:
   workflow_dispatch:
     inputs:
