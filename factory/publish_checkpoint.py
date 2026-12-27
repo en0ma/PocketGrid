@@ -1,4 +1,5 @@
 """Publish committed checkpoint objects without checking out or executing agent code."""
+import base64
 import json
 import os
 import re
@@ -63,60 +64,94 @@ def validate(repo, checkpoint, expected_base):
 
 
 def publication_token():
-    token = os.environ.get("SWARM_PUBLISH_TOKEN", "")
+    token = os.environ.get("GH_TOKEN", "")
     if not token or token != token.strip():
-        raise ValueError("SWARM_PUBLISH_TOKEN repository secret is missing or invalid; publication disabled")
+        raise ValueError("Built-in GitHub workflow token missing or invalid; publication disabled")
     return token
 
 
-def preflight(repo, call):
-    # Check authentication and repository push authorization without writing a ref.
-    # This cannot prove every fine-grained API permission; publication remains fail-closed.
+def configure_git_auth(token):
+    os.environ.update(GIT_TERMINAL_PROMPT="0", GIT_CONFIG_COUNT="1",
+                      GIT_CONFIG_KEY_0="http.https://github.com/.extraheader",
+                      GIT_CONFIG_VALUE_0="AUTHORIZATION: basic "+base64.b64encode(("x-access-token:"+token).encode()).decode())
+
+
+def preflight(repo, call, work, sha, run):
+    # Installation tokens need not expose a user's permissions block in repository metadata.
+    # Exercise the authenticated Git receive-pack endpoint without creating any ref.
+    if not SHA.fullmatch(sha) or not run.isdigit():
+        raise ValueError("invalid preflight identity")
     try:
         data = json.loads(call(["api", "repos/" + repo]))
-    except (subprocess.SubprocessError, ValueError) as exc:
+    except (subprocess.SubprocessError, ValueError):
         raise ValueError("Publication credential could not authenticate to repository") from None
-    if data.get("full_name", "").lower() != repo.lower() or data.get("permissions", {}).get("push") is not True:
+    if data.get("full_name", "").lower() != repo.lower():
+        raise ValueError("Publication credential repository mismatch")
+    if data.get("permissions", {}).get("push") is False:
         raise ValueError("Publication credential lacks repository push authorization")
+    try:
+        git(work, "push", "--dry-run", "https://github.com/"+repo+".git",
+            sha+":refs/heads/agent/preflight/"+run, stderr=subprocess.DEVNULL)
+    except subprocess.SubprocessError:
+        raise ValueError("Built-in token could not authenticate Git push dry-run") from None
+
+
+def publish_candidates(bare, candidates, repo, run, call, report):
+    """Preserve all validated candidates even if a PR or verification dispatch fails."""
+    failed = False
+    for key, head in sorted(candidates.items()):
+        branch = "agent/"+(key if key.startswith("tasks/") else run+"/"+key)
+        result = {"branch":branch, "head":head, "run":run, "pushed":False,
+                  "pr":None, "verification":None, "errors":[]}
+        try:
+            # Never force push, check out or execute candidate-controlled scripts.
+            git(bare, "push", "origin", head+":refs/heads/"+branch)
+            result["pushed"] = True
+        except subprocess.SubprocessError:
+            result["errors"].append("git_push_failed")
+        if result["pushed"]:
+            # Dispatch explicitly from trusted main: built-in token pushes do not trigger CI.
+            if key.startswith("tasks/"):
+                try:
+                    dispatched = dispatch_verification(repo, key.removeprefix("tasks/"), head, call)
+                    result["verification"] = "dispatched" if dispatched else "existing"
+                except (subprocess.SubprocessError, ValueError, KeyError):
+                    result["errors"].append("verification_dispatch_failed")
+            try:
+                result["pr"] = publish(branch, head, repo, run, call)
+            except (subprocess.SubprocessError, ValueError, KeyError):
+                result["errors"].append("pull_request_publication_failed")
+        report.write(json.dumps(result)+"\n")
+        report.flush()
+        if result["errors"]:
+            failed = True
+            print("Publication incomplete for "+branch+": "+", ".join(result["errors"]), file=sys.stderr)
+    if failed:
+        raise ValueError("Candidate publication incomplete; see per-candidate report. Branches and checkpoints retained.")
 
 
 def main():
     token = publication_token()
     repo = os.environ["GITHUB_REPOSITORY"]
-    if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo):
-        raise ValueError("invalid workflow repository")
-    os.environ.pop("SWARM_PUBLISH_TOKEN")
-    os.environ["GH_TOKEN"] = token
-    os.environ["GIT_TERMINAL_PROMPT"] = "0"
+    run = os.environ["GITHUB_RUN_ID"]
+    sha = os.environ["GITHUB_SHA"]
+    trusted = Path(os.environ["GITHUB_WORKSPACE"])
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo) or not run.isdigit() or not SHA.fullmatch(sha):
+        raise ValueError("invalid workflow identity")
+    configure_git_auth(token)
     call = lambda args: subprocess.check_output(["gh", *args], text=True, timeout=90, stderr=subprocess.DEVNULL)
-    preflight(repo, call)
+    preflight(repo, call, trusted, sha, run)
     if sys.argv[1:] == ["--preflight"]:
-        print("Publication credential authenticated; repository push access confirmed")
+        print("Built-in token authenticated; Git push dry-run passed. PR creation and dispatch policies are checked on use.")
         return
     checkpoint = select(Path(sys.argv[1]))
-    trusted = Path(os.environ["GITHUB_WORKSPACE"])
-    run, repo = os.environ["GITHUB_RUN_ID"], os.environ["GITHUB_REPOSITORY"]
-    if not run.isdigit() or not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo):
-        raise ValueError("invalid workflow identity")
-    import base64
-    os.environ.update(GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="http.https://github.com/.extraheader",
-                      GIT_CONFIG_VALUE_0="AUTHORIZATION: basic "+base64.b64encode(("x-access-token:"+token).encode()).decode())
     with tempfile.TemporaryDirectory() as tmp:
         bare = Path(tmp) / "objects.git"
         subprocess.check_call(["git", "clone", "--bare", "--no-local", str(trusted), str(bare)])
         git(bare, "remote", "set-url", "origin", "https://github.com/"+repo+".git")
-        candidates = validate(bare, checkpoint.resolve(), os.environ["GITHUB_SHA"])
-        dest = Path(sys.argv[2])
-        with dest.open("w") as report:
-            for key, head in sorted(candidates.items()):
-                branch = "agent/"+(key if key.startswith("tasks/") else run+"/"+key)
-                # No force push, no checkout, no candidate-controlled scripts.
-                git(bare, "push", "origin", head+":refs/heads/"+branch)
-                url = publish(branch, head, repo, run, call)
-                report.write(json.dumps({"branch":branch,"head":head,"pr":url,"run":run})+"\n")
-                report.flush()
-                if key.startswith("tasks/"):
-                    dispatch_verification(repo, key.removeprefix("tasks/"), head, call)
+        candidates = validate(bare, checkpoint.resolve(), sha)
+        with Path(sys.argv[2]).open("w") as report:
+            publish_candidates(bare, candidates, repo, run, call, report)
 
 
 if __name__ == "__main__":

@@ -18,13 +18,22 @@ The review artifact is not a worker-release credential. The owner dispatch and e
 
 ## Publication credential and checkpoint failures
 
-Before the ten-role production swarm is permitted to run, an isolated,
-non-inference job authenticates the dedicated `SWARM_PUBLISH_TOKEN` repository
-secret and checks repository push authorization. Set it in **Settings → Secrets
-and variables → Actions**; use a repository-scoped token with Contents,
-Pull requests and Actions write access (and ordinary metadata read access).
-Do not use the OpenRouter key or expose this token to agent jobs. The
-read-only preflight does not prove every fine-grained write permission.
+The production publisher uses the automatically issued GitHub Actions
+`github.token` (passed as `GH_TOKEN`). No personal access token or custom
+publication secret is required. Only separate trusted publication jobs have
+Contents, Pull requests and Actions write permissions. The swarm job keeps
+its read-only GitHub permissions.
+
+The owner can run the **PocketGrid swarm** workflow on main with
+`publication_preflight_only=true` and `approved=false` to authenticate the
+built-in token and exercise a Git push dry-run without starting inference or
+creating refs. This does not prove branch rules, PR creation or dispatch
+authorization. GitHub's repository Actions setting must permit automated PR
+creation; ordinary automation-created PR workflows can require human approval.
+The publisher explicitly dispatches the isolated task verifier on trusted
+main, independently of ordinary push/PR triggers. If PR publication is
+blocked, candidate branches and verification dispatches are still preserved,
+and the job records each failure rather than silently succeeding.
 
 A candidate history scan failure intentionally drains the swarm without
 uploading the flagged history. The log identifies the role and exact HEAD
