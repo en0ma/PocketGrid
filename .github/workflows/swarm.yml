@@ -20,9 +20,8 @@ on:
         type: boolean
         default: false
 permissions:
-  contents: write
-  pull-requests: write
-  actions: write
+  contents: read
+  actions: read
 concurrency:
   group: pocketgrid-swarm
   cancel-in-progress: false
@@ -93,7 +92,6 @@ jobs:
       - name: Run ten-role native product swarm
         if: github.event_name == 'push' || !inputs.native_pilot
         env:
-          SWARM_PUBLISH_TOKEN: ${{ github.token }}
           RESUME_RUN_ID: ${{ inputs.resume_run_id }}
           RELEASE_RECONCILED: ${{ inputs.release_reconciled }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
