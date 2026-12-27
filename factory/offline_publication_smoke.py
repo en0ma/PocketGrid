@@ -40,8 +40,13 @@ def smoke(trusted, base, *, live=False, repo=None, run=None, call=None):
     with tempfile.TemporaryDirectory() as tmp:
         temp = Path(tmp)
         work, bare = temp/"work", temp/"bare.git"
-        subprocess.check_call(["git", "clone", "--no-local", str(trusted), str(work)])
-        subprocess.check_call(["git", "clone", "--bare", "--no-local", str(trusted), str(bare)])
+        subprocess.check_call(["git", "-c", "gc.auto=0", "-c", "maintenance.auto=false", "clone", "--no-local", str(trusted), str(work)])
+        subprocess.check_call(["git", "-c", "gc.auto=0", "-c", "maintenance.auto=false", "clone", "--bare", "--no-local", str(trusted), str(bare)])
+        # Do not let a detached background maintenance process write into a
+        # temporary pack directory while TemporaryDirectory is removing it.
+        for repository in (work, bare):
+            git(repository, "config", "gc.auto", "0")
+            git(repository, "config", "maintenance.auto", "false")
         safe = temp/"safe"
         safe.mkdir()
         head = fixture(safe/"checkpoint", work, base, "engineer-1",
