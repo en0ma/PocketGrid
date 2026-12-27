@@ -52,7 +52,23 @@ fi
 if test -f "$city/candidate-prs.jsonl"; then
   cp "$city/candidate-prs.jsonl" "$stage/candidate-prs.jsonl"
 fi
+if test -f "$city/candidate-prs.jsonl.dispatch"; then
+  cp "$city/candidate-prs.jsonl.dispatch" "$stage/candidate-prs.jsonl.dispatch"
+fi
 python3 "$root/factory/recovery_snapshot.py" "$city" "$stage/recovery"
+if test -f "$evidence/agent-progress.jsonl"; then
+  tail -n 1 "$evidence/agent-progress.jsonl" > "$stage/agent-progress.json"
+fi
+if test -f "$evidence/progress.json"; then
+  PYTHONPATH="$root/factory" python3 - "$evidence/progress.json" "$stage/progress.json" <<'PY2'
+import sys
+from pathlib import Path
+from recovery_snapshot import SECRET
+raw=Path(sys.argv[1]).read_bytes()
+if not SECRET.search(raw):
+    Path(sys.argv[2]).write_bytes(raw)
+PY2
+fi
 (cd "$stage" && find . -type f -print0 | sort -z | xargs -0 sha256sum > "$stage/../.manifest-$$")
 mv "$stage/../.manifest-$$" "$stage/SHA256SUMS"
 dest="$evidence/checkpoints/$(date -u +%Y%m%dT%H%M%S)-$$"

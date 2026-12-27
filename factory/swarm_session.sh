@@ -19,7 +19,8 @@ from decimal import Decimal
 req=urllib.request.Request("https://openrouter.ai/api/v1/key",headers={"Authorization":"Bearer "+os.environ["OPENROUTER_API_KEY"]})
 with urllib.request.urlopen(req,timeout=30) as r: data=json.load(r)["data"]
 remaining=data.get("limit_remaining")
-if remaining is None or not Decimal(0)<Decimal(str(remaining))<=Decimal(50):
+limit=data.get("limit")
+if limit is None or remaining is None or not Decimal(0)<Decimal(str(remaining))<=Decimal(str(limit))<=Decimal(50):
     raise SystemExit("Dedicated key must have a positive remaining allowance of at most $50")
 PY
 model="$(PYTHONPATH="$root/factory" python3 - <<'PY'
@@ -81,7 +82,13 @@ if test -n "${RESUME_RUN_ID:-}"; then
   checkpoint="$(python3 "$root/factory/select_checkpoint.py" "$RUNNER_TEMP/resume-evidence/checkpoints")"
   base="$(cat "$checkpoint/base")"
   git -C "$root" cat-file -e "$base^{commit}"
+  # Validate native scoped-task closures against live GitHub evidence before
+  # importing the ledger or allowing any agent to claim downstream work.
+  python3 "$root/factory/native_acceptance_guard.py" "$checkpoint"
   bd import --input "$checkpoint/beads.jsonl"
+  if test -f "$checkpoint/candidate-prs.jsonl.dispatch"; then
+    cp "$checkpoint/candidate-prs.jsonl.dispatch" "$city/candidate-prs.jsonl.dispatch"
+  fi
   if test -f "$checkpoint/candidate-prs.jsonl"; then
     cp "$checkpoint/candidate-prs.jsonl" "$city/candidate-prs.jsonl"
   fi
@@ -153,12 +160,12 @@ trap shutdown EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 # Do not intentionally pass the publishing token to Gas City agents.
-publish_token="${SWARM_PUBLISH_TOKEN:-}"
+test -z "${SWARM_PUBLISH_TOKEN:-}" || { echo "Publishing credential in agent job" >&2; exit 1; }
 export POCKETGRID_ROOT="$root" POCKETGRID_CITY="$city"
 export POCKETGRID_SESSION_BASE="${base:-$(git -C "$root" rev-parse HEAD)}"
 unset SWARM_PUBLISH_TOKEN
 if test -f "$city/candidate-prs.jsonl"; then
-  GH_TOKEN="$publish_token" python3 "$root/factory/reconcile_candidate_prs.py" "$city/candidate-prs.jsonl" "$evidence/pr-reconciliation.json"
+  python3 "$root/factory/reconcile_candidate_prs.py" "$city/candidate-prs.jsonl" "$evidence/pr-reconciliation.json"
   cp "$evidence/pr-reconciliation.json" "$city/pr-reconciliation.json"
 fi
 if $gate; then
@@ -181,7 +188,7 @@ if test -z "${RESUME_RUN_ID:-}"; then
 "; cat "$root/factory/mission.md"; } | gc sling coordinator --stdin
 else
   if $gate; then
-    bash "$root/factory/reconciliation_loop.sh" "$root" "$city" "$evidence" "$RESUME_RUN_ID" "$publish_token"
+    bash "$root/factory/reconciliation_loop.sh" "$root" "$city" "$evidence" "$RESUME_RUN_ID"
     gc stop
     python3 "$root/factory/reconciliation_gate.py" verify "$city" "$evidence" "$RESUME_RUN_ID"
     bash "$root/factory/artifact_checkpoint.sh" "$city" "$root" "$evidence"
@@ -190,41 +197,44 @@ else
     echo "Reconciliation complete; workers remain held pending review."
     exit 0
   else
-    { printf '%s\n' "Resume checkpoint $RESUME_RUN_ID. Inspect existing Beads assignments and preserved worktrees. Reconcile unfinished tasks with current main and the current mission below; do not duplicate them."; cat "$root/factory/mission.md"; } | gc sling coordinator --stdin
-  # Existing assigned workers may already have sessions; explicitly request continuation.
+    # Native supervisor discovers previously routed assignments; no synthetic resume bead.
+    timeout 20 gc hook coordinator --json > "$evidence/resume-coordinator-hook.json" || true
+  # Restored native assignments are discovered by the supervisor and hooks.
   bd list --status in_progress --json > "$evidence/resume-assignments.json"
-  while read -r role; do
-    case "$role" in research-[12]|engineer-[1-4]|verifier-[12]|infrastructure) ;; *) continue ;; esac
-    accepted=false
-    for attempt in 1 2 3; do
-      if curl --fail-with-body --silent --show-error --max-time 15 -X POST         -H 'X-GC-Request: pocketgrid-resume' -H 'Content-Type: application/json'         -d '{"message":"Resume your existing assigned product task using gc hook --claim --json. Inspect the preserved worktree, implement and test. Do not duplicate the assignment."}'         "http://127.0.0.1:8372/v0/city/pocketgrid-city/session/$role/submit" > "$evidence/resume-$role.json"; then
-        accepted=true
-        break
-      fi
-      sleep 5
-    done
-    echo "Resume delivery $role accepted=$accepted"
-  done < <(jq -r '[.[] | .assignee // empty] | unique[]' "$evidence/resume-assignments.json")
+
   fi
 fi
 # Collect native state immediately and every minute; preserve a timeline.
 deadline=$((SECONDS + 6000))
-next_checkpoint=$((SECONDS + 600))
-last_heads=""
+next_checkpoint=$((SECONDS + 120))
+worktree_heads() {
+  local work head
+  for work in "$city"/work-* "$city"/tasks/pc-*; do
+    test -d "$work" || continue
+    test ! -L "$work" || return 1
+    head="$(git -C "$work" rev-parse HEAD)" || return 1
+    printf '%s %s\n' "${work##*/}" "$head"
+  done
+}
+last_heads="$(worktree_heads)"
+bash "$root/factory/artifact_checkpoint.sh" "$city" "$root" "$evidence"
 while (( SECONDS < deadline )); do
   python3 "$root/factory/recovery_snapshot.py" "$city" "$evidence/recovery" || true
   python3 "$root/factory/agent_progress.py" "$city" "$evidence" || echo "Agent progress collection failed"
   python3 "$root/factory/swarm_observe.py" "$evidence" || echo "Telemetry collection failed; swarm continues"
-  if test -n "$publish_token" && test -f "$evidence/progress.json"; then
-    SWARM_PUBLISH_TOKEN="$publish_token" python3 "$root/factory/publish_telemetry.py" "$evidence/progress.json" || echo "Live publication failed"
-  fi
-  heads="$(for role in "${roles[@]:0:max}"; do git -C "$city/work-$role" rev-parse HEAD; done)"
+  heads="$(worktree_heads)"
   if (( SECONDS >= next_checkpoint )) || { test -n "$last_heads" && test "$heads" != "$last_heads"; }; then
-    bash "$root/factory/artifact_checkpoint.sh" "$city" "$root" "$evidence" || echo "Checkpoint publication failed"
-    if test -n "$publish_token"; then
-      SWARM_PUBLISH_TOKEN="$publish_token" timeout 90 bash "$root/factory/publish_candidates.sh" "$city" "$root" || echo "Candidate publication incomplete; local checkpoint retained"
+    if bash "$root/factory/artifact_checkpoint.sh" "$city" "$root" "$evidence"; then
+      latest="$(python3 "$root/factory/select_checkpoint.py" "$evidence/checkpoints")"
+      if ! python3 "$root/factory/native_acceptance_guard.py" "$latest"; then
+        echo "Native acceptance guard rejected a closed task; draining for human review"
+        break
+      fi
+    else
+      echo "Checkpoint failed; draining rather than running without recovery"
+      break
     fi
-    next_checkpoint=$((SECONDS + 600))
+    next_checkpoint=$((SECONDS + 120))
   fi
   last_heads="$heads"
   # Conservative bounded recovery: preserve worktrees and native Beads assignments.
@@ -239,15 +249,9 @@ while (( SECONDS < deadline )); do
     timeout 20 bd create "Review halted swarm recovery" --assignee coordinator --description "$decision" --json > "$evidence/recovery-escalation-bead.json" || echo "Escalation bead creation failed; artifact retained"
     break
   elif test "$action" = restart; then
-    echo "Bounded controller recovery: $decision"
-    timeout 30 gc stop
-    python3 "$root/factory/recovery_snapshot.py" "$city" "$evidence/recovery"
-    SWARM_PUBLISH_TOKEN="$publish_token" bash "$root/factory/artifact_checkpoint.sh" "$city" "$root" "$evidence"
-    sleep 30
-    timeout 90 gc start
-    while read -r role; do
-      curl --fail-with-body --silent --show-error --max-time 15 -X POST         -H 'X-GC-Request: pocketgrid-recovery' -H 'Content-Type: application/json'         -d '{"message":"Resume existing assigned work using gc hook --claim --json. Inspect preserved worktree and test before committing. Do not create a replacement task."}'         "http://127.0.0.1:8372/v0/city/pocketgrid-city/session/$role/submit" || echo "Recovery prompt not accepted; native assignment retained"
-    done < <(jq -r '.roles[]' <<< "$decision")
+    echo "Transient provider failure: draining for native continuation rather than restarting the city"
+    printf '%s\n' "$decision" > "$evidence/recovery-escalation.json"
+    break
   fi
   timeout 15 gc status > "$evidence/live-status.txt" 2>&1 || true
   if python3 "$root/factory/swarm_stall.py" "$evidence/timeline.jsonl"; then
@@ -264,10 +268,7 @@ timeout 15 gc beads list --format=json | python3 "$root/factory/bead_diagnostics
 gc stop
 python3 "$root/factory/recovery_snapshot.py" "$city" "$evidence/recovery" || true
 checkpoint_status=0
-SWARM_PUBLISH_TOKEN="$publish_token" bash "$root/factory/artifact_checkpoint.sh" "$city" "$root" "$evidence" || checkpoint_status=$?
-if test -n "$publish_token"; then
-  SWARM_PUBLISH_TOKEN="$publish_token" timeout 90 bash "$root/factory/publish_candidates.sh" "$city" "$root" || echo "Final candidate publication incomplete"
-fi
+bash "$root/factory/artifact_checkpoint.sh" "$city" "$root" "$evidence" || checkpoint_status=$?
 trap - EXIT
 unset OPENROUTER_API_KEY OPENCODE_CONFIG_CONTENT
 exit "$checkpoint_status"

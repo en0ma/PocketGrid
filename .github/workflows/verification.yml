@@ -15,3 +15,21 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -m unittest discover -s factory -p 'test_*.py'
+  durable-checkpoint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: npm install --prefix factory/checkpoint-action --ignore-scripts --no-audit --no-fund --save-exact @actions/artifact@2.3.2
+      - uses: ./factory/checkpoint-action
+        env:
+          POCKETGRID_OFFLINE_CHECKPOINT_TEST: 'true'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: swarm-checkpoint-*
+          path: ${{ runner.temp }}/offline-periodic
+      - run: |
+          python3 factory/collect_periodic_checkpoints.py "$RUNNER_TEMP/offline-periodic" "$RUNNER_TEMP/offline-restored"
+          test "$(cat "$RUNNER_TEMP/offline-restored/20260101T000000-1/base")" = "$(git rev-parse HEAD)"

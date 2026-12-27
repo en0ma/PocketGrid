@@ -30,6 +30,21 @@ def publish(branch, head, repo, run, call, *, exists_only=False):
                               "-f", "head=" + branch, "-f", "base=main", "-F", "draft=true", "-f", "body=" + body]))
     return result["html_url"]
 
+def dispatch_verification(repo, task, head, call):
+    """Deduplicate against trusted GitHub run records, not agent-authored logs."""
+    if not TASK.fullmatch(task) or not re.fullmatch(r"[0-9a-f]{40}", head):
+        raise ValueError("invalid verification identity")
+    title = "Verify "+task+" "+head
+    endpoint = "repos/"+repo+"/actions/workflows/isolated-verifier.yml/runs"
+    pages = json.loads(call(["api", "--paginate", "--slurp", endpoint+"?event=workflow_dispatch&branch=main&per_page=100"]))
+    if any(r.get("display_title")==title and r.get("head_branch")=="main"
+           for page in pages for r in page["workflow_runs"]):
+        return False
+    call(["api", "--method", "POST", "repos/"+repo+"/actions/workflows/isolated-verifier.yml/dispatches",
+          "-f", "ref=main", "-f", "inputs[candidate_sha]="+head, "-f", "inputs[task]="+task])
+    return True
+
+
 def main():
     exists = len(sys.argv) == 4 and sys.argv[1] == "--exists"
     branch, head = sys.argv[2:] if exists else sys.argv[1:]
@@ -49,16 +64,8 @@ def main():
         with open(evidence, "a", encoding="utf-8") as stream:
             stream.write(json.dumps({"branch": branch, "head": head, "pr": result, "run": run}, sort_keys=True) + "\n")
     if branch_run == "tasks":
-        # Execute the trusted main workflow, never a candidate-controlled workflow.
-        call(["api", "--method", "POST", "repos/" + repo + "/actions/workflows/isolated-verifier.yml/dispatches",
-              "-f", "ref=main", "-f", "inputs[candidate_sha]=" + head,
-              "-f", "inputs[task]=" + branch.removeprefix("agent/tasks/")])
-        return
-    # Explicit dispatch is supported even when token-created PR events do not trigger CI.
-    endpoint = "repos/" + repo + "/actions/workflows/verification.yml/runs"
-    runs = json.loads(call(["api", "--method", "GET", endpoint, "-f", "head_sha=" + head, "-f", "event=workflow_dispatch"]))
-    if not runs.get("workflow_runs"):
-        call(["api", "--method", "POST", "repos/" + repo + "/actions/workflows/verification.yml/dispatches", "-f", "ref=" + branch])
+        dispatch_verification(repo, branch.removeprefix("agent/tasks/"), head, call)
+    # Role candidates are drafts for manual separation; never dispatch candidate workflows.
 
 if __name__ == "__main__":
     main()
