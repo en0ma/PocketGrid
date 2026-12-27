@@ -82,6 +82,9 @@ if test -n "${RESUME_RUN_ID:-}"; then
   checkpoint="$(python3 "$root/factory/select_checkpoint.py" "$RUNNER_TEMP/resume-evidence/checkpoints")"
   base="$(cat "$checkpoint/base")"
   git -C "$root" cat-file -e "$base^{commit}"
+  # Validate native scoped-task closures against live GitHub evidence before
+  # importing the ledger or allowing any agent to claim downstream work.
+  python3 "$root/factory/native_acceptance_guard.py" "$checkpoint"
   bd import --input "$checkpoint/beads.jsonl"
   if test -f "$checkpoint/candidate-prs.jsonl.dispatch"; then
     cp "$checkpoint/candidate-prs.jsonl.dispatch" "$city/candidate-prs.jsonl.dispatch"
@@ -221,7 +224,16 @@ while (( SECONDS < deadline )); do
   python3 "$root/factory/swarm_observe.py" "$evidence" || echo "Telemetry collection failed; swarm continues"
   heads="$(worktree_heads)"
   if (( SECONDS >= next_checkpoint )) || { test -n "$last_heads" && test "$heads" != "$last_heads"; }; then
-    bash "$root/factory/artifact_checkpoint.sh" "$city" "$root" "$evidence" || echo "Checkpoint publication failed"
+    if bash "$root/factory/artifact_checkpoint.sh" "$city" "$root" "$evidence"; then
+      latest="$(python3 "$root/factory/select_checkpoint.py" "$evidence/checkpoints")"
+      if ! python3 "$root/factory/native_acceptance_guard.py" "$latest"; then
+        echo "Native acceptance guard rejected a closed task; draining for human review"
+        break
+      fi
+    else
+      echo "Checkpoint failed; draining rather than running without recovery"
+      break
+    fi
     next_checkpoint=$((SECONDS + 120))
   fi
   last_heads="$heads"

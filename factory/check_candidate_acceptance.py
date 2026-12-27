@@ -6,7 +6,7 @@ import tempfile
 from pathlib import Path
 from verification_provenance import verified, approved
 
-def check(repo, number, run_id, trusted_sha, reviewers, *, expected_head=None, expected_task=None):
+def check(repo, number, run_id, trusted_sha, reviewers, *, expected_head=None, expected_task=None, allow_merged=False):
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo):
         raise ValueError("invalid repository")
     if not str(number).isdigit() or not str(run_id).isdigit():
@@ -17,7 +17,7 @@ def check(repo, number, run_id, trusted_sha, reviewers, *, expected_head=None, e
         return json.loads(subprocess.check_output(["gh","api", "repos/"+repo+"/"+path],text=True))
     pr=api("pulls/"+str(number))
     branch=pr["head"]["ref"]
-    if pr["state"]!="open" or pr["base"]["ref"]!="main" or pr["head"]["repo"]["full_name"]!=repo or not branch.startswith("agent/tasks/"):
+    if (pr["state"]!="open" and not (allow_merged and pr.get("merged") is True)) or pr["base"]["ref"]!="main" or pr["head"]["repo"]["full_name"]!=repo or not branch.startswith("agent/tasks/"):
         return False
     head=pr["head"]["sha"]
     task=branch.removeprefix("agent/tasks/")
@@ -45,7 +45,7 @@ def check(repo, number, run_id, trusted_sha, reviewers, *, expected_head=None, e
     if not approved([r for page in reviews for r in page],head,reviewers,pr["user"]["login"]):
         return False
     current=api("pulls/"+str(number))
-    return current["state"]=="open" and current["head"]["sha"]==head
+    return (current["state"]=="open" or (allow_merged and current.get("merged") is True)) and current["head"]["sha"]==head
 
 if __name__=="__main__":
     import sys
