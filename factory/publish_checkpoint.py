@@ -77,8 +77,9 @@ def configure_git_auth(token):
 
 
 def preflight(repo, call, work, sha, run):
-    # Installation tokens need not expose a user's permissions block in repository metadata.
-    # Exercise the authenticated Git receive-pack endpoint without creating any ref.
+    # Repository metadata can report user-style push=false for a scoped GitHub App
+    # installation token. Check repository identity, then exercise authenticated
+    # Git receive-pack directly without creating any ref.
     if not SHA.fullmatch(sha) or not run.isdigit():
         raise ValueError("invalid preflight identity")
     try:
@@ -87,8 +88,6 @@ def preflight(repo, call, work, sha, run):
         raise ValueError("Publication credential could not authenticate to repository") from None
     if data.get("full_name", "").lower() != repo.lower():
         raise ValueError("Publication credential repository mismatch")
-    if data.get("permissions", {}).get("push") is False:
-        raise ValueError("Publication credential lacks repository push authorization")
     try:
         git(work, "push", "--dry-run", "https://github.com/"+repo+".git",
             sha+":refs/heads/agent/preflight/"+run, stderr=subprocess.DEVNULL)

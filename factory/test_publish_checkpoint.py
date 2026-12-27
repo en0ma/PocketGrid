@@ -67,10 +67,11 @@ class PublisherTests(unittest.TestCase):
     @patch("publish_checkpoint.git")
     def test_preflight_checks_authenticated_push_without_writing(self, git):
         call = Mock(return_value=json.dumps({"full_name":"owner/repo","permissions":{"push":False}}))
-        with self.assertRaisesRegex(ValueError, "push authorization"):
-            preflight("owner/repo", call, self.work, self.base, "123")
-        git.assert_not_called()
-        # Installation-token metadata may omit user permissions.
+        # Installation-token metadata can report push=false even with a scoped
+        # Contents write grant; the authenticated Git operation is authoritative.
+        preflight("owner/repo", call, self.work, self.base, "123")
+        git.assert_called_once()
+        # Installation-token metadata may also omit user permissions.
         call.return_value = json.dumps({"full_name":"owner/repo"})
         preflight("owner/repo", call, self.work, self.base, "123")
         self.assertEqual(git.call_args.args, (self.work, "push", "--dry-run",
