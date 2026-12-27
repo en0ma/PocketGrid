@@ -194,20 +194,9 @@ else
     exit 0
   else
     { printf '%s\n' "Resume checkpoint $RESUME_RUN_ID. Inspect existing Beads assignments and preserved worktrees. Reconcile unfinished tasks with current main and the current mission below; do not duplicate them."; cat "$root/factory/mission.md"; } | gc sling coordinator --stdin
-  # Existing assigned workers may already have sessions; explicitly request continuation.
+  # Restored native assignments are discovered by the supervisor and hooks.
   bd list --status in_progress --json > "$evidence/resume-assignments.json"
-  while read -r role; do
-    case "$role" in research-[12]|engineer-[1-4]|verifier-[12]|infrastructure) ;; *) continue ;; esac
-    accepted=false
-    for attempt in 1 2 3; do
-      if curl --fail-with-body --silent --show-error --max-time 15 -X POST         -H 'X-GC-Request: pocketgrid-resume' -H 'Content-Type: application/json'         -d '{"message":"Resume your existing assigned product task using gc hook --claim --json. Inspect the preserved worktree, implement and test. Do not duplicate the assignment."}'         "http://127.0.0.1:8372/v0/city/pocketgrid-city/session/$role/submit" > "$evidence/resume-$role.json"; then
-        accepted=true
-        break
-      fi
-      sleep 5
-    done
-    echo "Resume delivery $role accepted=$accepted"
-  done < <(jq -r '[.[] | .assignee // empty] | unique[]' "$evidence/resume-assignments.json")
+
   fi
 fi
 # Collect native state immediately and every minute; preserve a timeline.
@@ -242,15 +231,9 @@ while (( SECONDS < deadline )); do
     timeout 20 bd create "Review halted swarm recovery" --assignee coordinator --description "$decision" --json > "$evidence/recovery-escalation-bead.json" || echo "Escalation bead creation failed; artifact retained"
     break
   elif test "$action" = restart; then
-    echo "Bounded controller recovery: $decision"
-    timeout 30 gc stop
-    python3 "$root/factory/recovery_snapshot.py" "$city" "$evidence/recovery"
-    SWARM_PUBLISH_TOKEN="$publish_token" bash "$root/factory/artifact_checkpoint.sh" "$city" "$root" "$evidence"
-    sleep 30
-    timeout 90 gc start
-    while read -r role; do
-      curl --fail-with-body --silent --show-error --max-time 15 -X POST         -H 'X-GC-Request: pocketgrid-recovery' -H 'Content-Type: application/json'         -d '{"message":"Resume existing assigned work using gc hook --claim --json. Inspect preserved worktree and test before committing. Do not create a replacement task."}'         "http://127.0.0.1:8372/v0/city/pocketgrid-city/session/$role/submit" || echo "Recovery prompt not accepted; native assignment retained"
-    done < <(jq -r '.roles[]' <<< "$decision")
+    echo "Transient provider failure: draining for native continuation rather than restarting the city"
+    printf '%s\n' "$decision" > "$evidence/recovery-escalation.json"
+    break
   fi
   timeout 15 gc status > "$evidence/live-status.txt" 2>&1 || true
   if python3 "$root/factory/swarm_stall.py" "$evidence/timeline.jsonl"; then
