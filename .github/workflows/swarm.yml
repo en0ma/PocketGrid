@@ -37,7 +37,24 @@ concurrency:
   group: pocketgrid-swarm
   cancel-in-progress: false
 jobs:
+  publication-preflight:
+    if: github.ref == 'refs/heads/main' && inputs.approved == true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        if: '!inputs.native_pilot'
+        with:
+          persist-credentials: false
+      - name: Check dedicated publication credential before paid inference
+        if: '!inputs.native_pilot'
+        env:
+          SWARM_PUBLISH_TOKEN: ${{ secrets.SWARM_PUBLISH_TOKEN }}
+        run: python3 factory/publish_checkpoint.py --preflight
   swarm:
+    needs: publication-preflight
     if: github.ref == 'refs/heads/main' && inputs.approved == true
     runs-on: ubuntu-24.04
     timeout-minutes: 120
@@ -169,7 +186,7 @@ jobs:
           retention-days: 7
   publish:
     needs: swarm
-    if: always() && github.ref == 'refs/heads/main' && inputs.approved && !inputs.native_pilot && needs.swarm.result != 'skipped' && (inputs.resume_run_id != '50867841821' || inputs.release_reconciled)
+    if: always() && github.ref == 'refs/heads/main' && inputs.approved && !inputs.native_pilot && needs.swarm.result != 'skipped' && needs.swarm.result != 'cancelled' && (inputs.resume_run_id != '50867841821' || inputs.release_reconciled)
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:

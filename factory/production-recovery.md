@@ -15,3 +15,20 @@ The old run `50874214787` cannot be resumed from its raw artifact, even with the
 5. Future resumes use the newest completed swarm checkpoint. Never send an older source checkpoint over later work. Missing historical SHAs remain missing; no automatic product task closures are authorized.
 
 The review artifact is not a worker-release credential. The owner dispatch and exact digest are required; a PR or CI run never authorizes paid inference. Re-run the offline review for changed main trees. If the original source artifact expired, the offline workflow can find a previous successful review containing the immutable source, or accept an explicit `archived_review_run_id`. The source checksum is pinned regardless of the archive that supplied it.
+
+## Publication credential and checkpoint failures
+
+Before the ten-role production swarm is permitted to run, an isolated,
+non-inference job authenticates the dedicated `SWARM_PUBLISH_TOKEN` repository
+secret and checks repository push authorization. Set it in **Settings → Secrets
+and variables → Actions**; use a repository-scoped token with Contents,
+Pull requests and Actions write access (and ordinary metadata read access).
+Do not use the OpenRouter key or expose this token to agent jobs. The
+read-only preflight does not prove every fine-grained write permission.
+
+A candidate history scan failure intentionally drains the swarm without
+uploading the flagged history. The log identifies the role and exact HEAD
+without printing matching bytes. Recover the newest complete checksum-verified
+checkpoint; do not disable the secret scan or treat the last telemetry HEAD
+as a recovered commit. Check separately whether the flagged HEAD survives in
+a trusted Git object store before deciding whether it was a false positive.

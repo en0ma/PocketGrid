@@ -4,7 +4,8 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
-from publish_checkpoint import validate, ROLE
+from publish_checkpoint import validate, ROLE, preflight, publication_token
+from candidate_security import scan_candidate
 from candidate_pr import dispatch_verification
 from record_candidate_acceptance import record
 
@@ -57,6 +58,43 @@ class PublisherTests(unittest.TestCase):
         self.commit()
         (self.cp/"task-pc-abc.head").write_text("b"*40)
         with self.assertRaisesRegex(ValueError,"HEAD mismatch"): validate(self.work,self.cp,self.base)
+    def test_missing_publication_token_fails_before_network(self):
+        with patch.dict("os.environ", {"SWARM_PUBLISH_TOKEN": ""}):
+            with self.assertRaisesRegex(ValueError, "missing or invalid"):
+                publication_token()
+
+    def test_preflight_requires_push_permission(self):
+        call = Mock(return_value=json.dumps({"full_name":"owner/repo","permissions":{"push":False}}))
+        with self.assertRaisesRegex(ValueError, "push authorization"):
+            preflight("owner/repo", call)
+        call.return_value = json.dumps({"full_name":"owner/repo","permissions":{"push":True}})
+        preflight("owner/repo", call)
+        call.return_value = json.dumps({"full_name":"owner/other","permissions":{"push":True}})
+        with self.assertRaises(ValueError):
+            preflight("owner/repo", call)
+
+    def test_preflight_authentication_failure_sanitized(self):
+        call = Mock(side_effect=subprocess.CalledProcessError(1, ["gh"], output="private response"))
+        with self.assertRaises(ValueError) as caught:
+            preflight("owner/repo", call)
+        self.assertNotIn("private response", str(caught.exception))
+
+    def test_scanner_reports_identity_without_candidate_contents(self):
+        marker = "sk-or-" + "v1-SYNTHETIC-CREDENTIAL-FIXTURE"
+        head = self.commit(contents="value = "+repr(marker))
+        with self.assertRaises(ValueError) as caught:
+            scan_candidate(self.work, self.base, head, "task-pc-abc")
+        self.assertIn("task-pc-abc at "+head, str(caught.exception))
+        self.assertNotIn(marker, str(caught.exception))
+        with self.assertRaisesRegex(ValueError, "Potential credential"):
+            validate(self.work, self.cp, self.base)
+
+    def test_scanner_checks_commit_message(self):
+        marker = "sk-or-" + "v1-SYNTHETIC-CREDENTIAL-FIXTURE"
+        head = self.commit(message=marker+"\n\nPocketGrid-Bead: pc-abc")
+        with self.assertRaisesRegex(ValueError, "Potential credential"):
+            scan_candidate(self.work, self.base, head, "task-pc-abc")
+
     def test_dedup_uses_remote_run(self):
         sha="a"*40
         call=Mock(return_value=json.dumps([{"workflow_runs":[{"display_title":"Verify pc-abc "+sha,"head_branch":"main"}]}]))

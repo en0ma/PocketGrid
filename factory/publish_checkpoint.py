@@ -8,6 +8,7 @@ import tempfile
 from pathlib import Path
 
 from candidate_pr import publish, dispatch_verification
+from candidate_security import scan_candidate
 from recovery_snapshot import SECRET
 from select_checkpoint import select
 from task_candidate import TASK, candidate
@@ -49,8 +50,7 @@ def validate(repo, checkpoint, expected_base):
         git(repo, "merge-base", base, head)
         if git(repo, "log", "--format=", "--name-only", "-m", base+".."+head, "--", ".github/workflows"):
             raise ValueError("candidate modifies workflows")
-        if SECRET.search(git(repo, "log", "--format=%B", "--patch", "-m", "--no-ext-diff", "--no-textconv", base+".."+head)):
-            raise ValueError("credential in candidate")
+        scan_candidate(repo, base, head, role)
         task = candidate(str(repo), base, head, ids)
         if owned and owned != task:
             raise ValueError("task attribution mismatch")
@@ -62,18 +62,45 @@ def validate(repo, checkpoint, expected_base):
     return results
 
 
+def publication_token():
+    token = os.environ.get("SWARM_PUBLISH_TOKEN", "")
+    if not token or token != token.strip():
+        raise ValueError("SWARM_PUBLISH_TOKEN repository secret is missing or invalid; publication disabled")
+    return token
+
+
+def preflight(repo, call):
+    # Check authentication and repository push authorization without writing a ref.
+    # This cannot prove every fine-grained API permission; publication remains fail-closed.
+    try:
+        data = json.loads(call(["api", "repos/" + repo]))
+    except (subprocess.SubprocessError, ValueError) as exc:
+        raise ValueError("Publication credential could not authenticate to repository") from None
+    if data.get("full_name", "").lower() != repo.lower() or data.get("permissions", {}).get("push") is not True:
+        raise ValueError("Publication credential lacks repository push authorization")
+
+
 def main():
+    token = publication_token()
+    repo = os.environ["GITHUB_REPOSITORY"]
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo):
+        raise ValueError("invalid workflow repository")
+    os.environ.pop("SWARM_PUBLISH_TOKEN")
+    os.environ["GH_TOKEN"] = token
+    os.environ["GIT_TERMINAL_PROMPT"] = "0"
+    call = lambda args: subprocess.check_output(["gh", *args], text=True, timeout=90, stderr=subprocess.DEVNULL)
+    preflight(repo, call)
+    if sys.argv[1:] == ["--preflight"]:
+        print("Publication credential authenticated; repository push access confirmed")
+        return
     checkpoint = select(Path(sys.argv[1]))
     trusted = Path(os.environ["GITHUB_WORKSPACE"])
     run, repo = os.environ["GITHUB_RUN_ID"], os.environ["GITHUB_REPOSITORY"]
     if not run.isdigit() or not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo):
         raise ValueError("invalid workflow identity")
-    token = os.environ.pop("SWARM_PUBLISH_TOKEN")
-    os.environ["GH_TOKEN"] = token
     import base64
     os.environ.update(GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="http.https://github.com/.extraheader",
                       GIT_CONFIG_VALUE_0="AUTHORIZATION: basic "+base64.b64encode(("x-access-token:"+token).encode()).decode())
-    call = lambda args: subprocess.check_output(["gh", *args], text=True, timeout=90)
     with tempfile.TemporaryDirectory() as tmp:
         bare = Path(tmp) / "objects.git"
         subprocess.check_call(["git", "clone", "--bare", "--no-local", str(trusted), str(bare)])
