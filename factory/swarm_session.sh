@@ -2,6 +2,8 @@
 set -euo pipefail
 # The historical run can only enter via a checkpoint-bound offline release.
 deterministic=false
+latest_resume=false
+if test "${RESUME_RUN_ID:-}" = 52139325383; then latest_resume=true; fi
 if test "${RESUME_RUN_ID:-}" = 50874214787; then
   python3 "$GITHUB_WORKSPACE/factory/production_recovery.py" verify "$RUNNER_TEMP/deterministic-review" "$RUNNER_TEMP/resume-evidence"
   deterministic=true
@@ -83,16 +85,27 @@ gc formula show pg-scoped-work > "$evidence/native-scoped-work.txt"
 gc formula show pg-implement --var feature="startup compilation check" > "$evidence/native-formula.txt"
 if test -n "${RESUME_RUN_ID:-}"; then
   checkpoint="$(python3 "$root/factory/select_checkpoint.py" "$RUNNER_TEMP/resume-evidence/checkpoints")"
+  if $latest_resume; then
+    # Exact interrupted run only. Preserve raw evidence and derive a separate
+    # checkpoint; no provider can start until native roundtrip/routing passes.
+    ! $gate || { echo "Unexpected reconciliation gate for latest resume" >&2; exit 1; }
+    test "$max" = 10
+    python3 "$root/factory/latest_resume.py" prepare "$checkpoint" "$evidence/latest-resume"
+    checkpoint="$evidence/latest-resume/checkpoint"
+  fi
   base="$(cat "$checkpoint/base")"
   git -C "$root" cat-file -e "$base^{commit}"
   # Validate native scoped-task closures against live GitHub evidence before
   # importing the ledger or allowing any agent to claim downstream work.
   python3 "$root/factory/native_acceptance_guard.py" "$checkpoint"
-  if $deterministic; then
+  if $deterministic || $latest_resume; then
     # Match the native offline review's provider store configuration.
     test "$max" = 10
     bd metrics off
     bd config set types.custom "agent,role,rig,convoy,slot,queue,event,message,molecule,gate,merge-request,session"
+  fi
+  if $latest_resume; then
+    bd config set types.custom "$(python3 "$root/factory/latest_resume.py" types)"
   fi
   bd import --input "$checkpoint/beads.jsonl"
   if $deterministic; then
@@ -194,6 +207,9 @@ fi
 if $deterministic; then
   # Discover actual restored native assignments without starting providers.
   python3 "$root/factory/production_recovery.py" routing "$city" "$RUNNER_TEMP/deterministic-review"
+fi
+if $latest_resume; then
+  python3 "$root/factory/latest_resume.py" native "$city" "$checkpoint" "$evidence/latest-resume"
 fi
 gc start
 gc status
