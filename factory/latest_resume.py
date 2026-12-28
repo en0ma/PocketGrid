@@ -23,6 +23,7 @@ QUARANTINE = {"pc-wisp-80h", "pc-wisp-aqg", "pc-wisp-8b7", "pc-wisp-dkn",
               "pc-wisp-040", "pc-wisp-jfwnv", "pc-wisp-krior", "pc-3mr", "pc-wisp-3z3"}
 CLAIMS = {"gc.claimed_at", "gc.session_id", "gc.session_name"}
 LEASES = {"lease_expires_at", "heartbeat_at", "started_at"}
+CUSTOM_TYPES = "agent,role,rig,convoy,slot,queue,event,message,molecule,gate,merge-request,session,spec,spike"
 CONFIG = """[workspace]
 provider = "pocketgrid-opencode"
 max_active_sessions = 10
@@ -190,6 +191,7 @@ def offline(source, report, root):
         config.write_text(CONFIG)
         city=scratch/"city"
         setup(city,scratch,config,env)
+        run(["bd","config","set","types.custom",CUSTOM_TYPES],city,env)
         run(["bd","import","--input",str(target/"beads.jsonl")],city,env)
         validate_city(city,target,report)
     (report/"offline-success.txt").write_text("Exact source, all worktrees, native import and routing verified, no providers started.\n")
@@ -197,7 +199,9 @@ def offline(source, report, root):
 
 if __name__ == "__main__":
     mode=sys.argv[1]
-    if mode=="prepare":
+    if mode=="types":
+        print(CUSTOM_TYPES)
+    elif mode=="prepare":
         prepare(Path(sys.argv[2]),Path(sys.argv[3]))
     elif mode=="native":
         validate_city(Path(sys.argv[2]),Path(sys.argv[3]),Path(sys.argv[4]))

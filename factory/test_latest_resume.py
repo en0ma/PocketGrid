@@ -1,6 +1,6 @@
 import copy
 import unittest
-from latest_resume import reconcile, REOPEN, STALE_OPEN, QUARANTINE
+from latest_resume import reconcile, REOPEN, STALE_OPEN, QUARANTINE, CUSTOM_TYPES
 
 def fixture():
     rows=[]
@@ -20,6 +20,9 @@ def fixture():
     return rows
 
 class RecoveryTests(unittest.TestCase):
+    def test_native_custom_types(self):
+        self.assertTrue({"spec", "spike", "session", "convoy"} <= set(CUSTOM_TYPES.split(",")))
+
     def test_preserves_ids_dependencies_and_closed_work(self):
         original=fixture()
         snapshot=copy.deepcopy(original)

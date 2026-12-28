@@ -104,6 +104,9 @@ if test -n "${RESUME_RUN_ID:-}"; then
     bd metrics off
     bd config set types.custom "agent,role,rig,convoy,slot,queue,event,message,molecule,gate,merge-request,session"
   fi
+  if $latest_resume; then
+    bd config set types.custom "$(python3 "$root/factory/latest_resume.py" types)"
+  fi
   bd import --input "$checkpoint/beads.jsonl"
   if $deterministic; then
     bd export --output "$evidence/production-native-roundtrip.jsonl"
